@@ -25,3 +25,7 @@ An interactive financial tool that estimates installation costs, required surfac
 
 🌤️ Weather-Based Predictive Maintenance
 Real-time weather integration that sends automated alerts following dust storms or severe weather events, prompting smart cleaning schedules to restore system efficiency immediately.
+
+
+
+Figma : https://www.figma.com/design/IycgCqIvVyVUI5HsvuYlyZ/Untitled?node-id=6-2&p=f&t=MvjXKNiVzThtLwNp-0
