@@ -1,0 +1,52 @@
+/* =====================================================================
+   SHAMSTECH JO - SERVICE DESIGN (css/service_design.css)
+   ONE place that decides how a service (installation, maintenance,
+   cleaning, other) is shown on a card or table row.
+   Idea: everything stays calm, cream and forest green. The SERVICE
+   COLOR appears in one place only: a slim bar on the left side.
+   The icon tile and the label are neutral (forest on cream), so the
+   page looks quiet and premium; the bar + the icon shape + the label
+   text tell the service.
+   Palette (jewel tones that sit with the site's forest green, gold, cream):
+     installation = emerald          #1f6b4e
+     maintenance  = champagne gold   #b8923a
+     cleaning     = deep teal        #2d6f73
+     other        = wine / rosewood  #7d4a58
+   The js files set --svc on every card (the same 4 colors); the variables
+   below are the fallback for any element that only has data-svc.
+    تمييز كل خدمة بلونها المخصص (أخضر زمردي للتركيب، ذهبي للصيانة، تيل للتنظيف، عنابي للخدمات الأخرى)عند الشركه
+   ===================================================================== */
+:root { --svc-install: #1f6b4e; --svc-repair: #b8923a; --svc-clean: #2d6f73; --svc-other: #7d4a58; }
+[data-svc="install"] { --svc: var(--svc-install); }
+[data-svc="repair"] { --svc: var(--svc-repair); }
+[data-svc="clean"] { --svc: var(--svc-clean); }
+[data-svc="other"] { --svc: var(--svc-other); }
+
+/* 1. cards: neutral border + the colored side bar (inset shadow follows the rounded corners) */
+body .submitted-req-card[data-svc], body .ho-card, body .market-item-card.svc-card, body .tender-card.svc-card, body .proposal-item-card.svc-card {
+  border: 1px solid var(--ux-line); box-shadow: inset 6px 0 0 var(--svc), var(--ux-shadow);
+}
+body .submitted-req-card[data-svc]:hover, body .ho-card:hover, body .market-item-card.svc-card:hover, body .tender-card.svc-card:hover, body .proposal-item-card.svc-card:hover {
+  border-color: rgba(201,162,39,.45); box-shadow: inset 6px 0 0 var(--svc), var(--ux-shadow-up);
+}
+
+/* 1b. table rows (company bids table): the same side bar on the first cell */
+.bids-table tbody tr[data-svc] td:first-child { box-shadow: inset 5px 0 0 var(--svc); }
+
+/* 2. icon tile: neutral cream tile, thin line, forest icon */
+body .submitted-req-card[data-svc] .sub-req-icon, body .ho-ico, body .svc-ico {
+  background: var(--cream); border: 1px solid rgba(12,36,26,.16); border-radius: 14px; color: var(--forest);
+}
+body .submitted-req-card[data-svc] .sub-req-icon .icon, body .ho-ico .icon, body .svc-ico .icon { color: var(--forest); stroke: var(--forest); }
+
+/* 3. service label: neutral, quiet small caps */
+body .svc-chip, body .trk-type {
+  background: rgba(12,36,26,.05); color: var(--forest); border: 1px solid rgba(12,36,26,.14);
+  padding: .2rem .7rem; font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase;
+}
+
+/* AI suggestion box: same language (side bar, neutral background) */
+body .ai-suggest { border: 1px solid var(--ux-line); box-shadow: inset 6px 0 0 var(--svc); background: var(--cream-2); }
+
+/* filter dots on the bids page keep the service color (they are tiny) */
+body .bp-chip .dot { background: var(--svc); }

@@ -1,0 +1,123 @@
+/* =====================================================================
+   SHAMSTECH JO - PROPOSAL PAGE (css/proposal_ui.css)
+   company_submit_proposal.html: the page where a company reads a client
+   request and sends its offer. Loaded after company_submit_proposal.css.
+   Layout:
+     header card (service icon + label, title, order id, date, location;
+                  the slim side bar takes the service color, see service_design.css)
+     left column: 3 numbered cards (summary, instructions, photos) + a tip
+     right column: "Your offer" form, sticky, always visible while reading
+   Same tokens and font scale as the rest of the site.
+   ===================================================================== */
+.prop-page { width: 100%; min-height: calc(100vh - 72px); padding: 6rem 0 4rem; }
+.prop-page .container { width: 100%; max-width: 96rem; margin-left: auto; margin-right: auto; }
+
+/* ---------- back link ---------- */
+.prop-top { margin-bottom: 1.1rem; }
+.prop-page .back-to-requests-link {
+  display: inline-flex; align-items: center; gap: .5rem; min-height: 40px; padding: 0 1.1rem; border-radius: 999px;
+  border: 1.5px solid rgba(12,36,26,.25); color: var(--forest); font-size: 14px; font-weight: 600; text-decoration: none; background: transparent;
+  transition: background-color .18s ease, color .18s ease;
+}
+.prop-page .back-to-requests-link .icon { width: 1rem; height: 1rem; stroke: currentColor; }
+.prop-page .back-to-requests-link:hover { background: var(--forest); color: var(--cream); }
+
+/* ---------- header card ---------- */
+.prop-hero {
+  display: flex; gap: 1.4rem; align-items: flex-start; padding: 1.75rem 2rem; margin-bottom: 1.5rem;
+  background: var(--cream-2); border: 1px solid var(--ux-line); border-radius: 1.5rem;
+  box-shadow: inset 6px 0 0 var(--svc, var(--forest)), var(--ux-shadow);          /* the service color: side bar only */
+}
+.prop-hero-ico { flex: none; display: grid; place-items: center; width: 3.6rem; height: 3.6rem; border-radius: 16px; }
+.prop-hero-ico .icon { width: 1.6rem; height: 1.6rem; }
+.prop-hero-body { min-width: 0; flex: 1; }
+.prop-hero-body .eyebrow { margin: 0 0 .6rem; }
+.prop-hero-tags { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin-bottom: .7rem; }
+.prop-hero h1 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.5rem); font-weight: 500; line-height: 1.15; letter-spacing: -.02em; color: var(--forest); overflow-wrap: anywhere; }
+.prop-meta { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1rem; }
+.prop-chip {
+  display: inline-flex; align-items: center; gap: .45rem; padding: .3rem .85rem; border-radius: 999px;
+  background: #fff; border: 1px solid var(--ux-line); font-size: 13px; color: rgba(22,33,27,.75);
+}
+.prop-chip .icon { width: .9rem; height: .9rem; stroke: var(--gold); }
+.prop-chip strong { color: var(--forest); }
+
+/* ---------- two columns ---------- */
+.prop-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(340px, 1fr); gap: 1.5rem; align-items: start; }
+.prop-left { display: grid; gap: 1.25rem; min-width: 0; }
+.prop-card { background: var(--cream-2); border: 1px solid var(--ux-line); border-radius: 1.4rem; padding: 1.5rem 1.6rem; box-shadow: var(--ux-shadow); }
+.prop-card-title { display: flex; align-items: center; gap: .7rem; margin: 0 0 1.1rem; font-size: 12.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--forest); }
+.prop-card-title .n { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--forest); color: var(--gold-2); font-size: 12px; letter-spacing: 0; }
+.prop-card-title small { margin-left: auto; font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: rgba(22,33,27,.55); }
+
+/* customer */
+.prop-cust { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.1rem; }
+.prop-avatar { flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: var(--forest); }
+.prop-avatar .icon { width: 1.3rem; height: 1.3rem; stroke: var(--gold-2); }
+.prop-cust h3 { margin: 0; font-size: 1.25rem; font-weight: 500; color: var(--forest); }
+.prop-cust p { margin: .2rem 0 0; font-size: 14px; color: rgba(22,33,27,.65); }
+
+/* 4 facts */
+.prop-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--ux-line); border-radius: 1rem; background: #fff; overflow: hidden; }
+.prop-page .metric-data-card { display: grid; gap: .25rem; padding: .95rem 1.15rem; border: 0; background: none; border-radius: 0; min-width: 0; }
+.prop-page .metric-data-card:nth-child(even) { border-left: 1px solid var(--ux-line); }
+.prop-page .metric-data-card:nth-child(n+3) { border-top: 1px solid var(--ux-line); }
+.prop-page .metric-card-label { font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgba(22,33,27,.55); }
+.prop-page .metric-card-val { font-size: 16px; font-weight: 600; color: var(--forest); overflow-wrap: anywhere; }
+.prop-loc { display: flex; align-items: flex-start; gap: .6rem; margin-top: 1rem; font-size: 14.5px; color: rgba(22,33,27,.75); }
+.prop-loc .icon { flex: none; width: 1.1rem; height: 1.1rem; margin-top: 2px; stroke: var(--gold); }
+
+/* instructions: a calm quote, no yellow box */
+.prop-note { margin: 0; padding: 1rem 1.25rem; border-left: 3px solid var(--gold); border-radius: 0 .9rem .9rem 0; background: #fff; }
+.prop-note p { margin: 0; font-size: 15px; line-height: 1.65; color: rgba(22,33,27,.85); }
+
+/* photos */
+.prop-page .attached-photos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 1rem; }
+.prop-page .photo-thumbnail-card { display: grid; gap: .5rem; cursor: zoom-in; border: 0; background: none; padding: 0; }
+.prop-page .photo-thumb-wrapper { position: relative; aspect-ratio: 4 / 3; border-radius: 1rem; overflow: hidden; border: 1px solid var(--ux-line); background: #e9e2cf; }
+.prop-page .thumb-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .25s ease; }
+.prop-page .photo-thumbnail-card:hover .thumb-img { transform: scale(1.04); }
+.prop-page .thumb-zoom-badge { position: absolute; right: .6rem; bottom: .6rem; padding: .2rem .65rem; border-radius: 999px; background: rgba(12,36,26,.8); color: var(--cream); font-size: 12px; font-weight: 600; }
+.prop-page .thumb-caption { font-size: 13.5px; color: rgba(22,33,27,.7); }
+
+/* tip */
+.prop-tip { margin: 0; padding: .9rem 1.2rem; border-radius: 1rem; border: 1px dashed rgba(12,36,26,.22); font-size: 14px; color: rgba(22,33,27,.7); }
+.prop-tip strong { color: var(--forest); }
+
+/* ---------- your offer: sticky form ---------- */
+.prop-offer { position: sticky; top: 96px; background: #fff; border: 1px solid var(--ux-line); border-radius: 1.5rem; box-shadow: var(--ux-shadow-up); overflow: hidden; }
+.prop-offer-head { padding: 1.4rem 1.6rem 1.2rem; background: var(--forest); color: var(--cream); }
+.prop-offer-head h2 { margin: 0; font-size: 1.5rem; font-weight: 500; color: var(--cream); }
+.prop-offer-head p { margin: .35rem 0 0; font-size: 14px; color: rgba(242,237,223,.75); }
+.prop-offer form { padding: 1.4rem 1.6rem 1.5rem; counter-reset: step; }
+.prop-page .bid-form-group { display: grid; gap: .5rem; margin-bottom: 1.15rem; }
+.prop-page .bid-form-group label { display: flex; align-items: center; gap: .6rem; font-size: 13.5px; font-weight: 600; color: var(--forest); }
+.prop-page .bid-form-group label::before { counter-increment: step; content: counter(step); display: inline-grid; place-items: center; flex: none; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: rgba(12,36,26,.08); font-size: 11.5px; }
+.prop-page .bid-input-wrap { position: relative; }
+.prop-page .bid-input-wrap input { padding-right: 4.2rem; }
+.prop-page .bid-currency-badge { position: absolute; right: .5rem; top: 50%; transform: translateY(-50%); padding: .25rem .7rem; border-radius: 999px; background: var(--forest); color: var(--gold-2); font-size: 12px; font-weight: 700; letter-spacing: .06em; }
+.prop-page .bid-form-group input[type=text], .prop-page .bid-form-group input[type=number] { width: 100%; min-height: 48px; }
+.prop-page .bid-textarea { width: 100%; min-height: 110px; resize: vertical; }
+.prop-page .pdf-upload-dropzone { display: grid; gap: .35rem; padding: 1.1rem 1.1rem; text-align: center; border: 1.5px dashed rgba(12,36,26,.28); border-radius: 1rem; background: var(--cream-2); cursor: pointer; transition: border-color .18s ease, background-color .18s ease; }
+.prop-page .pdf-upload-dropzone:hover, .prop-page .pdf-upload-dropzone.dragover { border-color: var(--gold); background: #fff; }
+.prop-page .pdf-drop-title { display: flex; justify-content: center; align-items: center; gap: .5rem; font-size: 14px; font-weight: 600; color: var(--forest); }
+.prop-page .pdf-drop-title .icon { width: 1.1rem; height: 1.1rem; stroke: var(--gold); }
+.prop-page .pdf-drop-sub { margin: 0; font-size: 12.5px; color: rgba(22,33,27,.6); }
+.prop-page .selected-pdf-badge { justify-self: center; align-items: center; gap: .45rem; margin-top: .4rem; padding: .3rem .85rem; border-radius: 999px; background: var(--forest); color: var(--cream); font-size: 13px; font-weight: 600; }
+.prop-page .selected-pdf-badge .icon { width: .95rem; height: .95rem; stroke: var(--gold-2); }
+.prop-page .btn-submit-proposal-now { width: 100%; min-height: 52px; margin-top: .4rem; border-radius: 999px; border: 0; background: var(--forest); color: var(--cream); font-size: 15px; font-weight: 600; letter-spacing: .01em; cursor: pointer; transition: background-color .18s ease, transform .18s ease, color .18s ease; }
+.prop-page .btn-submit-proposal-now:hover { background: var(--gold); color: var(--forest); transform: translateY(-1px); }
+.prop-page .bid-security-footnote { margin: .9rem 0 0; font-size: 12.5px; line-height: 1.5; text-align: center; color: rgba(22,33,27,.58); }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1024px) {
+  .prop-layout { grid-template-columns: 1fr; }
+  .prop-offer { position: static; }
+}
+@media (max-width: 640px) {
+  .prop-hero { padding: 1.25rem 1.25rem 1.25rem 1.5rem; flex-direction: column; }
+  .prop-metrics { grid-template-columns: 1fr; }
+  .prop-page .metric-data-card:nth-child(even) { border-left: 0; }
+  .prop-page .metric-data-card:nth-child(n+2) { border-top: 1px solid var(--ux-line); }
+  .prop-card { padding: 1.2rem 1.15rem; }
+}

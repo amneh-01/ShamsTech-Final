@@ -1,0 +1,58 @@
+/* =====================================================================
+   SHAMSTECH JO - PARTNERS SECTION (css/partners.css)
+   The "Leading energy companies" section of home.html, placed between
+   "About" and "How ShamsTech works". Dark forest background (like the
+   Services section), gold accents, glass cards in ONE horizontal row you scroll sideways. Same tokens as home.css.
+   ===================================================================== */
+.partners { position: relative; overflow: hidden; background: var(--forest); color: var(--cream); padding: 5.5rem 0; }
+.partners::before { content: ''; position: absolute; top: -12rem; right: -10rem; width: 36rem; height: 36rem; border-radius: 50%; background: radial-gradient(circle, rgba(227,199,102,.16), transparent 68%); pointer-events: none; }
+.partners .container { position: relative; }
+.partners .eyebrow { color: var(--gold-2); }
+.partners .title { max-width: 34rem; color: var(--cream); }
+.partners .head-row > p { max-width: 30rem; font-size: 15px; line-height: 1.7; color: rgba(242,237,223,.7); }
+
+/* head: text on the left, text + arrows on the right */
+.partner-head-side { display: grid; gap: 1.2rem; justify-items: start; max-width: 30rem; }
+.partner-head-side p { margin: 0; }
+.partner-nav { display: flex; gap: .6rem; }
+.partner-nav button { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; border: 1.5px solid rgba(227,199,102,.5); background: transparent; color: var(--gold-2); cursor: pointer; transition: background-color .25s ease, color .25s ease, opacity .25s ease; }
+.partner-nav button svg { width: 1.2rem; height: 1.2rem; }
+.partner-nav button:hover:not(:disabled) { background: var(--gold-2); color: var(--forest); }
+.partner-nav button:disabled { opacity: .3; cursor: default; }
+
+/* ONE row of tall cards. Scroll sideways: arrows, drag with the mouse, swipe, or the keyboard arrows. */
+.partner-track {
+  display: flex; gap: 1.25rem; margin-top: 3rem; padding: .4rem .2rem 1.2rem;
+  overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; cursor: grab; outline: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 2.5%, #000 95%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 2.5%, #000 95%, transparent 100%);
+}
+.partner-track::-webkit-scrollbar { display: none; }
+.partner-track.dragging { cursor: grabbing; user-select: none; }
+.partner-track:focus-visible { box-shadow: 0 0 0 3px rgba(227,199,102,.4); border-radius: 1.5rem; }
+.partner-card {
+  flex: 0 0 auto; width: min(320px, 82vw); min-height: 390px; display: flex; flex-direction: column; scroll-snap-align: start;
+  padding: 1.7rem; border-radius: 1.5rem; background: linear-gradient(160deg, rgba(255,255,255,.08), rgba(255,255,255,.025)); border: 1px solid rgba(255,255,255,.1);
+  transition: transform .35s ease, border-color .35s ease, background .35s ease;
+}
+.partner-card:hover { transform: translateY(-5px); border-color: rgba(227,199,102,.55); background: rgba(255,255,255,.09); }
+.partner-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.6rem; }
+/* The logo tile shows the initials now. When a company has a logo, put <img src="..." alt=""> inside it. */
+.partner-logo { display: grid; place-items: center; width: 4.2rem; height: 4.2rem; overflow: hidden; border-radius: 1.15rem; font-size: 1.4rem; font-weight: 600; letter-spacing: .02em; color: var(--forest); background: linear-gradient(135deg, var(--gold-2), var(--gold)); }
+.partner-logo img { width: 100%; height: 100%; object-fit: cover; }
+.partner-verified { display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .7rem; border-radius: 999px; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; color: var(--gold-2); border: 1px solid rgba(227,199,102,.4); }
+.partner-verified .icon { width: .9rem; height: .9rem; stroke: var(--gold-2); }
+.partner-card h3 { margin: 0; font-size: 1.45rem; font-weight: 500; line-height: 1.2; color: var(--cream); }
+.partner-city { display: flex; align-items: center; gap: .4rem; margin: .5rem 0 0; font-size: 14px; color: rgba(242,237,223,.6); }
+.partner-city .icon { width: 1rem; height: 1rem; stroke: var(--gold-2); flex: none; }
+.partner-about { margin: 1.3rem 0 1.4rem; font-size: 15px; line-height: 1.7; color: rgba(242,237,223,.78); }
+.partner-tags { display: flex; flex-wrap: wrap; gap: .45rem; list-style: none; margin: auto 0 0; padding: 1.1rem 0 0; border-top: 1px solid rgba(255,255,255,.1); }
+.partner-tags li { padding: .28rem .75rem; border-radius: 999px; font-size: 12.5px; color: rgba(242,237,223,.85); background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); }
+.partner-note { margin: 2.4rem 0 0; text-align: center; font-size: 14px; color: rgba(242,237,223,.6); }
+.partner-note a { color: var(--gold-2); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 640px) {
+  .partners { padding: 4rem 0; }
+  .partner-track { margin-top: 2.2rem; }
+  .partner-card { padding: 1.4rem; min-height: 360px; }
+}
