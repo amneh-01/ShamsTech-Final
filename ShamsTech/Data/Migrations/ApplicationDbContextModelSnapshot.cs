@@ -17,7 +17,7 @@ namespace ShamsTech.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.14")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -463,6 +463,9 @@ namespace ShamsTech.Data.Migrations
                     b.Property<int>("ListingId")
                         .HasColumnType("int");
 
+                    b.Property<string>("PayPalOrderId")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime?>("PaymentDate")
                         .HasColumnType("datetime2");
 
@@ -613,6 +616,16 @@ namespace ShamsTech.Data.Migrations
                         {
                             Id = 3,
                             Name = "Rejected"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Sold"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Name = "Deleted"
                         });
                 });
 
@@ -938,6 +951,9 @@ namespace ShamsTech.Data.Migrations
                     b.Property<string>("FileOffer")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("IsHiddenFromCompanyHistory")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Notes")
                         .HasColumnType("nvarchar(max)");
 
@@ -991,6 +1007,9 @@ namespace ShamsTech.Data.Migrations
                     b.Property<string>("Governorate")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsHiddenFromHistory")
+                        .HasColumnType("bit");
 
                     b.Property<int>("RequestTypeId")
                         .HasColumnType("int");
@@ -1200,6 +1219,9 @@ namespace ShamsTech.Data.Migrations
                         .HasColumnType("bit")
                         .HasDefaultValue(false);
 
+                    b.Property<bool>("IsHiddenFromCompanyHistory")
+                        .HasColumnType("bit");
+
                     b.Property<int>("ItemConditionId")
                         .HasColumnType("int");
 
@@ -1215,8 +1237,8 @@ namespace ShamsTech.Data.Migrations
                         .HasColumnType("int")
                         .HasDefaultValue(1);
 
-                    b.Property<int?>("UsageYears")
-                        .HasColumnType("int");
+                    b.Property<string>("UsagePeriod")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -1269,6 +1291,9 @@ namespace ShamsTech.Data.Migrations
                     b.Property<string>("CleaningRecommendation")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal?>("CloudCover")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("DustLevel")
                         .HasColumnType("nvarchar(max)");
 
@@ -1276,16 +1301,34 @@ namespace ShamsTech.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal?>("Humidity")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("PM10")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("PM25")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("Precipitation")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<DateTime>("RecordedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("GETDATE()");
+
+                    b.Property<string>("SolarImpact")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal?>("Temperature")
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("WeatherDescription")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("WindSpeed")
+                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("Id");
 

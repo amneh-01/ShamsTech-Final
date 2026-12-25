@@ -1,0 +1,77 @@
+@using System.Security.Claims
+@using System.Security.Claims
+@using Microsoft.EntityFrameworkCore
+@using ShamsTech.Data
+
+@inject ApplicationDbContext _context // لنستدعي اسم المستخدم من الداتا 
+
+@{
+    // Get the current logged-in user's ID
+    string userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+    // Default name
+    string customerName = "Customer";
+
+    // Get customer name from database
+    var customer = await _context.CustomerProfiles
+        .FirstOrDefaultAsync(c => c.UserId == userId);
+
+    if (customer != null)
+    {
+        customerName = customer.FullName;
+    }
+
+    // Get first letter of customer name
+    string customerInitial = customerName.Substring(0, 1).ToUpper();
+}
+
+<header class="navbar solid client-navbar" id="navbar">
+<div class="container">
+<a asp-action="Index" asp-controller="Customer" class="brand">
+<span class="brand-icon"><svg class="icon"><use href="#i-sun"></use></svg></span>
+<span><span class="brand-name display">SHAMS<b>TECH</b></span><span class="brand-sub">JORDAN · شمس الأردن</span></span>
+</a>
+<nav aria-label="Customer navigation" class="nav-links">
+<a asp-action="Index" asp-controller="Customer">Home</a>
+<a asp-action="RequestSolar" asp-controller="Customer">Services</a>
+<a asp-action="MyRequests" asp-controller="Customer">My Requests</a>
+<a asp-action="UsedMarket" asp-controller="Customer">Marketplace</a>
+<a asp-controller="UsedListings" asp-action="MyEquipment">  My Equipment </a>
+<a asp-action="JobOpportunities" asp-controller="Customer">Jobs</a>
+</nav>
+<div class="nav-actions">
+<div class="client-menu-wrap" id="client-menu-wrap">
+<button aria-expanded="false" class="client-name-btn" id="client-name-btn" type="button">
+                    <span class="client-avatar display">@customerInitial</span>
+                    <span class="display">@customerName</span>
+<svg class="icon client-arrow"><use href="#i-chevron-down"></use></svg>
+</button>
+<div class="client-dropdown" id="client-dropdown">
+<div class="dropdown-label">Account &amp; History</div>
+<a asp-action="Index" asp-controller="Customer" class="dropdown-item"><svg class="icon"><use href="#i-sun"></use></svg><span>Customer Home</span></a>
+<a asp-action="MyRequests" asp-controller="Customer" class="dropdown-item"><svg class="icon"><use href="#i-badge-check"></use></svg><span>My Submitted Requests</span></a>
+<a asp-action="HistoryArchives" asp-controller="Customer" class="dropdown-item"><svg class="icon"><use href="#i-box"></use></svg><span>History &amp; Archives</span></a>
+<a asp-action="Profile" asp-controller="Customer" class="dropdown-item"><svg class="icon"><use href="#i-user"></use></svg><span>Profile</span></a>
+<div class="dropdown-label">Available Services</div>
+<a asp-action="RequestSolar" asp-controller="Customer" class="dropdown-item"><svg class="icon"><use href="#i-zap"></use></svg><span>Request Solar System</span></a>
+<a asp-action="MaintenanceCleaning" asp-controller="Customer" class="dropdown-item"><svg class="icon"><use href="#i-wrench"></use></svg><span>Maintenance &amp; Repair</span></a>
+<a asp-action="AIDiagnosis" asp-controller="Customer" class="dropdown-item"><svg class="icon"><use href="#i-cpu"></use></svg><span>AI Diagnosis</span></a>
+<a asp-action="UsedMarket" asp-controller="Customer" class="dropdown-item"><svg class="icon"><use href="#i-box"></use></svg><span>Used Marketplace</span></a>
+<form asp-action="Logout" asp-controller="Account" class="customer-logout-form" method="post">
+            @Html.AntiForgeryToken()
+            <button class="dropdown-item customer-logout-button" type="submit"><svg class="icon"><use href="#i-log-out"></use></svg><span>Log out</span></button>
+</form>
+</div>
+</div>
+<button aria-label="Open menu" class="menu-btn" id="menu-btn" type="button"><svg class="icon"><use href="#i-menu"></use></svg></button>
+</div>
+</div>
+<nav aria-label="Mobile navigation" class="mobile-menu" id="mobile-menu">
+<a asp-action="Index" asp-controller="Customer">Home</a>
+<a asp-action="RequestSolar" asp-controller="Customer">Services</a>
+<a asp-action="MyRequests" asp-controller="Customer">My Requests</a>
+<a asp-action="UsedMarket" asp-controller="Customer">Marketplace</a>
+<a asp-controller="UsedListings" asp-action="MyEquipment"> My Equipment </a>
+<a asp-action="Profile" asp-controller="Customer">Profile</a>
+</nav>
+</header>

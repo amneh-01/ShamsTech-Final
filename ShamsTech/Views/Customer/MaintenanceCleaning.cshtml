@@ -1,0 +1,98 @@
+@{
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    ViewData["Title"] = "Maintenance &amp; Cleaning";
+}
+
+@section Styles {
+    <link asp-append-version="true" href="~/css/maintenance_cleaning.css" rel="stylesheet"/>
+}
+
+
+
+
+<div class="req-wrapper">
+<main class="req-main">
+<div class="container">
+<div class="req-card">
+<span class="req-top-line"></span>
+<div class="req-head">
+<div class="req-head-badge display">
+<svg class="icon"><use href="#i-wrench"></use></svg>
+<span>Maintenance &amp; Cleaning Service</span>
+</div>
+<h1 class="display">Request <em class="gold-text">Maintenance</em> &amp; Routine Cleaning</h1>
+<p>Book an appointment with a specialized team to wash panels and inspect system efficiency</p>
+</div>
+<div class="req-toast display" id="maint-toast">Review your maintenance request details.</div>
+<form class="req-form" data-ui-only="true" id="maintenance-booking-form" onsubmit="return false;">
+<div class="req-field">
+<label>Required Service Type <span>*</span></label>
+<input id="selected-maint-type" type="hidden" value="Panel Washing &amp; Cleaning"/>
+<div class="sys-type-grid">
+<button class="sys-type-btn display active" data-type="Panel Washing &amp; Cleaning" type="button">
+                Panel Washing &amp; Cleaning
+              </button>
+<button class="sys-type-btn display" data-type="Electrical &amp; Inverter Check" type="button">
+                Electrical &amp; Inverter Check
+              </button>
+<button class="sys-type-btn display" data-type="Full Maintenance + Wash" type="button">
+                Full Maintenance + Wash
+              </button>
+</div>
+</div>
+<div class="req-field">
+<label for="maint-panels">Approximate Number of Solar Panels <span>*</span></label>
+<input class="req-input" id="maint-panels" placeholder="e.g., 12 Panels" required="" type="text"/>
+</div>
+<div class="req-field">
+<label for="maint-datetime">Preferred Appointment Date &amp; Time <span>*</span></label>
+<input class="req-input" id="maint-datetime" onblur="if(!this.value)this.type='text'" onfocus="this.type='datetime-local'" placeholder="Select suitable date and time" required="" type="text"/>
+</div>
+<div class="req-field">
+<label for="maint-phone">Contact &amp; WhatsApp Number <span>*</span></label>
+<input class="req-input" id="maint-phone" placeholder="079XXXXXXX" required="" type="tel"/>
+</div>
+<button class="btn btn-dark req-submit-btn display" type="submit">
+<span class="btn-label">
+<span>Confirm Maintenance Booking</span>
+<span aria-hidden="true">Confirm Maintenance Booking</span>
+</span>
+<svg class="icon"><use href="#i-arrow-up-right"></use></svg>
+</button>
+</form>
+</div>
+</div>
+</main>
+<div aria-hidden="true" class="service-confirm-backdrop" id="service-confirm-backdrop">
+<div aria-labelledby="sc-maint-title" aria-modal="true" class="service-confirm-modal" role="dialog">
+<div class="service-confirm-icon">✓</div>
+<h2 class="display" id="sc-maint-title">Request details</h2>
+<p class="service-confirm-sub">
+        Your maintenance &amp; cleaning booking has been confirmed and added to your requests. Where would you like to go next?
+      </p>
+<div class="service-confirm-summary">
+<div class="service-confirm-row">
+<span>Booking Reference:</span>
+<strong class="display" id="sc-maint-id">—</strong>
+</div>
+<div class="service-confirm-row">
+<span>Service Type:</span>
+<strong class="display" id="sc-maint-type">—</strong>
+</div>
+<div class="service-confirm-row">
+<span>Panels &amp; Slot:</span>
+<strong id="sc-maint-slot">—</strong>
+</div>
+</div>
+<div class="service-confirm-actions">
+<a class="btn-modal-requests display" href="/Customer/MyRequests">
+<span>Go to My Requests</span>
+<svg class="icon" style="width:1rem;height:1rem;"><use href="#i-arrow-up-right"></use></svg>
+</a>
+<a class="btn-modal-home display" href="/Customer/Index">
+<span>Return to Home</span>
+</a>
+</div>
+</div>
+</div>
+</div>

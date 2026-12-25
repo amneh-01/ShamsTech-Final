@@ -1,0 +1,20 @@
+@{
+    Layout = "~/Views/Shared/_EnergyCompanyLayout.cshtml";
+    ViewData["Title"] = "Equipment Catalog";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/company_equipment_catalog.css" asp-append-version="true" />
+}
+
+<div class="container catalog-main">
+    <section class="catalog-heading">
+        <div><p class="eyebrow">Supplier Network</p><h1 class="title display">Equipment <em class="gold-text">Catalog</em></h1><p>Browse equipment listed by supply companies and contact suppliers directly.</p></div>
+    </section>
+    <section class="catalog-toolbar" aria-label="Equipment catalog filters">
+        <label class="catalog-search"><span aria-hidden="true">⌕</span><input type="search" placeholder="Search equipment or model..." disabled aria-disabled="true" /></label>
+        <select disabled aria-label="Filter by category"><option>All categories</option><option>Panels</option><option>Inverters</option><option>Batteries</option><option>Accessories</option></select>
+    </section>
+    <p class="catalog-result-count">0 items</p>
+    <section class="catalog-grid"><div class="catalog-empty"><h2>Supplier catalog is not connected yet</h2><p>The original design includes search, category filtering, product cards, datasheets and supplier contact links. These controls will become active once supplier product data is connected to the database. No sample products are displayed.</p></div></section>
+</div>

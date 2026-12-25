@@ -1,0 +1,220 @@
+﻿@model ShamsTech.Models.UsedListing
+
+@{
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    ViewData["Title"] = "Equipment Details";
+
+    var phone = (Model.ContactPhone ?? "").Trim();
+    var whatsappNumber = new string(phone.Where(char.IsDigit).ToArray());
+
+    if (whatsappNumber.StartsWith("0"))
+    {
+        whatsappNumber = "962" + whatsappNumber.Substring(1);
+    }
+
+    var sellerName = Model.Customer?.FullName
+        ?? Model.Company?.CompanyName
+        ?? "Seller";
+
+    var sellerType = Model.Company != null
+        ? "Company Seller"
+        : "Individual Seller";
+
+    var images = Model.Images?.ToList();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/market_item.css" />
+}
+
+<main class="item-page-main">
+    <div class="container">
+
+        <div class="item-breadcrumb-row">
+            <a asp-controller="Customer"
+               asp-action="UsedMarket"
+               class="back-market-link">
+                ← Back to Used Market
+            </a>
+
+        </div>
+
+        <div class="equipment-details-layout">
+
+            <!-- Left: Product Images -->
+            <div class="equipment-gallery">
+
+                <div class="equipment-main-image">
+
+                    @if (images != null && images.Count > 0)
+                    {
+                        <img id="mainProductImage"
+                             src="@images[0].ImagePath"
+                             alt="@Model.ItemName" />
+                    }
+                    else
+                    {
+                        <div class="equipment-placeholder">
+                            No image available
+                        </div>
+                    }
+
+                    <span class="equipment-condition">
+                        @(Model.ItemCondition?.Name ?? "Not specified")
+                    </span>
+
+                </div>
+
+                @if (images != null && images.Count > 1)
+                {
+                    <div class="equipment-thumbnails">
+
+                        @for (int i = 0; i < images.Count; i++)
+                        {
+                            <button type="button"
+                                    class="equipment-thumb @(i == 0 ? "active" : "")"
+                                    data-image="@images[i].ImagePath"
+                                    aria-label="View image @(i + 1)">
+
+                                <img src="@images[i].ImagePath"
+                                     alt="@Model.ItemName" />
+
+                            </button>
+                        }
+
+                    </div>
+                }
+
+            </div>
+
+            <!-- Right: Equipment Information -->
+            <div class="equipment-info">
+
+                <span class="equipment-category">
+                    USED SOLAR EQUIPMENT
+                </span>
+
+                <h1 class="equipment-title">
+                    @Model.ItemName
+                </h1>
+
+                <p class="equipment-location">
+                    <i class="bi bi-geo-alt-fill"></i>
+                    @Model.Governorate
+                </p>
+
+                <div class="equipment-specs">
+
+                    <h3>Product Details</h3>
+
+                    <div class="equipment-spec-row">
+                        <span>Usage Period</span>
+                        <strong>@(Model.UsagePeriod ?? "Not specified")</strong>
+                    </div>
+
+                    <div class="equipment-spec-row">
+                        <span>Condition</span>
+                        <strong>@(Model.ItemCondition?.Name ?? "Not specified")</strong>
+                    </div>
+
+                    <div class="equipment-spec-row">
+                        <span>Warranty</span>
+                        <strong>@(Model.HasWarranty ? "Available" : "Not available")</strong>
+                    </div>
+
+                    <div class="equipment-description">
+                        <span>Description</span>
+                        <p>@(Model.Description ?? "No description")</p>
+                    </div>
+
+                </div>
+
+                <div class="equipment-price">
+                    <span>Price</span>
+                    <strong>@Model.Price.ToString("N2") JOD</strong>
+                </div>
+
+                <!-- Seller Information Button -->
+                <button type="button"
+                        class="equipment-seller-btn"
+                        id="openSellerModal">
+
+                    <i class="bi bi-person-circle"></i>
+                    Seller Information
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+</main>
+
+<!-- Seller Popup -->
+<dialog id="sellerModal" class="equipment-seller-modal">
+
+    <div class="seller-popup-content">
+
+        <button type="button"
+                class="seller-popup-close"
+                id="closeSellerModal"
+                aria-label="Close">
+            <i class="bi bi-x-lg"></i>
+        </button>
+
+        <div class="seller-popup-avatar">
+            <i class="bi bi-person-fill"></i>
+        </div>
+
+        <h2>Seller Information</h2>
+
+        <h3 class="seller-popup-name">
+            @sellerName
+        </h3>
+
+        <span class="seller-popup-type">
+            @sellerType
+        </span>
+
+        <div class="seller-popup-contact">
+
+            <i class="bi bi-telephone"></i>
+
+            <div>
+                <span>Phone Number</span>
+                <strong dir="ltr">@phone</strong>
+            </div>
+
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(phone))
+        {
+            <div class="seller-popup-actions">
+
+                <a href="tel:@phone" class="seller-popup-call">
+                    <i class="bi bi-telephone-fill"></i>
+                    Call Seller
+                </a>
+
+                <a href="https://wa.me/@whatsappNumber"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="seller-popup-whatsapp">
+
+                    <i class="bi bi-whatsapp"></i>
+                    WhatsApp
+
+                </a>
+
+            </div>
+        }
+
+    </div>
+
+</dialog>
+
+
+@section Scripts {
+    <script src="~/js/usedList-customer.js" asp-append-version="true"></script>
+}

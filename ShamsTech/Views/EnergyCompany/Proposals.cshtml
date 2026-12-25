@@ -1,0 +1,924 @@
+@using ShamsTech.Models
+
+@{
+    Layout = "~/Views/Shared/_EnergyCompanyLayout.cshtml";
+    ViewData["Title"] = "My Proposals";
+
+    var proposals = (ViewBag.Proposals as IEnumerable<ServiceOffer>
+        ?? Enumerable.Empty<ServiceOffer>()).ToList();
+
+    var stepNames = ViewBag.TrackingStepNames
+        as Dictionary<int, string[]>
+        ?? new Dictionary<int, string[]>();
+
+    var reviewCount = proposals.Count(o => o.StatusId == 1);
+
+    var acceptedCount = proposals.Count(o =>
+        o.StatusId == 2 && o.Request.StatusId == 3);
+
+    var progressCount = proposals.Count(o =>
+        o.StatusId == 2 && o.Request.StatusId == 4);
+
+    var completedCount = proposals.Count(o =>
+        o.StatusId == 2 && o.Request.StatusId == 5);
+
+    var notSelectedCount = proposals.Count(o =>
+        o.StatusId == 3 || o.StatusId == 4);
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/company_ui.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/css/company_proposals.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/css/tracking.css"
+          asp-append-version="true" />
+}
+
+<div class="container proposals-main">
+
+    <section class="proposals-header-block">
+
+        <h1 class="title display">
+            All your <em class="gold-text">bids &amp; offers</em>
+        </h1>
+
+        <p>
+            Review your submitted proposals, customer decisions
+            and service execution progress.
+        </p>
+
+    </section>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="ec-notice" role="status">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["ProposalSuccess"] != null)
+    {
+        <div class="ec-notice">
+            @TempData["ProposalSuccess"]
+        </div>
+    }
+
+    @if (TempData["TrackingSuccess"] != null)
+    {
+        <div class="ec-notice">
+            @TempData["TrackingSuccess"]
+        </div>
+    }
+
+    @if (TempData["TrackingError"] != null)
+    {
+        <div class="ec-notice ec-notice-error">
+            @TempData["TrackingError"]
+        </div>
+    }
+
+    @* Statistics *@
+
+    <section class="bp-stats"
+             id="company-proposal-statuses">
+
+        <button type="button"
+                class="bp-stat active"
+                data-status-filter="all">
+            <b>@proposals.Count</b>
+            <span>Total proposals</span>
+        </button>
+
+        <button type="button"
+                class="bp-stat"
+                data-status-filter="review">
+            <b>@reviewCount</b>
+            <span>Under client review</span>
+        </button>
+
+        <button type="button"
+                class="bp-stat"
+                data-status-filter="accepted">
+            <b>@acceptedCount</b>
+            <span>Accepted offers</span>
+        </button>
+
+        <button type="button"
+                class="bp-stat"
+                data-status-filter="progress">
+            <b>@progressCount</b>
+            <span>In execution</span>
+        </button>
+
+        <button type="button"
+                class="bp-stat"
+                data-status-filter="completed">
+            <b>@completedCount</b>
+            <span>Completed</span>
+        </button>
+
+        <button type="button"
+                class="bp-stat"
+                data-status-filter="not-selected">
+            <b>@notSelectedCount</b>
+            <span>Not selected</span>
+        </button>
+
+    </section>
+
+    @* Search and Filters *@
+
+    <section class="proposals-filter-bar">
+
+        <label class="bp-search">
+
+            <svg class="icon">
+                <use href="#i-search" />
+            </svg>
+
+            <input id="company-proposal-search"
+                   type="search"
+                   placeholder="Search by request ID, service or location" />
+
+        </label>
+
+        <select class="bp-sort"
+                id="company-proposal-sort"
+                aria-label="Sort proposals">
+
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="price-high">Highest price</option>
+            <option value="price-low">Lowest price</option>
+
+        </select>
+
+        <div class="bp-chips type-filter-group"
+             id="company-proposal-services">
+
+            <button type="button"
+                    class="bp-chip active"
+                    data-service-filter="all">
+                All services
+            </button>
+
+            <button type="button"
+                    class="bp-chip"
+                    data-service-filter="install">
+                Installation
+            </button>
+
+            <button type="button"
+                    class="bp-chip"
+                    data-service-filter="maintenance">
+                Maintenance
+            </button>
+
+            <button type="button"
+                    class="bp-chip"
+                    data-service-filter="cleaning">
+                Cleaning
+            </button>
+
+            <button type="button"
+                    class="bp-chip"
+                    data-service-filter="other">
+                Other services
+            </button>
+
+        </div>
+
+        <button type="button"
+                class="bp-clear"
+                id="company-proposal-clear">
+            Clear filters
+        </button>
+
+    </section>
+
+    <p class="bp-results-count">
+        <strong id="company-proposal-visible-count">
+            @proposals.Count
+        </strong>
+        proposals shown
+    </p>
+
+    @if (!proposals.Any())
+    {
+        <section class="catalog-empty">
+
+            <h2>No proposals submitted yet</h2>
+
+            <p>
+                When your company sends an offer,
+                it will appear here.
+            </p>
+
+            <a asp-action="Requests"
+               class="btn-prop-primary">
+                Browse customer requests
+            </a>
+
+        </section>
+    }
+    else
+    {
+        @* Proposals Table *@
+
+        <div class="proposal-table-wrapper">
+
+            <table class="proposal-table">
+
+                <thead>
+                    <tr>
+                        <th>Request ID</th>
+                        <th>Service</th>
+                        <th>Offer Price</th>
+                        <th>Submitted Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="company-proposal-list">
+
+                    @foreach (var offer in proposals)
+                    {
+                        var typeName = offer.Request.RequestType?.Name
+                            ?? "Service request";
+
+                        var serviceKey = offer.Request.RequestTypeId switch
+                        {
+                            1 => "install",
+                            2 => "maintenance",
+                            3 => "cleaning",
+                            _ => "other"
+                        };
+
+                        var requestStatus = offer.Request.StatusId;
+
+                        var statusKey =
+                            offer.StatusId == 3 || offer.StatusId == 4
+                                ? "not-selected"
+                            : offer.StatusId == 2 && requestStatus == 5
+                                ? "completed"
+                            : offer.StatusId == 2 && requestStatus == 4
+                                ? "progress"
+                            : offer.StatusId == 2 && requestStatus == 3
+                                ? "accepted"
+                            : "review";
+
+                        var statusLabel = statusKey switch
+                        {
+                            "completed" => "Completed",
+                            "progress" => "In Progress",
+                            "accepted" => "Accepted",
+                            "not-selected" => offer.Status?.Name
+                                ?? "Not selected",
+                            _ => "Under review"
+                        };
+
+                        var canTrack = offer.StatusId == 2 &&
+                            (requestStatus == 3 ||
+                             requestStatus == 4 ||
+                             requestStatus == 5);
+
+                        var searchable =
+                            $"{offer.Id} {offer.RequestId} {typeName} {offer.Request.Governorate}"
+                            .ToLowerInvariant();
+
+                        <tr data-proposal-card
+                            data-status="@statusKey"
+                            data-service="@serviceKey"
+                            data-search="@searchable"
+                            data-date="@offer.CreatedAt.Ticks"
+                            data-price="@(offer.Price ?? 0)">
+
+                            <td>
+                                <strong class="proposal-request-id">
+                                    #@offer.RequestId
+                                </strong>
+                            </td>
+
+                            <td>
+                                <span class="proposal-service-name">
+                                    @typeName
+                                </span>
+                            </td>
+
+                            <td>
+                                <strong class="proposal-price">
+                                    @(offer.Price.HasValue
+                                        ? offer.Price.Value.ToString("N2") + " JOD"
+                                        : "—")
+                                </strong>
+                            </td>
+
+                            <td>
+                                @offer.CreatedAt.ToString("dd MMM yyyy")
+                            </td>
+
+                            <td>
+                                <span class="proposal-status-pill @statusKey">
+                                    @statusLabel
+                                </span>
+                            </td>
+
+                            <td>
+                                <div class="proposal-actions">
+
+                                    <button type="button"
+                                            class="proposal-action-btn"
+                                            data-open-dialog="details-@offer.Id">
+                                        View Details
+                                    </button>
+
+                                    @if (canTrack)
+                                    {
+                                        <button type="button"
+                                                class="proposal-action-btn tracking-action-btn"
+                                                data-open-dialog="tracking-@offer.Id">
+                                            View Tracking
+                                        </button>
+                                    }
+
+                                </div>
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="company-filter-empty"
+           id="company-proposal-no-results"
+           hidden>
+            No proposals match the selected filters.
+        </p>
+
+        @* Details and Tracking Sidebars *@
+
+        @foreach (var offer in proposals)
+        {
+            var requestStatus = offer.Request.StatusId;
+
+            var canTrack = offer.StatusId == 2 &&
+                (requestStatus == 3 ||
+                 requestStatus == 4 ||
+                 requestStatus == 5);
+
+            var typeName = offer.Request.RequestType?.Name
+                ?? "Service request";
+
+            var attachment = offer.Request.Attachment;
+            var requestTypeId = offer.Request.RequestTypeId;
+
+            var customerImages = new List<(string Label, string? Path)>();
+
+            if (requestTypeId == 1)
+            {
+                customerImages.Add(("Roof Image", attachment?.RoofImage));
+                customerImages.Add(("Electricity Bill", attachment?.ElectricityBillImage));
+            }
+            else if (requestTypeId == 2)
+            {
+                customerImages.Add(("Issue Image", attachment?.IssueImage));
+            }
+            else if (requestTypeId == 3)
+            {
+                customerImages.Add(("Panels Image", attachment?.PanelsImage));
+            }
+
+            var names = stepNames.ContainsKey(offer.Id)
+                ? stepNames[offer.Id]
+                : Array.Empty<string>();
+
+            var trackingSteps = offer.TrackingSteps
+                .OrderBy(t => t.StepOrder)
+                .ToList();
+
+            var nextStep = trackingSteps
+                .FirstOrDefault(t => t.StatusId != 3);
+
+            var completedSteps = trackingSteps
+                .Count(t => t.StatusId == 3);
+
+            var progressPercent = trackingSteps.Count == 0
+                ? 0
+                : completedSteps * 100 / trackingSteps.Count;
+
+            @* View Details - Always Available *@
+
+            <dialog class="tracking-sidebar"
+                    id="details-@offer.Id">
+
+                <div class="sidebar-header">
+
+                    <div>
+
+                        <span class="sidebar-eyebrow">
+                            Request #@offer.RequestId
+                        </span>
+
+                        <h2>Proposal Details</h2>
+
+                    </div>
+
+                    <button type="button"
+                            class="dialog-close"
+                            data-close-dialog
+                            aria-label="Close details">
+                        ×
+                    </button>
+
+                </div>
+
+                <div class="sidebar-body">
+
+                    @* FIRST CARD: Customer Requirement Details *@
+
+                    <section class="tracking-info-card">
+
+                        <h3>Customer Requirement Details</h3>
+
+                        @* General Request Information *@
+
+                        <p>
+                            <strong>Request ID:</strong>
+                            #@offer.RequestId
+                        </p>
+
+                        <p>
+                            <strong>Customer name:</strong>
+                            @(offer.Request.Customer?.FullName
+                                ?? "Not specified")
+                        </p>
+
+                        <p>
+                            <strong>Contact phone:</strong>
+                            @(offer.Request.ContactPhone
+                                ?? "Not specified")
+                        </p>
+
+                        <p>
+                            <strong>Governorate:</strong>
+                            @(offer.Request.Governorate
+                                ?? "Not specified")
+                        </p>
+
+                        <p>
+                            <strong>Service:</strong>
+                            @typeName
+                        </p>
+
+                        <p>
+                            <strong>Request date:</strong>
+                            @offer.Request.CreatedAt.ToString("dd MMM yyyy")
+                        </p>
+
+                        <p>
+                            <strong>Request status:</strong>
+                            @(offer.Request.Status?.Name
+                                ?? "Not specified")
+                        </p>
+
+                        <p class="request-description-row">
+
+                            <strong>Request description:</strong>
+
+                            <span>
+                                @(string.IsNullOrWhiteSpace(offer.Request.Description)
+                                    ? "No description provided."
+                                    : offer.Request.Description)
+                            </span>
+
+                        </p>
+
+                        @* Service-Specific Details - Same Card *@
+
+                        @if (attachment != null)
+                        {
+                            @* Installation *@
+
+                            @if (requestTypeId == 1)
+                            {
+                                <p>
+                                    <strong>Roof type:</strong>
+                                    @(attachment.RoofType ?? "Not specified")
+                                </p>
+
+                                <p>
+                                    <strong>System type:</strong>
+                                    @(attachment.SystemType ?? "Not specified")
+                                </p>
+
+                                <p>
+                                    <strong>Roof area:</strong>
+                                    @(attachment.RoofArea?.ToString()
+                                        ?? "Not specified")
+                                </p>
+                            }
+
+                            @* Maintenance *@
+
+                            else if (requestTypeId == 2)
+                            {
+                                <p class="request-description-row">
+
+                                    <strong>Fault description:</strong>
+
+                                    <span>
+                                        @(string.IsNullOrWhiteSpace(attachment.FaultDescription)
+                                            ? "No fault description provided."
+                                            : attachment.FaultDescription)
+                                    </span>
+
+                                </p>
+                            }
+
+                            @* Cleaning *@
+
+                            else if (requestTypeId == 3)
+                            {
+                                <p>
+                                    <strong>Number of panels:</strong>
+                                    @(attachment.NumberOfPanels?.ToString()
+                                        ?? "Not specified")
+                                </p>
+
+                                <p>
+                                    <strong>Panel capacity:</strong>
+                                    @(attachment.PanelCapacity?.ToString()
+                                        ?? "Not specified")
+                                </p>
+                            }
+
+                            @* Other Services *@
+
+                            else
+                            {
+                                <p>
+                                    <strong>Category:</strong>
+                                    @(attachment.Category ?? "Not specified")
+                                </p>
+
+                                <p class="request-description-row">
+
+                                    <strong>Details:</strong>
+
+                                    <span>
+                                        @(string.IsNullOrWhiteSpace(attachment.Details)
+                                            ? "No additional details."
+                                            : attachment.Details)
+                                    </span>
+
+                                </p>
+                            }
+
+                            @* Customer Images - Same Card *@
+
+                            @if (customerImages.Any(x =>
+                                !string.IsNullOrWhiteSpace(x.Path)))
+                            {
+                                <p>
+                                    <strong>Customer Images:</strong>
+                                </p>
+
+                                <div class="customer-images-grid">
+
+                                    @foreach (var image in customerImages)
+                                    {
+                                        if (string.IsNullOrWhiteSpace(image.Path))
+                                            continue;
+
+                                        var imagePath = image.Path.Trim();
+
+                                        var imageUrl = imagePath.StartsWith("~/")
+                                            ? Url.Content(imagePath)
+                                            : Url.Content("~/" + imagePath.TrimStart('/'));
+
+                                        <a href="@imageUrl"
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           class="customer-image-card">
+
+                                            <img src="@imageUrl"
+                                                 alt="@image.Label"
+                                                 loading="lazy" />
+
+                                            <span>@image.Label</span>
+
+                                        </a>
+                                    }
+
+                                </div>
+                            }
+
+                            @* Other Service Attachment - Same Card *@
+
+                            @if (requestTypeId != 1 &&
+                                 requestTypeId != 2 &&
+                                 requestTypeId != 3 &&
+                                 !string.IsNullOrWhiteSpace(attachment.OtherFile))
+                            {
+                                var otherFilePath = attachment.OtherFile.Trim();
+
+                                var otherFileUrl = otherFilePath.StartsWith("~/")
+                                    ? Url.Content(otherFilePath)
+                                    : Url.Content("~/" + otherFilePath.TrimStart('/'));
+
+                                <p>
+                                    <strong>Customer Attachment:</strong>
+                                </p>
+
+                                <a href="@otherFileUrl"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="btn-prop-outline">
+                                    View attached file
+                                </a>
+                            }
+                        }
+
+                    </section>
+
+                    @* SECOND CARD: Company Offer Details *@
+
+                    <section class="tracking-info-card">
+
+                        <h3>Offer Details</h3>
+
+                        <p>
+                            <strong>Offer status:</strong>
+                            @(offer.Status?.Name ?? "Not specified")
+                        </p>
+
+                        <p>
+                            <strong>Offer price:</strong>
+
+                            @(offer.Price.HasValue
+                                ? offer.Price.Value.ToString("N2") + " JOD"
+                                : "Not specified")
+                        </p>
+
+                        <p>
+                            <strong>Execution time:</strong>
+
+                            @(offer.ExecutionDays.HasValue
+                                ? offer.ExecutionDays + " days"
+                                : "Not specified")
+                        </p>
+
+                        <p>
+                            <strong>Available start:</strong>
+
+                            @(offer.AvailableDate?.ToString("dd MMM yyyy")
+                                ?? "Not specified")
+                        </p>
+
+                        <p>
+                            <strong>Submitted date:</strong>
+                            @offer.CreatedAt.ToString("dd MMM yyyy")
+                        </p>
+
+                        <p class="request-description-row">
+
+                            <strong>Notes:</strong>
+
+                            <span>
+                                @(string.IsNullOrWhiteSpace(offer.Notes)
+                                    ? "No additional notes."
+                                    : offer.Notes)
+                            </span>
+
+                        </p>
+
+                        @if (!string.IsNullOrWhiteSpace(offer.FileOffer))
+                        {
+                            <a asp-action="DownloadProposal"
+                               asp-route-id="@offer.Id"
+                               class="btn-prop-outline">
+                                Download technical proposal
+                            </a>
+                        }
+
+                    </section>
+
+                </div>
+
+            </dialog>
+
+            @* View Tracking - Accepted Offers Only *@
+
+            @if (canTrack)
+            {
+                <dialog class="tracking-sidebar"
+                        id="tracking-@offer.Id">
+
+                    <div class="sidebar-header">
+
+                        <div>
+
+                            <span class="sidebar-eyebrow">
+                                Request #@offer.RequestId
+                            </span>
+
+                            <h2>Service Tracking</h2>
+
+                        </div>
+
+                        <button type="button"
+                                class="dialog-close"
+                                data-close-dialog
+                                aria-label="Close tracking">
+                            ×
+                        </button>
+
+                    </div>
+
+                    <div class="sidebar-body">
+
+                        @* Customer Information *@
+
+                        <section class="tracking-info-card">
+
+                            <h3>Customer Information</h3>
+
+                            <p>
+                                <strong>Customer:</strong>
+                                @(offer.Request.Customer?.FullName
+                                    ?? "Not specified")
+                            </p>
+
+                            <p>
+                                <strong>Phone:</strong>
+                                @(offer.Request.ContactPhone
+                                    ?? "Not specified")
+                            </p>
+
+                            <p>
+                                <strong>Governorate:</strong>
+                                @(offer.Request.Governorate
+                                    ?? "Not specified")
+                            </p>
+
+                            <p>
+                                <strong>Service:</strong>
+                                @typeName
+                            </p>
+
+                        </section>
+
+                        @* Execution Progress *@
+
+                        <section class="tracking-info-card">
+
+                            <h3>Execution Progress</h3>
+
+                            <p>
+                                @completedSteps of @trackingSteps.Count
+                                stages completed
+                            </p>
+
+                            <div class="tracking-progress-bar">
+                                <div style="width:@(progressPercent)%"></div>
+                            </div>
+
+                            @if (requestStatus == 3)
+                            {
+                                <p>
+                                    Start execution to initialize the
+                                    tracking stages for this service.
+                                </p>
+
+                                <form asp-action="StartTracking"
+                                      method="post">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <input type="hidden"
+                                           name="offerId"
+                                           value="@offer.Id" />
+
+                                    <button type="submit"
+                                            class="btn-prop-primary">
+                                        Start Tracking
+                                    </button>
+
+                                </form>
+                            }
+
+                            @if (requestStatus == 5)
+                            {
+                                <p class="tracking-completed-message">
+                                    Service completed successfully.
+                                </p>
+                            }
+
+                        </section>
+
+                        @* Execution Stages *@
+
+                        @if (trackingSteps.Any())
+                        {
+                            <section class="tracking-info-card">
+
+                                <h3>Execution Stages</h3>
+
+                                <div class="tracking-timeline">
+
+                                    @foreach (var step in trackingSteps)
+                                    {
+                                        var stepName =
+                                            step.StepOrder > 0 &&
+                                            step.StepOrder <= names.Length
+                                                ? names[step.StepOrder - 1]
+                                                : $"Stage {step.StepOrder}";
+
+                                        var stepClass = step.StatusId == 3
+                                            ? "done"
+                                            : nextStep?.Id == step.Id
+                                                ? "current"
+                                                : "pending";
+
+                                        <div class="timeline-step @stepClass">
+
+                                            <div class="timeline-number">
+                                                @(step.StatusId == 3
+                                                    ? "✓"
+                                                    : step.StepOrder.ToString())
+                                            </div>
+
+                                            <div class="timeline-content">
+
+                                                <strong>@stepName</strong>
+
+                                                <small>
+                                                    @(step.StatusId == 3
+                                                        ? "Completed"
+                                                        : nextStep?.Id == step.Id
+                                                            ? "Current stage"
+                                                            : "Pending")
+                                                </small>
+
+                                                @if (step.CompletedAt.HasValue)
+                                                {
+                                                    <small>
+                                                        Completed:
+                                                        @step.CompletedAt.Value.ToString("dd MMM yyyy")
+                                                    </small>
+                                                }
+
+                                                @if (requestStatus == 4 &&
+                                                     nextStep?.Id == step.Id)
+                                                {
+                                                    <form asp-action="CompleteTrackingStep"
+                                                          method="post">
+
+                                                        @Html.AntiForgeryToken()
+
+                                                        <input type="hidden"
+                                                               name="trackingId"
+                                                               value="@step.Id" />
+
+                                                        <button type="submit"
+                                                                class="btn-prop-primary">
+                                                            Complete Step
+                                                        </button>
+
+                                                    </form>
+                                                }
+
+                                            </div>
+
+                                        </div>
+                                    }
+
+                                </div>
+
+                            </section>
+                        }
+
+                    </div>
+
+                </dialog>
+            }
+        }
+    }
+
+</div>
+
+@section Scripts {
+    <script src="~/js/company/company_proposals.js"
+            asp-append-version="true"></script>
+}

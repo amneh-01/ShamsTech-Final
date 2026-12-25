@@ -1,0 +1,147 @@
+@model IEnumerable<ShamsTech.Models.JobPost>
+
+@{
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    ViewData["Title"] = "Job Opportunities";
+
+    var jobs = Model?.ToList()
+        ?? new List<ShamsTech.Models.JobPost>();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css"
+          asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/job_opportunities.css"
+          asp-append-version="true" />
+}
+
+<main class="jobs-public-main">
+    <div class="container">
+
+        <section class="jobs-page-heading">
+            <h1 class="display">Job Opportunities</h1>
+            <p class="jobs-subtitle">
+                Explore roles posted by solar companies in Jordan.
+            </p>
+        </section>
+
+        <div class="jobs-toolbar">
+            <label for="job-search">Search opportunities</label>
+            <input id="job-search"
+                   type="search"
+                   placeholder="Job title, department, or location" />
+        </div>
+
+        <p class="public-jobs-count" id="public-jobs-count">
+            @jobs.Count opportunities
+        </p>
+
+        <div class="public-job-cards" id="public-jobs-list">
+            @foreach (var job in jobs)
+            {
+                <article class="job-card">
+
+                    <div class="job-card-top">
+                        <h2>@job.Title</h2>
+
+                        @if (job.JobType != null)
+                        {
+                            <span class="job-type">
+                                @job.JobType.Name
+                            </span>
+                        }
+                    </div>
+
+                    <p class="job-department">
+                        @job.Department
+                    </p>
+
+                    <div class="job-meta">
+                        <span>📍 @job.Governorate</span>
+
+                        <span>
+                            @(job.Salary.HasValue
+                                ? job.Salary.Value.ToString("N2") + " JOD"
+                                : "Salary not specified")
+                        </span>
+                    </div>
+
+                    <div class="job-details">
+                        <h3>Description</h3>
+                        <p>@job.Description</p>
+
+                        <h3>Requirements</h3>
+                        <p>@job.Requirements</p>
+                    </div>
+
+                    <a class="job-apply-btn"
+                       href="mailto:@job.ContactEmail">
+                        Apply Now
+                    </a>
+
+                </article>
+            }
+        </div>
+
+        <div class="jobs-empty"
+             id="jobs-empty"
+             hidden="@(jobs.Any())">
+            <span class="empty-mark">✦</span>
+            <h2>No opportunities yet</h2>
+            <p>
+                New company openings will appear here
+                as they are posted.
+            </p>
+        </div>
+
+        <div class="jobs-empty" id="jobs-no-results" hidden>
+            <h2>No matching opportunities</h2>
+        </div>
+
+    </div>
+</main>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const search = document.getElementById("job-search");
+            const cards = document.querySelectorAll(
+                "#public-jobs-list .job-card"
+            );
+            const count = document.getElementById("public-jobs-count");
+            const noResults = document.getElementById("jobs-no-results");
+
+            if (!(search instanceof HTMLInputElement) ||
+                !count ||
+                !noResults) {
+                return;
+            }
+
+            const filterJobs = () => {
+                const term = search.value.trim().toLowerCase();
+                let visible = 0;
+
+                cards.forEach(function (card) {
+                    if (!(card instanceof HTMLElement)) return;
+
+                    const matches = (card.textContent ?? "")
+                        .toLowerCase()
+                        .includes(term);
+
+                    card.hidden = !matches;
+
+                    if (matches) visible++;
+                });
+
+                count.textContent = visible +
+                    (visible === 1 ? " opportunity" : " opportunities");
+
+                noResults.hidden = visible > 0 || cards.length === 0;
+            };
+
+            search.addEventListener("input", filterJobs);
+            filterJobs();
+        });
+    </script>
+}

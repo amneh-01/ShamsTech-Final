@@ -1,0 +1,80 @@
+/* Shared Energy Company footer */
+.client-body > .footer { background: var(--forest, #12281e); }
+.client-body > .footer .blob {
+    right: 10%;
+    bottom: -10rem;
+    width: 24rem;
+    height: 24rem;
+    background: #1b4332;
+    opacity: .6;
+    mix-blend-mode: screen;
+}
+.client-body > .footer .container.footer-inner {
+    position: relative;
+    width: 100%;
+    max-width: 1840px;
+    margin-inline: auto;
+    padding: 4rem clamp(1.25rem, 3.5vw, 4rem);
+}
+.client-body > .footer .footer-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 3rem;
+}
+.client-body > .footer .brand-icon { width: 2.75rem; height: 2.75rem; }
+.client-body > .footer .brand-name { font-size: 1.25rem; }
+.client-body > .footer .footer-about {
+    margin-top: 1.5rem;
+    max-width: 32rem;
+    font-size: 15px;
+    line-height: 1.625;
+    color: rgba(242, 237, 223, .68);
+}
+.client-body > .footer h4 {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .22em;
+    color: var(--gold-2);
+}
+.client-body > .footer ul { display: grid; gap: .8rem; margin-top: 1.25rem; }
+.client-body > .footer ul a {
+    font-size: 14.5px;
+    color: rgba(242, 237, 223, .72);
+    transition: color .25s, transform .25s;
+}
+.client-body > .footer ul a:hover { color: var(--gold-2); }
+.client-body > .footer .footer-contact-link { display: inline-flex; align-items: center; gap: .75rem; }
+.client-body > .footer .footer-contact-link:hover { transform: translateX(3px); }
+.client-body > .footer .footer-contact-link .icon {
+    color: var(--gold);
+    width: 1.05rem;
+    height: 1.05rem;
+    flex-shrink: 0;
+}
+.client-body > .footer .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(242, 237, 223, .12);
+    font-size: 13px;
+    color: rgba(242, 237, 223, .5);
+}
+.client-body > .footer .footer-bottom p + p { letter-spacing: .2em; }
+@media (min-width: 768px) {
+    .client-body > .footer .footer-grid { grid-template-columns: 2fr 1fr 1fr 2fr; }
+    .client-body > .footer .footer-grid > * { grid-column: auto !important; }
+}
+@media (min-width: 1024px) {
+    .client-body > .footer .footer-grid {
+        grid-template-columns: 1.8fr 1fr 1fr 1.3fr;
+        gap: clamp(2rem, 5vw, 6rem);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .client-body > .footer ul a { transition: none; }
+}

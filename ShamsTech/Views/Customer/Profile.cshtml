@@ -1,0 +1,222 @@
+
+@{
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    ViewData["Title"] = "My Profile";
+}
+
+@section Styles {
+    <link asp-append-version="true" href="~/css/profile.css" rel="stylesheet" />
+}
+
+<div class="client-body">
+    <main class="client-main">
+        <div class="container">
+            <section class="client-section pf-section">
+
+                <p class="eyebrow">My Account</p>
+                <h1 class="title display">My <em class="gold-text">Profile</em></h1>
+                <div class="pf-layout">
+
+                    <!-- Profile Information Card -->
+                    <aside class="pf-card pf-id">
+                        <span class="pf-avatar display">
+                            @(ViewBag.FullName?.ToString()?.Substring(0, 1) ?? "?")
+                        </span>
+
+                        <h2 class="display">@ViewBag.FullName</h2>
+                        <ul class="pf-contact">
+                            <li>
+                                <svg class="icon"><use href="#i-phone"></use></svg>
+                                <span id="pf-s-phone">@ViewBag.PhoneNumber</span>
+                            </li>
+
+                            <li>
+                                <svg class="icon"><use href="#i-mail"></use></svg>
+                                <span id="pf-s-email">@ViewBag.Email</span>
+                            </li>
+
+                            <li>
+                                <svg class="icon"><use href="#i-map-pin"></use></svg>
+                                <span id="profile-address-display">
+                                    @ViewBag.Governorate - @ViewBag.Address
+                                </span>
+                            </li>
+                        </ul>
+                    </aside>
+
+                    <!-- Edit Profile Form -->
+                    <form class="pf-card"
+                          id="pf-form"
+                          asp-controller="Customer"
+                          asp-action="Profile"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <div class="pf-head">
+                            <h2 class="display">Personal information</h2>
+
+                            <button class="btn btn-dark display"
+                                    id="pf-edit"
+                                    type="button">
+                                <span>Edit profile</span>
+                            </button>
+                        </div>
+
+                        <p class="pf-msg" id="pf-msg" role="status"></p>
+
+                        @if (TempData["ProfileSuccess"] != null)
+                        {
+                            <p class="pf-msg">@TempData["ProfileSuccess"]</p>
+                        }
+
+                        @if (TempData["ProfileError"] != null)
+                        {
+                            <p class="pf-msg">@TempData["ProfileError"]</p>
+                        }
+
+                        <div class="pf-grid">
+
+                            <!-- Full Name -->
+                            <div class="pf-field">
+                                <label for="pf-name">Full name</label>
+
+                                <input autocomplete="name"
+                                       disabled
+                                       id="pf-name"
+                                       name="fullName"
+                                       value="@ViewBag.FullName"
+                                       placeholder="Enter your full name"
+                                       type="text"
+                                       required />
+                            </div>
+
+                            <!-- Phone Number -->
+                            <div class="pf-field">
+                            <label for="pf-phone">Phone number (Jordan)</label>
+
+                        <input autocomplete="tel"
+                           disabled
+                           id="pf-phone"
+                           name="phoneNumber"
+                           value="@ViewBag.PhoneNumber"
+                           placeholder="0791234567 or +962791234567"
+                           type="tel"
+                           required
+                           pattern="(07[789][0-9]{7}|\+9627[789][0-9]{7})"
+                           title="Enter a valid Jordanian number, e.g. 0791234567 or +962791234567" />
+                           </div>
+
+                            <!-- Email -->
+                            <div class="pf-field">
+                                <label for="pf-email">Email address</label>
+
+                                <input autocomplete="email"
+                                       disabled
+                                       id="pf-email"
+                                       name="email"
+                                       value="@ViewBag.Email"
+                                       placeholder="Email address"
+                                       type="email"
+                                       required
+                                       title="Please enter a valid email address" />
+                            </div>
+
+                            <!-- Governorate -->
+                            <div class="pf-field">
+                                <label for="pf-city">Governorate / City</label>
+
+                                <select disabled id="pf-city" name="governorate" required>
+                                    <option value="">Select governorate</option>
+
+                                    <option value="Amman" selected="@(ViewBag.Governorate?.ToString() == "Amman")">Amman</option>
+                                    <option value="Irbid" selected="@(ViewBag.Governorate?.ToString() == "Irbid")">Irbid</option>
+                                    <option value="Zarqa" selected="@(ViewBag.Governorate?.ToString() == "Zarqa")">Zarqa</option>
+                                    <option value="Madaba" selected="@(ViewBag.Governorate?.ToString() == "Madaba")">Madaba</option>
+                                    <option value="Aqaba" selected="@(ViewBag.Governorate?.ToString() == "Aqaba")">Aqaba</option>
+                                    <option value="Balqa" selected="@(ViewBag.Governorate?.ToString() == "Balqa")">Balqa (Salt)</option>
+                                    <option value="Mafraq" selected="@(ViewBag.Governorate?.ToString() == "Mafraq")">Mafraq</option>
+                                    <option value="Jerash" selected="@(ViewBag.Governorate?.ToString() == "Jerash")">Jerash</option>
+                                    <option value="Ajloun" selected="@(ViewBag.Governorate?.ToString() == "Ajloun")">Ajloun</option>
+                                    <option value="Karak" selected="@(ViewBag.Governorate?.ToString() == "Karak")">Karak</option>
+                                </select>
+                            </div>
+
+                            <!-- Address -->
+                            <div class="pf-field wide">
+                                <label for="pf-area">Address details (area, street, building)</label>
+
+                                <input autocomplete="street-address"
+                                       disabled
+                                       id="pf-area"
+                                       name="address"
+                                       value="@ViewBag.Address"
+                                       placeholder="Enter your address"
+                                       type="text" />
+                            </div>
+
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="pf-actions" id="pf-actions" style="display: none;">
+
+                            <button class="btn-req-outline display"
+                                    id="pf-cancel"
+                                    type="button">
+                                <span>Cancel</span>
+                            </button>
+
+                            <button class="btn btn-gold display"
+                                    id="pf-save"
+                                    type="submit">
+                                <span>Save changes</span>
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+
+@section Scripts {
+    <script>
+        const form = document.getElementById("pf-form");
+
+        const editButton = document.getElementById("pf-edit");
+        const cancelButton = document.getElementById("pf-cancel");
+        const actions = document.getElementById("pf-actions");
+
+        const fields = form.querySelectorAll("input, select");
+
+        let originalValues = [];
+
+        // Enable editing
+        editButton.addEventListener("click", function () {
+
+            originalValues = Array.from(fields).map(field => field.value);
+
+            fields.forEach(field => {
+                field.disabled = false;
+            });
+
+            actions.style.display = "flex";
+            editButton.style.display = "none";
+        });
+
+        // Cancel editing
+        cancelButton.addEventListener("click", function () {
+
+            fields.forEach((field, index) => {
+                field.value = originalValues[index];
+                field.disabled = true;
+            });
+
+            actions.style.display = "none";
+            editButton.style.display = "inline-block";
+        });
+    </script>
+}

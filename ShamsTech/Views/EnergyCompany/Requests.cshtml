@@ -1,0 +1,371 @@
+@using ShamsTech.Models
+@{
+    Layout = "~/Views/Shared/_EnergyCompanyLayout.cshtml";
+    ViewData["Title"] = "Open Requests & Tenders Market";
+    var requests = (ViewBag.Requests as IEnumerable<ServiceRequest> ?? Enumerable.Empty<ServiceRequest>()).ToList();
+    var types = requests.Select(x => x.RequestType?.Name ?? "Other Services").Distinct()
+        .OrderBy(x => TenderServiceCategory(x) switch { "cleaning" => 0, "installation" => 1, "maintenance" => 2, _ => 3 })
+        .ThenBy(x => x).ToList();
+    var governorates = requests.Select(x => x.Governorate).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().OrderBy(x => x).ToList();
+    var tenders = (ViewBag.Tenders as IEnumerable<TenderLink> ?? Enumerable.Empty<TenderLink>()).ToList();
+    var tenderServices = new[] { "Cleaning", "Installation", "Maintenance", "Other" };
+    string TenderServiceCategory(string? type)
+    {
+        var value = type ?? "";
+        if (value.Contains("install", StringComparison.OrdinalIgnoreCase)) return "installation";
+        if (value.Contains("maint", StringComparison.OrdinalIgnoreCase)) return "maintenance";
+        if (value.Contains("clean", StringComparison.OrdinalIgnoreCase)) return "cleaning";
+        return "other";
+    }
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/company_requests.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/tracking.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/company_requests_design.css" asp-append-version="true" />
+}
+
+<div class="container market-main">
+    <section class="market-header-block">
+        @* <span class="hero-badge">Company Workspace · Customer Marketplace</span> *@
+        <h1 class="display">Open Requests &amp; Tenders </h1>
+        <p>Explore service requests across Jordan. Review the service and request details before preparing an offer.</p>
+    </section>
+
+    <section class="market-primary-switcher" aria-label="Choose marketplace section">
+        <button type="button" class="switcher-tab-btn active" data-market-tab="requests" aria-selected="true">
+            <span class="switcher-tab-left"><svg class="icon"><use href="#i-user" /></svg><span class="switcher-tab-title">Individual &amp; Residential Requests</span></span>
+            <span class="switcher-tab-count">@requests.Count requests</span>
+        </button>
+        <button type="button" class="switcher-tab-btn" data-market-tab="tenders" aria-selected="false">
+            <span class="switcher-tab-left"><svg class="icon"><use href="#i-building" /></svg><span class="switcher-tab-title">Institutional &amp; Major Project Tenders</span></span>
+            <span class="switcher-tab-count">@tenders.Count() tenders</span>
+        </button>
+    </section>
+
+    <section class="market-filter-box" id="company-requests-filter-box" aria-label="Filter customer requests">
+        <div class="market-filter-top-row">
+            <label class="market-search-wrap">
+                <svg class="icon search-icon"><use href="#i-search" /></svg>
+                <input class="market-search-input" id="company-request-search" type="search" placeholder="Search by request number, service or description..." />
+            </label>
+            <div class="market-filter-controls" id="company-request-categories">
+                <button type="button" class="cat-pill-btn active" data-request-category="all">All requests <span>@requests.Count</span></button>
+                @foreach (var type in types)
+                {
+                    <button type="button" class="cat-pill-btn" data-request-category="@type.ToLowerInvariant()">@type</button>
+                }
+                <label class="city-select-wrap">
+                    <select class="city-select" id="company-request-governorate" aria-label="Filter by governorate">
+                        <option value="">All governorates</option>
+                        @foreach (var city in governorates) { <option value="@city.ToLowerInvariant()">@city</option> }
+                    </select>
+                    <svg class="icon city-select-arrow"><use href="#i-chevron-down" /></svg>
+                </label>
+            </div>
+        </div>
+    </section>
+
+    <div class="market-results-summary" id="company-requests-summary"><strong id="company-request-count">@requests.Count</strong> requests available</div>
+    <section id="company-requests-panel">
+    @if (!requests.Any())
+    {
+        <section class="catalog-empty market-empty-state"><h2>No customer requests yet</h2><p>New service requests will appear here when customers submit them.</p></section>
+    }
+    else
+    {
+        <section class="market-cards-stack open-requests-list company-open-requests" id="company-request-cards">
+            @foreach (var request in requests)
+            {
+                var typeName = request.RequestType?.Name ?? "Other Services";
+                var lowerType = typeName.ToLowerInvariant();
+                var badgeClass = lowerType.Contains("install") ? "installation" : lowerType.Contains("clean") ? "wash" : lowerType.Contains("maint") ? "maintenance" : "ai";
+                var serviceAccent = lowerType.Contains("install") ? "service-installation" : lowerType.Contains("clean") ? "service-cleaning" : lowerType.Contains("maint") ? "service-maintenance" : "service-other";
+                var searchable = $"{request.Id} {typeName} {request.Description} {request.Governorate}".ToLowerInvariant();
+                <article class="open-request-card company-request-card @serviceAccent @(badgeClass == "maintenance" ? "open-request-maintenance" : badgeClass == "wash" ? "open-request-cleaning" : badgeClass == "ai" ? "open-request-other" : "")"
+                         data-request-card data-category="@lowerType" data-governorate="@request.Governorate.ToLowerInvariant()" data-search="@searchable">
+                    <div class="open-request-content">
+                        <div class="open-request-labels">
+                            <span class="open-request-icon">
+                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                    @if (badgeClass == "wash")
+                                    {
+                                        <path d="M12 2.5C9.5 6.1 5.5 10.4 5.5 15a6.5 6.5 0 0 0 13 0c0-4.6-4-8.9-6.5-12.5Z" fill="none" stroke="currentColor" stroke-width="1.8" />
+                                    }
+                                    else if (badgeClass == "ai")
+                                    {
+                                        <circle cx="5" cy="12" r="1.7" fill="currentColor" />
+                                        <circle cx="12" cy="12" r="1.7" fill="currentColor" />
+                                        <circle cx="19" cy="12" r="1.7" fill="currentColor" />
+                                    }
+                                    else
+                                    {
+                                        <use href="@(badgeClass == "maintenance" ? "#i-wrench" : "#i-zap")" />
+                                    }
+                                </svg>
+                            </span>
+                            <span class="open-request-type">@typeName</span>
+                        </div>
+                        <h2 class="open-request-title">@typeName</h2>
+                        <p class="market-item-description">@(string.IsNullOrWhiteSpace(request.Description) ? "The customer did not add extra details." : request.Description)</p>
+                        <div class="open-request-meta">
+                            <span class="request-location"><svg class="icon"><use href="#i-map-pin" /></svg>@request.Governorate</span>
+                            <span class="request-date"><svg class="icon"><use href="#i-clock" /></svg>@request.CreatedAt.ToString("dd MMM yyyy")</span>
+                        </div>
+                        <span class="market-card-note">Customer location details remain private until approval.</span>
+                    </div>
+                    <div class="open-request-actions d-flex flex-wrap gap-2">
+                        <a asp-action="SubmitProposal" asp-route-id="@request.Id" class="open-request-quote">Submit Offer <svg class="icon"><use href="#i-arrow-up-right" /></svg></a>
+                    </div>
+                </article>
+            }
+        </section>
+        <p class="company-filter-empty" id="company-request-no-results" hidden>No requests match the selected filters.</p>
+    }
+    </section>
+    <section id="company-tenders-panel" hidden>
+
+        <!-- Tender Filters -->
+
+        <section class="market-filter-box"
+                 aria-label="Filter project tenders">
+
+            <div class="market-filter-top-row">
+
+                <label class="market-search-wrap">
+
+                    <svg class="icon search-icon">
+                        <use href="#i-search" />
+                    </svg>
+
+                    <input class="market-search-input"
+                           id="company-tender-search"
+                           type="search"
+                           placeholder="Search by tender title, number or description..." />
+
+                </label>
+
+                <div class="market-filter-controls"
+                     id="company-tender-categories">
+
+                    <button type="button"
+                            class="cat-pill-btn active"
+                            data-tender-category="all">
+                        All tenders <span>@tenders.Count</span>
+                    </button>
+
+                    @foreach (var type in tenderServices)
+                    {
+                        <button type="button"
+                                class="cat-pill-btn"
+                                data-tender-category="@type.ToLowerInvariant()">
+                            @type
+                        </button>
+                    }
+
+                    <label class="city-select-wrap">
+
+                        <select class="city-select"
+                                id="company-tender-closing"
+                                aria-label="Filter by closing date">
+
+                            <option value="all">All closing dates</option>
+                            <option value="7">Next 7 days</option>
+                            <option value="30">Next 30 days</option>
+                            <option value="none">No closing date</option>
+
+                        </select>
+
+                        <svg class="icon city-select-arrow">
+                            <use href="#i-chevron-down" />
+                        </svg>
+
+                    </label>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Results Summary -->
+
+        <div class="market-results-summary">
+            <strong id="company-tender-count">@tenders.Count</strong>
+            tenders available
+        </div>
+
+        @if (!tenders.Any())
+        {
+            <section class="catalog-empty market-empty-state">
+
+                <h2>No active institutional tenders</h2>
+
+                <p>
+                    Active tender links published by the administrator
+                    will appear here.
+                </p>
+
+            </section>
+        }
+        else
+        {
+            <section class="market-cards-stack open-requests-list company-open-requests"
+                     id="company-tender-cards">
+
+                @foreach (var tender in tenders)
+                {
+                    var validUrl =
+                        Uri.TryCreate(
+                            tender.ExternalURL,
+                            UriKind.Absolute,
+                            out var tenderUri)
+                        && (tenderUri.Scheme == Uri.UriSchemeHttps
+                            || tenderUri.Scheme == Uri.UriSchemeHttp);
+
+                    var tenderType = string.IsNullOrWhiteSpace(tender.TenderType)
+                        ? "Other"
+                        : tender.TenderType.Trim();
+
+                    var category = TenderServiceCategory(tender.TenderType);
+
+                    var serviceAccent = category switch
+                    {
+                        "cleaning" => "service-cleaning",
+                        "installation" => "service-installation",
+                        "maintenance" => "service-maintenance",
+                        _ => "service-other"
+                    };
+
+                    var tenderSearchText =
+                        $"{tender.Id} {tender.Title} {tender.Description} {tenderType}"
+                        .ToLowerInvariant();
+
+                    <article class="open-request-card company-request-card company-tender-card @serviceAccent @(category == "cleaning" ? "open-request-cleaning" : category == "maintenance" ? "open-request-maintenance" : category == "other" ? "open-request-other" : "")"
+                             data-tender-card
+                             data-search="@tenderSearchText"
+                             data-tender-type="@category"
+                             data-closing="@(tender.ClosingDate?.ToString("yyyy-MM-dd") ?? "")">
+
+                        <div class="open-request-content">
+
+                            <!-- Service Icon & Tender Badge -->
+
+                            <div class="open-request-labels">
+
+                                <span class="open-request-icon">
+
+                                    <svg class="icon"
+                                         viewBox="0 0 24 24"
+                                         aria-hidden="true">
+
+                                        @if (category == "cleaning")
+                                        {
+                                            <path d="M12 2.5C9.5 6.1 5.5 10.4 5.5 15a6.5 6.5 0 0 0 13 0c0-4.6-4-8.9-6.5-12.5Z"
+                                                  fill="none"
+                                                  stroke="currentColor"
+                                                  stroke-width="1.8" />
+                                        }
+                                        else if (category == "maintenance")
+                                        {
+                                            <use href="#i-wrench" />
+                                        }
+                                        else if (category == "installation")
+                                        {
+                                            <use href="#i-zap" />
+                                        }
+                                        else
+                                        {
+                                            <use href="#i-building" />
+                                        }
+
+                                    </svg>
+
+                                </span>
+
+                                <span class="open-request-type">
+                                    @(category == "cleaning" ? "Cleaning" : tenderType)
+                                </span>
+
+                            </div>
+
+                            <!-- Tender Title -->
+
+                            <h2 class="open-request-title">
+                                @tender.Title
+                            </h2>
+
+                            <!-- Tender Description -->
+
+                            <p class="market-item-description">
+                                @(string.IsNullOrWhiteSpace(tender.Description)
+                                    ? "No additional tender description."
+                                    : tender.Description)
+                            </p>
+
+                            <!-- Tender Metadata -->
+
+                            <div class="open-request-meta">
+
+                                <span class="request-date">
+
+                                    <svg class="icon">
+                                        <use href="#i-clock" />
+                                    </svg>
+
+                                    @(tender.ClosingDate.HasValue
+                                        ? $"Closing: {tender.ClosingDate.Value:dd MMM yyyy}"
+                                        : "No closing date")
+
+                                </span>
+
+                            </div>
+
+                            <span class="market-card-note">
+                                Institutional &amp; Major Project Tender
+                            </span>
+
+                        </div>
+
+                        <!-- External Tender Button -->
+
+                        <div class="open-request-actions">
+
+                            @if (validUrl)
+                            {
+                                <a class="open-request-quote"
+                                   href="@tenderUri!.AbsoluteUri"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+
+                                    Open tender details
+
+                                    <svg class="icon">
+                                        <use href="#i-arrow-up-right" />
+                                    </svg>
+
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="market-card-note">
+                                    Tender URL is not available.
+                                </span>
+                            }
+
+                        </div>
+
+                    </article>
+                }
+
+            </section>
+        }
+
+        <p class="company-filter-empty"
+           id="company-tender-no-results"
+           hidden>
+            No tenders match the selected filters.
+        </p>
+
+    </section>
+</div>

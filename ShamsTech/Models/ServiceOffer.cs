@@ -11,6 +11,7 @@ public class ServiceOffer
     public DateTime? AvailableDate { get; set; }
     public string? Notes { get; set; }
     public int StatusId { get; set; } = 1;
+    public bool IsHiddenFromCompanyHistory { get; set; } = false;
     public DateTime CreatedAt { get; set; }
     public ServiceRequest Request { get; set; } = null!;
     public EnergyCompanyProfile Company { get; set; } = null!;

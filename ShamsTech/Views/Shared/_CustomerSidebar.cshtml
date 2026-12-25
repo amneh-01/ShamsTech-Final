@@ -1,0 +1,151 @@
+﻿@using System.Security.Claims
+@using Microsoft.EntityFrameworkCore
+@using ShamsTech.Data
+
+@inject ApplicationDbContext _context
+
+@{
+    string? userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+    var customer = await _context.CustomerProfiles
+        .FirstOrDefaultAsync(c => c.UserId == userId);
+
+    string customerName = string.IsNullOrWhiteSpace(customer?.FullName)
+        ? "Customer"
+        : customer.FullName;
+
+    string customerInitial = customerName.Substring(0, 1).ToUpper();
+
+    string? currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    string? currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+
+    string Active(string controller, string action)
+    {
+        return string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(currentAction, action, StringComparison.OrdinalIgnoreCase)
+            ? "active" : "";
+    }
+}
+
+<button type="button" class="cs-mobile-toggle"
+        id="cs-mobile-toggle" aria-label="Open sidebar"
+        aria-controls="customer-sidebar" aria-expanded="false">
+    <svg class="icon"><use href="#i-menu"></use></svg>
+</button>
+
+<div class="cs-overlay" id="cs-overlay"></div>
+
+<aside class="cs-sidebar" id="customer-sidebar">
+    <div class="cs-brand-row">
+        <a asp-controller="Customer" asp-action="Index" class="cs-brand" title="ShamsTech">
+            <span class="cs-brand-icon">
+                <svg class="icon">
+                    <use href="#i-sun"></use>
+                </svg>
+            </span>
+
+            <span class="cs-brand-text">
+                <span class="cs-brand-name">SHAMS<b>TECH</b></span>
+                <span class="cs-brand-sub">JORDAN · شمس الأردن</span>
+            </span>
+        </a>
+
+        <button type="button" class="cs-close" id="cs-close"
+                aria-label="Close sidebar">
+            <svg class="icon"><use href="#i-x"></use></svg>
+        </button>
+    </div>
+
+    <nav class="cs-nav" aria-label="Customer navigation">
+
+        <div class="cs-label">Main Menu</div>
+
+        <a asp-controller="Customer" asp-action="Index"
+           class="cs-link @Active("Customer", "Index")"
+           title="Home">
+            <svg class="icon">
+                <use href="#i-sun"></use>
+            </svg>
+            <span>Home</span>
+        </a>
+
+        <a asp-controller="Customer" asp-action="RequestSolar"
+           class="cs-link @Active("Customer", "RequestSolar")">
+            <svg class="icon"><use href="#i-zap"></use></svg>
+            <span>Services</span>
+        </a>
+
+        <a asp-controller="Customer" asp-action="MyRequests"
+           class="cs-link @Active("Customer", "MyRequests")">
+            <svg class="icon"><use href="#i-badge-check"></use></svg>
+            <span>My Requests</span>
+        </a>
+
+        <a asp-controller="Customer" asp-action="UsedMarket"
+           class="cs-link @Active("Customer", "UsedMarket")">
+            <svg class="icon"><use href="#i-box"></use></svg>
+            <span>Marketplace</span>
+        </a>
+
+        <a asp-controller="UsedListings" asp-action="MyEquipment"
+           class="cs-link @Active("UsedListings", "MyEquipment")">
+            <svg class="icon"><use href="#i-settings"></use></svg>
+            <span>My Equipment</span>
+        </a>
+
+        <a asp-controller="Customer" asp-action="JobOpportunities"
+           class="cs-link @Active("Customer", "JobOpportunities")">
+            <i class="bi bi-briefcase"></i>
+            <span>Jobs</span>
+        </a>
+
+        <div class="cs-label">Available Services</div>
+
+        <a asp-controller="Customer" asp-action="RequestSolar"
+           class="cs-link @Active("Customer", "RequestSolar")">
+            <svg class="icon"><use href="#i-zap"></use></svg>
+            <span>Request Solar System</span>
+        </a>
+
+        <a asp-controller="Customer" asp-action="MaintenanceCleaning"
+           class="cs-link @Active("Customer", "MaintenanceCleaning")">
+            <svg class="icon"><use href="#i-wrench"></use></svg>
+            <span>Maintenance &amp; Repair</span>
+        </a>
+
+        <a asp-controller="Customer" asp-action="AIDiagnosis"
+           class="cs-link @Active("Customer", "AIDiagnosis")">
+            <svg class="icon"><use href="#i-cpu"></use></svg>
+            <span>AI Diagnosis</span>
+        </a>
+
+        <div class="cs-label">Account</div>
+
+        <a asp-controller="Customer" asp-action="HistoryArchives"
+           class="cs-link @Active("Customer", "HistoryArchives")">
+            <svg class="icon"><use href="#i-box"></use></svg>
+            <span>History &amp; Archives</span>
+        </a>
+
+        <a asp-controller="Customer" asp-action="Profile"
+           class="cs-link @Active("Customer", "Profile")">
+            <svg class="icon"><use href="#i-user"></use></svg>
+            <span>Profile</span>
+        </a>
+    </nav>
+
+    <div class="cs-account">
+        <div class="cs-user" title="@customerName">
+            <span class="cs-avatar">@customerInitial</span>
+            <span class="cs-user-name">@customerName</span>
+        </div>
+
+        <form asp-controller="Account" asp-action="Logout" method="post">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="cs-link cs-logout" title="Log out">
+                <svg class="icon"><use href="#i-log-out"></use></svg>
+                <span>Log out</span>
+            </button>
+        </form>
+    </div>
+</aside>

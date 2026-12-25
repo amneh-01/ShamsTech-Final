@@ -1,0 +1,46 @@
+﻿@{
+    ViewData["Title"] = "Complete Payment";
+}
+
+<div class="container my-5">
+    <div class="card shadow p-4 mx-auto" style="max-width: 500px;">
+
+        <h2 class="text-center mb-3">Complete Your Payment</h2>
+
+        <p class="text-center text-muted">
+            Pay the commission to publish your listing.
+        </p>
+
+        <hr />
+
+        <div class="d-flex justify-content-between mb-4">
+            <strong>Commission Amount:</strong>
+            <strong>@ViewBag.Amount JOD</strong>
+        </div>
+
+        <div id="paypal-button-container"></div>
+
+        <div id="payment-message" class="mt-3 text-center"></div>
+
+        @Html.AntiForgeryToken()
+
+    </div>
+</div>
+
+<script src="https://www.paypal.com/sdk/js?client-id=@ViewBag.PayPalClientId&currency=USD"></script>
+
+<script src="https://www.paypal.com/sdk/js?client-id=@ViewBag.PayPalClientId&currency=USD"></script>
+
+<script src="~/js/paypal-payment.js"></script>
+
+<script>
+    const paymentId = @ViewBag.PaymentId;
+
+    const tokenElement = document.querySelector(
+        'input[name="__RequestVerificationToken"]'
+    );
+
+    if (tokenElement instanceof HTMLInputElement) {
+        initializePayPal(paymentId, tokenElement.value);
+    }
+</script> 

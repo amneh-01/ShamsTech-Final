@@ -899,3 +899,512 @@
     padding: 2.5rem;
   }
 }
+
+
+
+/* Product title icon */
+.item-title {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+}
+
+    .item-title i {
+        color: var(--gold);
+        font-size: 1.5rem;
+    }
+
+/* Product thumbnails */
+.item-thumb-btn {
+    padding: 0;
+    border: 2px solid transparent;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+    .item-thumb-btn img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .item-thumb-btn.active {
+        border-color: var(--gold);
+    }
+
+/* Seller phone information */
+.contact-number-display {
+    margin-top: 1.25rem;
+    padding: 1rem;
+    border-radius: 1rem;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+}
+
+.contact-phone-icon {
+    width: 2.8rem;
+    height: 2.8rem;
+    flex-shrink: 0;
+    border-radius: 0.85rem;
+    background: rgba(227, 199, 102, 0.16);
+    color: var(--gold-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+}
+
+.contact-phone-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    flex: 1;
+    min-width: 0;
+}
+
+    .contact-phone-info span {
+        color: rgba(242, 237, 223, 0.6);
+        font-size: 11px;
+    }
+
+    .contact-phone-info strong {
+        color: #fff;
+        font-size: 1.05rem;
+        letter-spacing: 0.04em;
+        direction: ltr;
+        text-align: left;
+    }
+
+.contact-verified {
+    color: #4ade80;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+}
+
+.btn-direct-call,
+.btn-direct-wa {
+    text-decoration: none;
+}
+
+
+using ShamsTech.Models.Lookups;
+namespace ShamsTech.Models;
+public class UsedListing
+{
+    public int Id { get; set; }
+    public int? CustomerId { get; set; }
+    public int? CompanyId { get; set; }
+    public string ItemName { get; set; } = null!;
+    public string Governorate { get; set; } = null!;
+    public string ContactPhone { get; set; } = null!;
+    public decimal Price { get; set; }
+    public int ItemConditionId { get; set; }
+    public string? UsagePeriod { get; set; }
+    public string? Description { get; set; }
+    public bool HasWarranty { get; set; }
+    public bool IsFreeListing { get; set; }
+    public bool IsHiddenFromCompanyHistory { get; set; } = false;
+    public decimal CommissionAmount { get; set; }
+    public int StatusId { get; set; } = 1;
+    public DateTime CreatedAt { get; set; }
+    public CustomerProfile? Customer { get; set; }
+    public Company? Company { get; set; }
+    public ItemCondition ItemCondition { get; set; } = null!;
+    public ListingStatus Status { get; set; } = null!;
+    public ICollection<UsedListingImage> Images { get; set; } = new List<UsedListingImage>();
+    public ICollection<ListingPayment> Payments { get; set; } = new List<ListingPayment>();
+}
+
+
+.seller-name-display {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    margin-bottom: 18px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.seller-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(227, 199, 102, 0.16);
+    color: var(--gold-2);
+    font-size: 20px;
+}
+
+.seller-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+    .seller-info span {
+        color: rgba(242, 237, 223, 0.6);
+        font-size: 11px;
+    }
+
+    .seller-info strong {
+        color: #fff;
+        font-size: 16px;
+    }
+
+    .seller-info small {
+        color: var(--gold-2);
+        font-size: 11px;
+    }
+
+
+/* ===== Equipment Details Layout ===== */
+
+.equipment-details-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 32px;
+    align-items: start;
+    padding: 28px;
+    background: #fff;
+    border: 1px solid #e5e1d8;
+    border-radius: 22px;
+}
+
+.equipment-gallery,
+.equipment-info {
+    min-width: 0;
+}
+
+/* Main Image */
+
+.equipment-main-image {
+    position: relative;
+    width: 100%;
+    height: clamp(320px, 32vw, 420px);
+    background: #f3efe6;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+    .equipment-main-image img {
+        display: block;
+        width: 100%;
+        height: 100%;
+          object-fit: cover;
+        object-position: center;
+    }
+
+.equipment-placeholder {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    color: #68736b;
+}
+
+.equipment-condition {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 6px 12px;
+    background: #123524;
+    color: #fff;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+/* Thumbnails */
+
+.equipment-thumbnails {
+    display: flex;
+    flex-wrap: wrap;
+      justify-content: center;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.equipment-thumb {
+    width: 62px;
+    height: 62px;
+    padding: 3px;
+    border: 2px solid #e5e1d8;
+    border-radius: 10px;
+    background: #f3efe6;
+    cursor: pointer;
+}
+
+    .equipment-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        border-radius: 6px;
+    }
+
+    .equipment-thumb.active,
+    .equipment-thumb:hover {
+        border-color: #e9bc65;
+    }
+
+/* Product Information */
+
+.equipment-category {
+    font-size: 12px;
+    font-weight: 600;
+    color: #8a6a2f;
+    letter-spacing: 1px;
+}
+
+.equipment-title {
+    margin: 8px 0;
+    font-size: 28px;
+    font-weight: 600;
+    color: #123524;
+}
+
+.equipment-location {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #68736b;
+    margin-bottom: 18px;
+}
+
+.equipment-price {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 12px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+}
+
+    .equipment-price span {
+        font-size: 13px;
+        color: #68736b;
+    }
+
+    .equipment-price strong {
+        font-size: 24px;
+        color: #123524;
+    }
+
+.equipment-specs {
+    margin-top: 22px;
+}
+
+    .equipment-specs h3 {
+        font-size: 18px;
+        font-weight: 600;
+        color: #123524;
+        margin-bottom: 12px;
+    }
+
+.equipment-spec-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #e9e5dc;
+}
+
+    .equipment-spec-row span,
+    .equipment-description span {
+        color: #68736b;
+        font-size: 14px;
+    }
+
+    .equipment-spec-row strong {
+        color: #123524;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+.equipment-description {
+    margin-top: 12px;
+}
+
+    .equipment-description p {
+        color: #123524;
+        margin: 5px 0 0;
+        overflow-wrap: anywhere;
+    }
+
+/* Seller Button */
+
+.equipment-seller-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 20px;
+    padding: 12px 22px;
+    background: #123524;
+    border: 1px solid #123524;
+    border-radius: 12px;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+    .equipment-seller-btn:hover {
+        background: #1b4332;
+    }
+
+/* Responsive */
+
+@media (max-width: 850px) {
+    .equipment-details-layout {
+        grid-template-columns: 1fr;
+        gap: 22px;
+        padding: 20px;
+    }
+}
+
+
+/* ===== Seller Popup ===== */
+
+.equipment-seller-modal {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(390px, calc(100% - 32px));
+    max-height: 85vh;
+    padding: 0;
+    border: 1px solid #e5e1d8;
+    border-radius: 24px;
+    background: #fffdf8;
+    color: #123524;
+    box-sizing: border-box;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .18);
+}
+
+    .equipment-seller-modal::backdrop {
+        background: rgba(12, 36, 26, .55);
+    }
+
+.seller-popup-content {
+    position: relative;
+    padding: 28px;
+    text-align: center;
+}
+
+.seller-popup-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    background: #f0ede5;
+    color: #123524;
+    cursor: pointer;
+}
+
+.seller-popup-avatar {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    background: #123524;
+    color: #e9bc65;
+    font-size: 30px;
+}
+
+.seller-popup-content h2 {
+    font-size: 14px;
+    font-weight: 500;
+    color: #68736b;
+    margin: 0 0 6px;
+}
+
+.seller-popup-name {
+    font-size: 22px;
+    font-weight: 600;
+    color: #123524;
+    margin: 0 0 10px;
+}
+
+.seller-popup-type {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 20px;
+    background: #f2e7cf;
+    color: #73551c;
+    font-size: 12px;
+}
+
+.seller-popup-contact {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    margin-top: 22px;
+    border: 1px solid #e5e1d8;
+    border-radius: 12px;
+    background: #fff;
+    text-align: left;
+}
+
+    .seller-popup-contact i {
+        font-size: 20px;
+        color: #123524;
+    }
+
+    .seller-popup-contact div {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .seller-popup-contact span {
+        font-size: 12px;
+        color: #68736b;
+    }
+
+    .seller-popup-contact strong {
+        font-size: 16px;
+        color: #123524;
+    }
+
+.seller-popup-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+    .seller-popup-actions a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 1;
+        gap: 8px;
+        padding: 12px 8px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+.seller-popup-call {
+    background: #123524;
+    color: #fff;
+}
+
+.seller-popup-whatsapp {
+    background: #e4efe5;
+    color: #123524;
+}

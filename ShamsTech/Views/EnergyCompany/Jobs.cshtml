@@ -1,0 +1,84 @@
+@using ShamsTech.Models
+@using ShamsTech.Models.Lookups
+@{
+    Layout = "~/Views/Shared/_EnergyCompanyLayout.cshtml";
+    ViewData["Title"] = "Job Opportunities";
+    var jobs = (ViewBag.Jobs as IEnumerable<JobPost> ?? Enumerable.Empty<JobPost>()).ToList();
+    var jobTypes = (ViewBag.JobTypes as IEnumerable<JobType> ?? Enumerable.Empty<JobType>()).ToList();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/job_opportunities.css" asp-append-version="true" />
+}
+
+<div class="container jobs-main">
+    <section class="jobs-page-heading">
+        <div>
+            <p class="eyebrow">Company workspace</p>
+            <h1 class="title display">Job Opportunities</h1>
+            <p>Publish open roles at your company and manage the opportunities you have posted.</p>
+        </div>
+        <button class="btn btn-gold display" type="button" id="toggle-company-job-form">＋ Add job opportunity</button>
+    </section>
+    @if (TempData["JobSuccess"] != null) { <div class="ec-notice" role="status">@TempData["JobSuccess"]</div> }
+    @if (TempData["JobError"] != null) { <div class="ec-notice ec-notice-error" role="alert">@TempData["JobError"]</div> }
+
+    <section class="job-form-card" id="company-job-form-panel" hidden>
+        <h2 class="display">Create a job opportunity</h2>
+        @if (!jobTypes.Any())
+        {
+            <p class="pf-hint">Employment types have not been added to the JobTypes lookup table yet. Add lookup records before publishing a job.</p>
+        }
+        else
+        {
+            <form asp-controller="EnergyCompany" asp-action="CreateJob" method="post" class="job-form" id="company-job-form">
+                @Html.AntiForgeryToken()
+                <label><span>Job title *</span><input name="title" type="text" maxlength="150" required placeholder="Solar PV Technician" /></label>
+                <label><span>Department / specialty</span><input name="department" type="text" maxlength="100" placeholder="Installation & maintenance" /></label>
+                <label><span>Employment type *</span><select name="jobTypeId" required><option value="">Select type</option>@foreach (var type in jobTypes) { <option value="@type.Id">@type.Name</option> }</select></label>
+                <label><span>Location / Governorate</span><select name="governorate"><option value="">Select governorate</option>@foreach (var city in new[] { "Amman", "Irbid", "Zarqa", "Balqa", "Madaba", "Aqaba", "Karak", "Tafilah", "Ma'an", "Mafraq", "Jerash", "Ajloun" }) { <option value="@city">@city</option> }</select></label>
+                <label><span>Salary range (optional, JOD)</span><input name="salary" type="number" min="0" step="0.01" placeholder="Salary in JOD" /></label>
+                <label><span>Application email *</span><input name="contactEmail" type="email" maxlength="256" required placeholder="careers@company.com" /></label>
+                <label class="job-form-wide"><span>Job description</span><textarea name="description" rows="4" maxlength="3000" placeholder="Describe the role and day-to-day responsibilities."></textarea></label>
+                <label class="job-form-wide"><span>Requirements</span><textarea name="requirements" rows="3" maxlength="3000" placeholder="Experience, qualifications and skills."></textarea></label>
+                <div class="job-form-actions job-form-wide"><button class="btn btn-gold" type="submit">Publish opportunity</button><button class="btn btn-outline-dark" type="button" id="cancel-company-job-form">Cancel</button></div>
+            </form>
+        }
+    </section>
+
+    <section class="company-jobs-section">
+        <div class="jobs-section-heading"><div><p class="eyebrow">Your listings</p><h2 class="display">Previously posted opportunities</h2></div><span class="jobs-count">@jobs.Count job@(jobs.Count == 1 ? "" : "s")</span></div>
+        @if (!jobs.Any())
+        {
+            <div class="jobs-empty"><span class="empty-mark">＋</span><h3>No jobs posted yet</h3><p>Add your first opening and it will appear here.</p></div>
+        }
+        else
+        {
+            <div class="job-cards">
+                @foreach (var job in jobs)
+                {
+                    <article class="job-card">
+                        <div class="job-card-top"><div><p class="eyebrow">JOB #@job.Id</p><h3 class="display">@job.Title</h3></div><span class="job-type-pill">@(job.JobType?.Name ?? "—")</span></div>
+                        <div class="job-details">
+                            @if (!string.IsNullOrWhiteSpace(job.Department)) { <p><strong>Department:</strong> @job.Department</p> }
+                            @if (!string.IsNullOrWhiteSpace(job.Governorate)) { <p><strong>Location:</strong> @job.Governorate</p> }
+                            @if (job.Salary.HasValue) { <p><strong>Salary:</strong> @job.Salary.Value.ToString("N2") JOD</p> }
+                            <p><strong>Apply:</strong> @job.ContactEmail</p>
+                            @if (!string.IsNullOrWhiteSpace(job.Description)) { <p>@job.Description</p> }
+                            @if (!string.IsNullOrWhiteSpace(job.Requirements)) { <p><strong>Requirements:</strong> @job.Requirements</p> }
+                        </div>
+                        <div class="job-card-footer">
+                            <span class="job-posted-date">Published @job.CreatedAt.ToString("dd MMM yyyy")</span>
+                            <form asp-controller="EnergyCompany" asp-action="DeleteJob" method="post"
+                                  onsubmit="return confirm('Permanently delete this job opportunity?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@job.Id" />
+                                <button class="job-delete" type="submit">Delete Job</button>
+                            </form>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+</div>

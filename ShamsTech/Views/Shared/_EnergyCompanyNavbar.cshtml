@@ -1,0 +1,76 @@
+@{
+    var companyName = ViewBag.CompanyName as string ?? User.Identity?.Name ?? "Energy Company";
+    var initial = string.IsNullOrWhiteSpace(companyName) ? "E" : companyName.Trim()[0].ToString().ToUpperInvariant();
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var isRequests = action == "Requests" || action == "RequestDetails" || action == "SubmitProposal";
+    var isProposals = action == "Proposals";
+    var isUsedMarket = action == "UsedMarket";
+    var isEquipment = action == "EquipmentCatalog";
+    var isJobs = action == "Jobs";
+    var isProfile = action == "Profile";
+}
+<header class="navbar solid" id="navbar">
+    <div class="container">
+        <a asp-controller="EnergyCompany" asp-action="Index" class="brand" aria-label="ShamsTech company dashboard">
+            <span class="brand-icon"><svg class="icon"><use href="#i-sun" /></svg></span>
+            <span>
+                <span class="brand-name display">SHAMS<b>TECH</b></span>
+                <span class="brand-sub">JORDAN · شمس الأردن</span>
+            </span>
+        </a>
+        <nav class="nav-links" aria-label="Company navigation">
+            <a asp-controller="EnergyCompany" asp-action="Proposals" class="@(isProposals ? "active" : "")">My Proposals</a>
+            <a asp-controller="EnergyCompany" asp-action="Requests" class="@(isRequests ? "active" : "")">Open Requests</a>
+            <a asp-controller="EnergyCompany" asp-action="UsedMarket" class="@(isUsedMarket ? "active" : "")">Marketplace</a>
+            <a asp-controller="UsedListings" asp-action="MyEquipment">  My Equipment </a>
+            <a asp-controller="EnergyCompany" asp-action="EquipmentCatalog" class="@(isEquipment ? "active" : "")">Equipment Catalog</a>
+            <a asp-controller="EnergyCompany" asp-action="Index" asp-fragment="footer">Contact us</a>
+        </nav>
+        <div class="nav-actions">
+            <div class="client-menu-wrap" id="company-account-wrap">
+                <button type="button" class="client-name-btn" id="company-account-button" aria-expanded="false" aria-controls="company-account-dropdown">
+                    <span class="client-avatar display">@initial</span>
+                    <span class="display company-nav-name">@companyName</span>
+                    <svg class="icon client-arrow"><use href="#i-chevron-down" /></svg>
+                </button>
+                <div class="client-dropdown" id="company-account-dropdown" aria-label="Company account menu">
+                    <div class="dropdown-label">Company Account</div>
+                    <a asp-controller="EnergyCompany" asp-action="Index" class="dropdown-item"><svg class="icon"><use href="#i-sun" /></svg><span>Company Dashboard</span></a>
+                    <a asp-controller="EnergyCompany" asp-action="Requests" class="dropdown-item"><svg class="icon"><use href="#i-badge-check" /></svg><span>Open Requests</span></a>
+                    <a asp-controller="EnergyCompany" asp-action="Proposals" class="dropdown-item"><svg class="icon"><use href="#i-box" /></svg><span>Submitted Proposals</span></a>
+                    <a asp-controller="EnergyCompany" asp-action="Profile" class="dropdown-item"><svg class="icon"><use href="#i-user" /></svg><span>Company Profile</span></a>
+
+                    <div class="dropdown-label">Company Workspace</div>
+                    <a asp-controller="EnergyCompany" asp-action="Requests" class="dropdown-item"><svg class="icon"><use href="#i-zap" /></svg><span>Requests near you</span></a>
+                    <a asp-controller="EnergyCompany" asp-action="Proposals" class="dropdown-item"><svg class="icon"><use href="#i-wrench" /></svg><span>Manage submitted proposals</span></a>
+                    <a asp-controller="EnergyCompany" asp-action="UsedMarket" class="dropdown-item"><svg class="icon"><use href="#i-sun" /></svg><span>Used equipment market</span></a>
+                    <a asp-controller="EnergyCompany" asp-action="EquipmentCatalog" class="dropdown-item"><svg class="icon"><use href="#i-box" /></svg><span>Equipment Catalog</span></a>
+                    <a asp-controller="EnergyCompany" asp-action="Jobs" class="dropdown-item"><svg class="icon"><use href="#i-building" /></svg><span>Job Opportunities</span></a>
+                    <a asp-controller="EnergyCompany" asp-action="Profile" class="dropdown-item"><svg class="icon"><use href="#i-settings" /></svg><span>Company profile</span></a>
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="company-logout-form">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="dropdown-item logout"><svg class="icon"><use href="#i-log-out" /></svg><span>Log Out</span></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <button class="menu-btn" id="company-menu-button" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="company-mobile-menu">
+            <svg class="icon i-open"><use href="#i-menu" /></svg>
+            <svg class="icon i-close"><use href="#i-x" /></svg>
+        </button>
+    </div>
+    <div class="mobile-menu" id="company-mobile-menu">
+        <a asp-controller="EnergyCompany" asp-action="Index">Company Dashboard</a>
+        <a asp-controller="EnergyCompany" asp-action="Requests">Open Requests</a>
+        <a asp-controller="EnergyCompany" asp-action="Proposals">Submitted Proposals</a>
+        <a asp-controller="EnergyCompany" asp-action="UsedMarket">Used Market</a>
+        <a asp-controller="EnergyCompany" asp-action="EquipmentCatalog">Equipment Catalog</a>
+        <a asp-controller="EnergyCompany" asp-action="Jobs">Job Opportunities</a>
+        <a asp-controller="EnergyCompany" asp-action="Profile">Company Profile</a>
+        <a asp-controller="EnergyCompany" asp-action="Index" asp-fragment="footer">Contact us</a>
+        <form asp-controller="Account" asp-action="Logout" method="post">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="nav-cta">Log Out</button>
+        </form>
+    </div>
+</header>

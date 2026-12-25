@@ -1,0 +1,667 @@
+@using ShamsTech.Models
+
+@{
+    Layout = "~/Views/Shared/_EnergyCompanyLayout.cshtml";
+    ViewData["Title"] = "Submit Technical & Financial Proposal";
+
+    var requestId = ViewBag.RequestId as int?;
+    var request = ViewBag.Request as ServiceRequest;
+    var attachment = request?.Attachment;
+
+    string[] DisplayAttachmentPaths(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return Array.Empty<string>();
+
+        try
+        {
+            return System.Text.Json.JsonSerializer
+                .Deserialize<string[]>(value) ?? Array.Empty<string>();
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return new[] { value };
+        }
+    }
+
+    var requestType = request?.RequestType?.Name ?? "";
+
+    var isInstallation = requestType.Equals(
+        "Installation",
+        StringComparison.OrdinalIgnoreCase);
+
+    var proposalServiceStyle =
+        requestType.Contains("clean", StringComparison.OrdinalIgnoreCase)
+            ? "cleaning"
+            : requestType.Contains("maint", StringComparison.OrdinalIgnoreCase)
+                ? "maintenance"
+                : isInstallation ? "installation" : "other";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/company_submit_proposal.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/proposal_ui.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/subscription.css" asp-append-version="true" />
+}
+
+<div class="container proposal-page-main prop-page">
+
+    <div class="proposal-top-nav">
+        <a asp-action="Requests" class="back-to-requests-link">
+            <svg class="icon">
+                <use href="#i-arrow-left" />
+            </svg>
+            <span>Back to open requests</span>
+        </a>
+
+        @if (requestId.HasValue && request != null)
+        {
+            @if (ViewBag.AlreadySubmitted == true)
+            {
+                <button type="button"
+                        class="btn-submit-proposal-now"
+                        disabled>
+                    Proposal Submitted
+                </button>
+            }
+            else
+            {
+                <button type="button"
+                        id="open-offer-modal"
+                        class="btn-submit-proposal-now">
+                    <svg class="icon">
+                        <use href="#i-edit" />
+                    </svg>
+                    Submit Offer
+                </button>
+            }
+        }
+    </div>
+
+    @if (requestId.HasValue && request != null)
+    {
+        <section class="proposal-heading-block prop-hero proposal-service-@proposalServiceStyle">
+
+            <span class="proposal-hero-date">
+                <svg class="icon"><use href="#i-clock" /></svg>
+                Submitted @request.CreatedAt.ToString("dd MMM yyyy")
+            </span>
+
+            <span class="prop-hero-ico">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    @if (proposalServiceStyle == "cleaning")
+                    {
+                        <path d="M12 2.5C9.5 6.1 5.5 10.4 5.5 15a6.5 6.5 0 0 0 13 0c0-4.6-4-8.9-6.5-12.5Z"
+                              fill="none" stroke="currentColor" stroke-width="1.8" />
+                    }
+                    else if (proposalServiceStyle == "other")
+                    {
+                        <circle cx="5" cy="12" r="1.7" fill="currentColor" />
+                        <circle cx="12" cy="12" r="1.7" fill="currentColor" />
+                        <circle cx="19" cy="12" r="1.7" fill="currentColor" />
+                    }
+                    else
+                    {
+                        <use href="@(proposalServiceStyle == "maintenance" ? "#i-wrench" : "#i-zap")" />
+                    }
+                </svg>
+            </span>
+
+            <div class="prop-hero-body">
+                <p class="eyebrow">Request details</p>
+
+                <h1 class="display">
+                    @(request.RequestType?.Name ?? "Customer request")@(string.IsNullOrWhiteSpace(requestType) || requestType.Contains("service", StringComparison.OrdinalIgnoreCase) ? "" : " Service")
+                </h1>
+
+                <div class="proposal-meta-line prop-meta">
+                    <span class="proposal-loc-badge prop-chip">
+                        <svg class="icon">
+                            <use href="#i-map-pin" />
+                        </svg>
+                        @request.Governorate
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <div class="proposal-grid-layout prop-layout">
+
+            <!-- Request Details -->
+            <section class="proposal-col-card prop-left">
+                <div class="col-card-body">
+
+                    <section class="prop-card">
+                        <h2 class="prop-card-title">
+                            <span class="n">1</span>
+                            Customer &amp; request summary
+                        </h2>
+
+                        <div class="customer-summary-box prop-cust">
+                            <span class="customer-avatar-circle prop-avatar">
+                                <svg class="icon" viewBox="0 0 24 24"
+                                     fill="none" stroke="currentColor"
+                                     stroke-width="1.8" stroke-linecap="round"
+                                     stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="7.5" r="3.5" />
+                                    <path d="M5 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2" />
+                                </svg>
+                            </span>
+
+                            <div class="customer-name-row">
+                                <h3>@(request.Customer?.FullName ?? "Customer")</h3>
+                            </div>
+                        </div>
+
+                        <div class="customer-metrics-grid prop-metrics">
+
+                            <div class="metric-data-card">
+                                <span class="metric-card-label">Service type</span>
+                                <strong class="metric-card-val">
+                                    @(request.RequestType?.Name ?? "—")
+                                </strong>
+                            </div>
+
+                            <div class="metric-data-card">
+                                <span class="metric-card-label">Governorate</span>
+                                <strong class="metric-card-val">
+                                    @request.Governorate
+                                </strong>
+                            </div>
+
+                            <div class="metric-data-card">
+                                <span class="metric-card-label">Request status</span>
+                                <strong class="metric-card-val">
+                                    @(request.Status?.Name ?? "—")
+                                </strong>
+                            </div>
+
+                            <div class="metric-data-card">
+                                <span class="metric-card-label">Submitted date</span>
+                                <strong class="metric-card-val">
+                                    @request.CreatedAt.ToString("dd MMM yyyy")
+                                </strong>
+                            </div>
+
+                        </div>
+                    </section>
+
+                    @if (attachment != null)
+                    {
+                        var sources = new[] {
+                            (Label: "Roof photo", Value: attachment.RoofImage),
+                            (Label: "Electricity bill", Value: attachment.ElectricityBillImage),
+                            (Label: "Issue photo", Value: attachment.IssueImage),
+                            (Label: "Panel photo", Value: attachment.PanelsImage),
+                            (Label: "Additional attachment", Value: attachment.OtherFile)
+                        };
+
+                        var files = sources
+                            .SelectMany(source => DisplayAttachmentPaths(source.Value)
+                                .Where(path => !string.IsNullOrWhiteSpace(path))
+                                .Select(path => (source.Label, Path: path)))
+                            .ToList();
+
+                        <section class="prop-card">
+                            <h2 class="prop-card-title">
+                                <span class="n">2</span>
+                                Technical details and attachments
+                            </h2>
+
+                            <dl class="request-attachment-details">
+
+                                @if (!string.IsNullOrWhiteSpace(attachment.Category))
+                                {
+                                    <div>
+                                        <dt>Service category</dt>
+                                        <dd>@attachment.Category</dd>
+                                    </div>
+                                }
+
+                                @if (!string.IsNullOrWhiteSpace(attachment.RoofType))
+                                {
+                                    <div>
+                                        <dt>Roof type</dt>
+                                        <dd>@attachment.RoofType</dd>
+                                    </div>
+                                }
+
+                                @if (!string.IsNullOrWhiteSpace(attachment.SystemType))
+                                {
+                                    <div>
+                                        <dt>System type</dt>
+                                        <dd>@attachment.SystemType</dd>
+                                    </div>
+                                }
+
+                                @if (attachment.RoofArea.HasValue)
+                                {
+                                    <div>
+                                        <dt>Roof area</dt>
+                                        <dd>@attachment.RoofArea.Value.ToString("N1") m²</dd>
+                                    </div>
+                                }
+
+                                @if (attachment.NumberOfPanels.HasValue)
+                                {
+                                    <div>
+                                        <dt>Number of panels</dt>
+                                        <dd>@attachment.NumberOfPanels</dd>
+                                    </div>
+                                }
+
+                                @if (attachment.PanelCapacity.HasValue)
+                                {
+                                    <div>
+                                        <dt>Panel capacity</dt>
+                                        <dd>@attachment.PanelCapacity.Value.ToString("N1")</dd>
+                                    </div>
+                                }
+
+                                @if (!string.IsNullOrWhiteSpace(attachment.FaultDescription))
+                                {
+                                    <div>
+                                        <dt>Fault description</dt>
+                                        <dd>@attachment.FaultDescription</dd>
+                                    </div>
+                                }
+
+                            </dl>
+                        </section>
+
+                        @if (files.Any())
+                        {
+                            <section class="prop-card proposal-attachments">
+                                <h2 class="prop-card-title">
+                                    <span class="n">4</span>
+                                    Attached photos &amp; layouts
+                                    <small>Click a photo to enlarge</small>
+                                </h2>
+
+                                <div class="proposal-photo-grid">
+                                    @foreach (var file in files)
+                                    {
+                                        var extension = System.IO.Path.GetExtension(file.Path).ToLowerInvariant();
+
+                                        var isPhoto = extension == ".jpg" ||
+                                                      extension == ".jpeg" ||
+                                                      extension == ".png" ||
+                                                      extension == ".webp";
+
+                                        if (isPhoto)
+                                        {
+                                            <button type="button"
+                                                    class="proposal-photo-button"
+                                                    data-proposal-photo>
+                                                <span class="proposal-photo-thumb">
+                                                    <img src="@file.Path" alt="@file.Label" loading="lazy" />
+                                                    <span>Enlarge</span>
+                                                </span>
+                                                <strong>@file.Label</strong>
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <a class="proposal-file-link"
+                                               href="@file.Path"
+                                               target="_blank"
+                                               rel="noopener">
+                                                @file.Label ↗
+                                            </a>
+                                        }
+                                    }
+                                </div>
+                            </section>
+                        }
+                    }
+
+                    <section class="prop-card">
+                        <h2 class="prop-card-title">
+                            <span class="n">3</span>
+                            Special customer instructions
+                        </h2>
+
+                        <blockquote class="prop-note">
+                            <p>
+                                @(string.IsNullOrWhiteSpace(request.Description)
+                                    ? "No additional instructions were provided."
+                                    : request.Description)
+                            </p>
+                        </blockquote>
+                    </section>
+
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Offer Modal -->
+        <dialog id="offer-modal"
+                class="offer-modal"
+                aria-labelledby="offer-modal-title">
+
+            <div class="offer-modal-header">
+                <div class="offer-modal-title">
+                    <svg class="icon">
+                        <use href="#i-edit" />
+                    </svg>
+                    <h2 id="offer-modal-title">Your offer</h2>
+                </div>
+
+                <button type="button"
+                        id="close-offer-modal"
+                        class="offer-modal-close"
+                        aria-label="Close offer form">
+                    &times;
+                </button>
+            </div>
+
+            <div class="offer-modal-body">
+
+                @if (TempData["ProposalError"] != null)
+                {
+                    <div class="ec-notice ec-notice-error" role="alert">
+                        @TempData["ProposalError"]
+                    </div>
+                }
+
+                <form asp-controller="EnergyCompany"
+                      asp-action="SubmitProposal"
+                      method="post"
+                      enctype="multipart/form-data"
+                      id="company-submit-proposal-form">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="requestId"
+                           value="@request.Id" />
+
+                    <!-- Offer Price -->
+                    <div class="bid-form-group">
+                        <label for="proposal-price">
+                            Total price (JOD) *
+                        </label>
+
+                        <div class="bid-input-wrap">
+                            <input id="proposal-price"
+                                   class="bid-regular-input"
+                                   name="price"
+                                   type="number"
+                                   min="0.01"
+                                   step="0.01"
+                                   required
+                                   placeholder="e.g. 2850" />
+                        </div>
+                    </div>
+
+                    <!-- Execution Days: Installation Only -->
+                    @if (isInstallation)
+                    {
+                        <div class="bid-form-group">
+                            <label for="proposal-days">
+                                Expected execution time (days) *
+                            </label>
+
+                            <input id="proposal-days"
+                                   class="bid-regular-input"
+                                   name="executionDays"
+                                   type="number"
+                                   min="1"
+                                   max="3650"
+                                   required
+                                   placeholder="e.g. 30 days" />
+                        </div>
+                    }
+
+                    <!-- Available Start Date -->
+                    <div class="bid-form-group">
+                        <label for="proposal-date">
+                            Available start date *
+                        </label>
+
+                        <input id="proposal-date"
+                               class="bid-regular-input"
+                               name="availableDate"
+                               type="date"
+                               min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                               required />
+                    </div>
+
+                    <!-- Required Technical and Financial PDF -->
+                    <div class="bid-form-group">
+                        <label for="proposal-pdf">
+                            Technical &amp; Financial Offer (PDF) *
+                        </label>
+
+                        <div class="pdf-upload-dropzone" id="pdf-upload-box">
+
+                            <div id="pdf-upload-placeholder">
+                                <span class="pdf-drop-title">
+                                    Upload technical &amp; financial offer
+                                </span>
+
+                                <span class="pdf-drop-sub">
+                                    PDF only · Required · Maximum 10 MB
+                                </span>
+                            </div>
+
+                            <input id="proposal-pdf"
+                                   name="proposalFile"
+                                   type="file"
+                                   accept=".pdf,application/pdf"
+                                   required />
+
+                            <div id="selected-pdf" class="selected-pdf-card" hidden>
+                                <div class="selected-pdf-icon">
+                                    <svg class="icon">
+                                        <use href="#i-file-text" />
+                                    </svg>
+                                </div>
+
+                                <div class="selected-pdf-info">
+                                    <strong id="pdf-file-name"></strong>
+                                    <span id="pdf-file-size"></span>
+                                </div>
+
+                                <button type="button"
+                                        id="remove-pdf"
+                                        class="remove-pdf-btn"
+                                        aria-label="Remove selected PDF"
+                                        title="Remove file">
+                                    &times;
+                                </button>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Optional Notes -->
+                    <div class="bid-form-group">
+                        <label for="proposal-notes">
+                            Message to the customer (optional)
+                        </label>
+
+                        <textarea id="proposal-notes"
+                                  class="bid-textarea"
+                                  name="notes"
+                                  rows="5"
+                                  maxlength="2000"
+                                  placeholder="Warranties, payment terms, equipment models and other details..."></textarea>
+                    </div>
+
+                    @if (ViewBag.AlreadySubmitted == true)
+                    {
+                        <p class="ec-notice" role="status">
+                            Your company has already submitted a proposal for this request.
+                        </p>
+
+                        <button type="submit"
+                                class="btn-submit-proposal-now display opacity-50"
+                                disabled>
+                            <span>Send proposal to customer</span>
+                        </button>
+                    }
+                    else
+                    {
+                        <button type="submit"
+                                class="btn-submit-proposal-now display">
+                            <span>Send proposal to customer</span>
+                        </button>
+                    }
+
+                </form>
+            </div>
+        </dialog>
+    }
+    else
+    {
+        <section class="catalog-empty">
+            <h2>Request not available</h2>
+
+            <p>
+                Select an existing customer request before preparing a proposal.
+            </p>
+
+            <a asp-action="Requests" class="btn-prop-outline">
+                Browse open requests
+            </a>
+        </section>
+    }
+
+</div>
+
+<!-- Photo Preview Modal -->
+<dialog id="proposal-photo-dialog"
+        class="proposal-photo-dialog"
+        aria-label="Enlarged attachment">
+
+    <button type="button"
+            class="proposal-photo-close"
+            aria-label="Close image">
+        ×
+    </button>
+
+    <img alt="" />
+</dialog>
+
+@section Scripts {
+
+    <!-- Offer Modal -->
+    <script>
+        (() => {
+            const modal = document.getElementById('offer-modal');
+            const openButton = document.getElementById('open-offer-modal');
+            const closeButton = document.getElementById('close-offer-modal');
+
+            if (!modal) return;
+
+            openButton?.addEventListener('click', () => {
+                modal.showModal();
+            });
+
+            closeButton?.addEventListener('click', () => {
+                modal.close();
+            });
+
+            modal.addEventListener('click', event => {
+                if (event.target !== modal) return;
+
+                const rect = modal.getBoundingClientRect();
+
+                const outside =
+                    event.clientX < rect.left ||
+                    event.clientX > rect.right ||
+                    event.clientY < rect.top ||
+                    event.clientY > rect.bottom;
+
+                if (outside) modal.close();
+            });
+
+            @if (TempData["ProposalError"] != null && ViewBag.AlreadySubmitted != true)
+            {
+                <text>
+                    modal.showModal();
+                </text>
+            }
+        })();
+    </script>
+
+    <!-- Photo Preview -->
+    <script>
+        (() => {
+            const dialog = document.getElementById('proposal-photo-dialog');
+            if (!dialog) return;
+
+            const preview = dialog.querySelector('img');
+
+            document.querySelectorAll('[data-proposal-photo]').forEach(button => {
+                button.addEventListener('click', () => {
+                    const image = button.querySelector('img');
+                    preview.src = image.src;
+                    preview.alt = image.alt;
+                    dialog.showModal();
+                });
+            });
+
+            dialog.querySelector('.proposal-photo-close')
+                .addEventListener('click', () => dialog.close());
+
+            dialog.addEventListener('click', event => {
+                if (event.target === dialog) dialog.close();
+            });
+        })();
+    </script>
+
+    <!-- PDF Validation -->
+    <script>
+        (() => {
+            const pdfInput = document.getElementById('proposal-pdf');
+            const pdfPlaceholder = document.getElementById('pdf-upload-placeholder');
+            const selectedPdf = document.getElementById('selected-pdf');
+            const pdfFileName = document.getElementById('pdf-file-name');
+            const pdfFileSize = document.getElementById('pdf-file-size');
+            const removePdf = document.getElementById('remove-pdf');
+
+            if (
+                !(pdfInput instanceof HTMLInputElement) ||
+                !(pdfPlaceholder instanceof HTMLElement) ||
+                !(selectedPdf instanceof HTMLElement) ||
+                !(pdfFileName instanceof HTMLElement) ||
+                !(pdfFileSize instanceof HTMLElement) ||
+                !(removePdf instanceof HTMLButtonElement)
+            ) return;
+
+            pdfInput.addEventListener('change', function () {
+                const file = this.files?.[0];
+
+                if (!file) return;
+
+                const isPdf = file.type === 'application/pdf' ||
+                    file.name.toLowerCase().endsWith('.pdf');
+
+                if (!isPdf || file.size > 10 * 1024 * 1024 || file.size === 0) {
+                    alert('Please select a valid PDF file up to 10 MB.');
+
+                    this.value = '';
+                    selectedPdf.hidden = true;
+                    pdfPlaceholder.hidden = false;
+                    return;
+                }
+
+                pdfFileName.textContent = file.name;
+                pdfFileSize.textContent =
+                    (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+
+                pdfPlaceholder.hidden = true;
+                selectedPdf.hidden = false;
+            });
+
+            removePdf.addEventListener('click', function () {
+                pdfInput.value = '';
+                selectedPdf.hidden = true;
+                pdfPlaceholder.hidden = false;
+            });
+        })();
+    </script>
+}

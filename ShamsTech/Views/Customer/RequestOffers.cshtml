@@ -1,0 +1,518 @@
+@model ShamsTech.Models.ServiceRequest
+
+@{
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    ViewData["Title"] = "Request Offers";
+
+    var offers = Model.Offers?
+        .OrderByDescending(x => x.CreatedAt)
+        .ToList() ?? new List<ShamsTech.Models.ServiceOffer>();
+
+    var requestIsOpen = Model.StatusId == 1 || Model.StatusId == 2;
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/request_offers.css"
+          asp-append-version="true" />
+}
+
+<div class="req-wrapper request-offers-page">
+    <main class="requests-main">
+        <div class="container">
+
+            <div style="max-width:58rem;margin:0 auto 1.25rem;">
+                <a class="btn-req-outline display"
+                   asp-controller="Customer"
+                   asp-action="MyRequests"
+                   style="border-radius:999px;">
+
+                    <svg class="icon"
+                         style="width:1rem;height:1rem;color:var(--gold);">
+                        <use href="#i-arrow-left"></use>
+                    </svg>
+
+                    <span>Back to Active Requests</span>
+                </a>
+            </div>
+
+            <div class="requests-frame-card">
+
+                <div class="offers-top-bar">
+
+                    <div>
+                        <h1 class="display" id="offers-req-heading">
+                            Request Details & Offers
+                        </h1>
+
+                        <p>
+                            Request #@Model.Id
+                            <span> · </span>
+                            @Model.Governorate
+                        </p>
+                    </div>
+
+                    <span class="sub-req-badge offers-ready display"
+                          id="offers-status-badge">
+                        @offers.Count @(offers.Count == 1 ? "Offer Received" : "Offers Received")
+                    </span>
+
+                </div>
+
+                <div class="request-summary">
+
+                    <h3 class="display">Your Request</h3>
+
+                    <p>
+                        <strong>Description:</strong>
+                        @(string.IsNullOrWhiteSpace(Model.Description)
+                            ? "No description provided."
+                            : Model.Description)
+                    </p>
+
+                    <p>
+                        <strong>Submitted:</strong>
+                        @Model.CreatedAt.ToString("dd MMM yyyy")
+                    </p>
+
+                </div>
+
+                <h2 class="offers-section-label display">
+                    Contractor Proposals Comparison
+                </h2>
+
+                <div class="req-toast display" id="offers-toast">
+
+                    @if (TempData["RequestSuccess"] != null)
+                    {
+                        @TempData["RequestSuccess"]
+                    }
+
+                </div>
+
+                <div class="proposals-stack">
+
+                    @if (!offers.Any())
+                    {
+                        <div class="customer-empty-state">
+
+                            <h3>No offers received yet</h3>
+
+                            <p>
+                                Company offers will appear here after
+                                they respond to your service request.
+                            </p>
+
+                        </div>
+                    }
+                    else
+                    {
+                        @foreach (var offer in offers)
+                        {
+                            var companyName =
+                                offer.Company?.Company?.CompanyName
+                                ?? "Solar Company";
+
+                            var companyPhone =
+                                offer.Company?.Company?.User?.PhoneNumber
+                                ?? "Not available";
+
+                            var companyEmail =
+                                offer.Company?.Company?.User?.Email
+                                ?? "Not available";
+
+                            var offerPrice =
+                                offer.Price.HasValue
+                                    ? offer.Price.Value.ToString("N2")
+                                    : "Not specified";
+
+                            <div class="proposal-card">
+
+                                <div class="proposal-card-header">
+
+                                    <div class="offer-company-identity">
+
+                                        <span class="offer-company-avatar"
+                                              aria-hidden="true">
+                                            @(string.IsNullOrWhiteSpace(companyName)
+                                                ? "SC"
+                                                : string.Concat(
+                                                    companyName.Split(
+                                                        ' ',
+                                                        StringSplitOptions.RemoveEmptyEntries
+                                                    ).Take(2).Select(
+                                                        word => char.ToUpperInvariant(word[0])
+                                                    )
+                                                ))
+                                        </span>
+
+                                        <div>
+
+                                            <h3 class="display">
+                                                @companyName
+                                            </h3>
+
+                                            <span>
+                                                Proposal #@offer.Id
+                                            </span>
+
+                                        </div>
+
+                                    </div>
+
+                                    <span class="sub-req-badge">
+                                        @(offer.Status?.Name ?? "Pending")
+                                    </span>
+
+                                </div>
+
+                                <div class="proposal-details">
+
+                                    <div class="proposal-detail">
+
+                                        <span>Quoted Price</span>
+
+                                        <strong>
+                                            @(offer.Price.HasValue
+                                                ? offer.Price.Value.ToString("N2") + " JOD"
+                                                : "Not specified")
+                                        </strong>
+
+                                    </div>
+
+                                    <div class="proposal-detail">
+
+                                        <span>Execution Days</span>
+
+                                        <strong>
+                                            @(offer.ExecutionDays.HasValue
+                                                ? offer.ExecutionDays.Value + " Days"
+                                                : "Not applicable")
+                                        </strong>
+
+                                    </div>
+
+                                </div>
+
+                                <p class="offer-available-date">
+
+                                    <strong>Available date</strong>
+                                    · @(offer.AvailableDate?.ToString("dd MMM yyyy") ?? "Not specified")
+
+                                </p>
+
+                                @if (!string.IsNullOrWhiteSpace(offer.Notes))
+                                {
+                                    <div class="proposal-notes">
+
+                                        <strong>✓ Technical Scope &amp; Offer</strong>
+
+                                        <p>@offer.Notes</p>
+
+                                    </div>
+                                }
+
+                                <div class="comp-actions-row">
+
+                                    @if (offer.StatusId == 2)
+                                    {
+                                        @if (!string.IsNullOrWhiteSpace(offer.FileOffer))
+                                        {
+                                            <a asp-controller="Customer" asp-action="DownloadProposal" asp-route-id="@offer.Id" class="btn-download-proposal">
+                                                <svg class="icon"><use href="#i-download"></use></svg> Download Offer PDF
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="btn-download-proposal" disabled title="No PDF was attached">
+                                                <svg class="icon"><use href="#i-download"></use></svg> Download Offer PDF
+                                            </button>
+                                        }
+                                        <details class="offer-tracking">
+                                            <summary class="btn-track-work display">View Tracking</summary>
+                                            <div class="offer-tracking-steps">
+                                                <h3>Service Tracking</h3>
+                                                @if (offer.TrackingSteps.Any())
+                                                {
+                                                    <ol>
+                                                        @foreach (var step in offer.TrackingSteps.OrderBy(x => x.StepOrder))
+                                                        {
+                                                            <li>Stage @step.StepOrder · @(step.Status?.Name ?? "Pending")</li>
+                                                        }
+                                                    </ol>
+                                                }
+                                                else
+                                                {
+                                                    <p>No tracking stages have been added yet.</p>
+                                                }
+                                            </div>
+                                        </details>
+                                    }
+                                    else
+                                    {
+                                        @if (!string.IsNullOrWhiteSpace(offer.FileOffer))
+                                        {
+                                            <a asp-controller="Customer"
+                                               asp-action="DownloadProposal"
+                                               asp-route-id="@offer.Id"
+                                               class="btn-download-proposal">
+                                                <svg class="icon">
+                                                    <use href="#i-download"></use>
+                                                </svg>
+                                                Download Offer PDF
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="btn-download-proposal" disabled title="No PDF was attached">
+                                                <svg class="icon"><use href="#i-download"></use></svg>
+                                                Download Offer PDF
+                                            </button>
+                                        }
+
+                                        @if (requestIsOpen && offer.StatusId == 1)
+                                        {
+                                        <button type="button"
+                                                class="btn-accept-offer secondary-tone accept-offer-trigger"
+                                                data-offer-id="@offer.Id"
+                                                data-company="@companyName"
+                                                data-phone="@companyPhone"
+                                                data-email="@companyEmail"
+                                                data-price="@offerPrice">
+
+                                            <svg class="icon">
+                                                <use href="#i-check-circle"></use>
+                                            </svg>
+
+                                            Accept Offer
+
+                                        </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="btn-accept-offer secondary-tone" disabled title="This offer can no longer be accepted">
+                                                <svg class="icon"><use href="#i-check-circle"></use></svg>
+                                                Accept Offer
+                                            </button>
+                                        }
+
+                                    }
+
+                                </div>
+
+                            </div>
+                        }
+                    }
+
+                </div>
+
+                <!-- Accept Offer Confirmation Modal -->
+
+                <div class="offer-modal-backdrop"
+                     id="acceptOfferModal">
+
+                    <div class="offer-modal-card">
+
+                        <div class="offer-check-circle">
+
+                            <svg class="icon">
+                                <use href="#i-shield-check"></use>
+                            </svg>
+
+                        </div>
+
+                        <h2>Confirm Proposal Acceptance</h2>
+
+                        <p class="offer-modal-sub">
+                            Are you sure you want to accept this company's proposal?
+                        </p>
+
+                        <div class="unlocked-contractor-box">
+
+                            <div class="unlocked-head">
+
+                                <div>
+
+                                    <h3 id="modalCompanyName"></h3>
+
+                                    <span class="unlocked-verified">
+
+                                        <svg class="icon">
+                                            <use href="#i-check-circle"></use>
+                                        </svg>
+
+                                        Company Proposal
+
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                            <div class="unlocked-details-list">
+
+                                <div class="unlocked-detail-row">
+
+                                    <span>Phone</span>
+
+                                    <strong id="modalCompanyPhone"></strong>
+
+                                </div>
+
+                                <div class="unlocked-detail-row">
+
+                                    <span>Email</span>
+
+                                    <strong id="modalCompanyEmail"></strong>
+
+                                </div>
+
+                                <div class="unlocked-detail-row">
+
+                                    <span>Quoted Price</span>
+
+                                    <strong id="modalOfferPrice"></strong>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="offer-modal-actions">
+
+                            <button type="button"
+                                    class="btn-accept-offer"
+                                    id="cancelAcceptModal">
+
+                                Cancel
+
+                            </button>
+
+                            <form asp-controller="Customer"
+                                  asp-action="AcceptOffer"
+                                  method="post"
+                                  id="confirmAcceptForm">
+
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden"
+                                       name="offerId"
+                                       id="modalOfferId" />
+
+                                <button type="submit"
+                                        class="btn-accept-offer secondary-tone">
+
+                                    Confirm Acceptance
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <p class="requests-footnote">
+
+                    🔒 Accepting a proposal locks the quoted price,
+                    unlocks direct contractor contact, and moves
+                    your request to In Execution.
+
+                </p>
+
+            </div>
+        </div>
+    </main>
+</div>
+
+@section Scripts {
+
+    <script>
+
+        document.addEventListener('DOMContentLoaded', function () {
+
+            const modal = document.getElementById('acceptOfferModal');
+            const cancelButton = document.getElementById('cancelAcceptModal');
+
+            const offerId = document.getElementById('modalOfferId');
+            const companyName = document.getElementById('modalCompanyName');
+            const companyPhone = document.getElementById('modalCompanyPhone');
+            const companyEmail = document.getElementById('modalCompanyEmail');
+            const offerPrice = document.getElementById('modalOfferPrice');
+
+            // Verify modal elements
+
+            if (!(modal instanceof HTMLElement) ||
+                !(offerId instanceof HTMLInputElement) ||
+                !(companyName instanceof HTMLElement) ||
+                !(companyPhone instanceof HTMLElement) ||
+                !(companyEmail instanceof HTMLElement) ||
+                !(offerPrice instanceof HTMLElement)) {
+
+                return;
+            }
+
+            // Accept Offer buttons
+
+            const acceptButtons =
+                document.querySelectorAll('.accept-offer-trigger');
+
+            acceptButtons.forEach(function (button) {
+
+                if (!(button instanceof HTMLButtonElement)) {
+                    return;
+                }
+
+                button.addEventListener('click', function () {
+
+                    offerId.value = button.dataset.offerId ?? '';
+
+                    companyName.textContent =
+                        button.dataset.company ?? 'Solar Company';
+
+                    companyPhone.textContent =
+                        button.dataset.phone ?? 'Not available';
+
+                    companyEmail.textContent =
+                        button.dataset.email ?? 'Not available';
+
+                    offerPrice.textContent =
+                        (button.dataset.price ?? 'Not specified') + ' JOD';
+
+                    modal.classList.add('open');
+
+                });
+
+            });
+
+            // Cancel button
+
+            if (cancelButton instanceof HTMLButtonElement) {
+
+                cancelButton.addEventListener('click', function () {
+
+                    modal.classList.remove('open');
+
+                });
+
+            }
+
+            // Close modal when clicking outside the modal card
+
+            modal.addEventListener('click', function (event) {
+
+                if (event.target === modal) {
+
+                    modal.classList.remove('open');
+
+                }
+
+            });
+
+        });
+
+    </script>
+}

@@ -1,0 +1,379 @@
+﻿:root {
+    --cs-width: 260px;
+    --cs-green: #123524;
+    --cs-gold: #e9bc65;
+    --cs-text: #e4eee6;
+}
+
+.customer-shell {
+    min-height: 100vh;
+}
+
+.customer-shell .customer-main {
+    margin-left: var(--cs-width);
+    min-width: 0;
+    min-height: 100vh;
+}
+
+.cs-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--cs-width);
+    background: var(--cs-green);
+    color: var(--cs-text);
+    display: flex;
+    flex-direction: column;
+    z-index: 1100;
+    font-family: "Lexend", sans-serif;
+    border-right: 1px solid #315540;
+}
+
+.cs-sidebar,
+.cs-sidebar * {
+    box-sizing: border-box;
+}
+
+.cs-brand-row {
+    padding: 24px 18px;
+    border-bottom: 1px solid #345640;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.cs-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    text-decoration: none;
+}
+
+.cs-brand-icon {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    background: var(--cs-gold);
+    color: var(--cs-green);
+    border-radius: 12px;
+}
+
+.cs-brand-name {
+    display: block;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #fff;
+}
+
+.cs-brand-name b {
+    color: var(--cs-gold);
+}
+
+.cs-brand-sub {
+    display: block;
+    font-size: 10px;
+    color: var(--cs-gold);
+    margin-top: 4px;
+}
+
+.cs-sidebar .icon,
+.cs-mobile-toggle .icon {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+}
+
+.cs-nav {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 12px;
+    scrollbar-width: thin;
+    scrollbar-color: #41654e transparent;
+}
+
+.cs-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    color: #a5bcae;
+    padding: 16px 12px 8px;
+}
+
+.cs-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 12px;
+    margin-bottom: 4px;
+    border-radius: 10px;
+    color: var(--cs-text);
+    font-size: 14px;
+    font-weight: 400;
+    text-decoration: none;
+    transition: background .2s, color .2s;
+}
+
+.cs-link:hover {
+    background: #234b35;
+    color: #fff;
+}
+
+.cs-link.active {
+    background: #31583e;
+    color: var(--cs-gold);
+    font-weight: 500;
+    box-shadow: inset 3px 0 0 var(--cs-gold);
+}
+
+.cs-account {
+    padding: 16px;
+    border-top: 1px solid #345640;
+}
+
+.cs-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 4px 12px;
+}
+
+.cs-avatar {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--cs-gold);
+    color: var(--cs-green);
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.cs-user-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: #fff;
+    overflow-wrap: anywhere;
+}
+
+.cs-logout {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.cs-mobile-toggle,
+.cs-close,
+.cs-overlay {
+    display: none;
+}
+
+@media (max-width: 991px) {
+    .customer-shell .customer-main {
+        margin-left: 0;
+        padding-top: 60px;
+    }
+
+    .cs-sidebar {
+        transform: translateX(-100%);
+        transition: transform .25s ease;
+        visibility: hidden;
+    }
+
+    .cs-sidebar.is-open {
+        transform: translateX(0);
+        visibility: visible;
+    }
+
+    .cs-mobile-toggle {
+        display: grid;
+        place-items: center;
+        position: fixed;
+        top: 12px;
+        left: 14px;
+        width: 42px;
+        height: 42px;
+        border: 0;
+        border-radius: 10px;
+        background: var(--cs-green);
+        color: white;
+        z-index: 1050;
+        cursor: pointer;
+    }
+
+    .cs-close {
+        display: grid;
+        place-items: center;
+        background: transparent;
+        border: 0;
+        color: white;
+        cursor: pointer;
+    }
+
+    .cs-overlay.is-open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, .45);
+        z-index: 1090;
+    }
+}
+
+
+/* =========================================
+   Circular ShamsTech Logo
+========================================= */
+
+.cs-brand-icon {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    min-height: 42px;
+    border-radius: 50%;
+    background: var(--cs-gold);
+    color: var(--cs-green);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+    .cs-brand-icon .icon {
+        width: 25px;
+        height: 25px;
+    }
+
+.cs-brand-text {
+    display: flex;
+    flex-direction: column;
+    white-space: nowrap;
+}
+
+/* =========================================
+   Desktop Hover Sidebar
+========================================= */
+
+@media (min-width: 992px) {
+
+    :root {
+        --cs-width: 260px;
+        --cs-collapsed-width: 76px;
+    }
+
+    .customer-shell .customer-main {
+        margin-left: var(--cs-collapsed-width);
+        min-width: 0;
+        min-height: 100vh;
+    }
+
+    .cs-sidebar {
+        width: var(--cs-collapsed-width);
+        overflow: hidden;
+        transition: width 0.25s ease;
+        box-shadow: 2px 0 12px rgba(0, 0, 0, 0.08);
+    }
+
+        /* Expand on hover or keyboard focus */
+
+        .cs-sidebar:hover,
+        .cs-sidebar:focus-within {
+            width: var(--cs-width);
+            box-shadow: 5px 0 20px rgba(0, 0, 0, 0.15);
+        }
+
+    /* Logo */
+
+    .cs-brand-row {
+        padding: 24px 16px;
+    }
+
+    .cs-brand {
+        gap: 10px;
+    }
+
+    /* Navigation */
+
+    .cs-nav {
+        overflow-x: hidden;
+        padding: 12px;
+    }
+
+    .cs-link {
+        min-height: 44px;
+        white-space: nowrap;
+    }
+
+        .cs-link .icon,
+        .cs-link i {
+            flex-shrink: 0;
+        }
+
+        .cs-link i {
+            font-size: 20px;
+            line-height: 1;
+        }
+
+    /* Hide text when collapsed */
+
+    .cs-sidebar:not(:hover):not(:focus-within)
+    .cs-brand-text,
+    .cs-sidebar:not(:hover):not(:focus-within)
+    .cs-link span,
+    .cs-sidebar:not(:hover):not(:focus-within)
+    .cs-user-name,
+    .cs-sidebar:not(:hover):not(:focus-within)
+    .cs-label {
+        display: none;
+    }
+
+    /* Center icons when collapsed */
+
+    .cs-sidebar:not(:hover):not(:focus-within)
+    .cs-link {
+        justify-content: center;
+        padding: 12px 0;
+        gap: 0;
+    }
+
+    .cs-sidebar:not(:hover):not(:focus-within)
+    .cs-brand-row {
+        justify-content: center;
+        padding: 24px 0;
+    }
+
+    .cs-sidebar:not(:hover):not(:focus-within)
+    .cs-user {
+        justify-content: center;
+        padding: 4px 0 12px;
+    }
+
+    .cs-sidebar:not(:hover):not(:focus-within)
+    .cs-account {
+        padding: 12px;
+    }
+
+    /* Expanded account */
+
+    .cs-user-name {
+        white-space: nowrap;
+    }
+
+    .cs-sidebar:hover .cs-link,
+    .cs-sidebar:focus-within .cs-link {
+        gap: 12px;
+    }
+}
+
+

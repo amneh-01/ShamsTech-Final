@@ -1,0 +1,146 @@
+@{
+    var current = ViewContext.RouteData.Values["action"]?.ToString()
+                  ?? "Dashboard";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>@ViewData["Title"] - ShamsTech Admin</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin />
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&display=swap"
+          rel="stylesheet" />
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <!-- Admin CSS -->
+    <link rel="stylesheet"
+          href="~/css/admin.css"
+          asp-append-version="true" />
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+
+<body class="admin-body">
+
+    <div class="admin-shell">
+
+        <!-- Admin Sidebar -->
+        <aside class="admin-sidebar">
+
+            <!-- Brand -->
+            <a class="admin-brand"
+               asp-controller="Admin"
+               asp-action="Dashboard">
+
+                <span class="brand-icon">☼</span>
+
+                <span>
+                    <span class="admin-brand-name">
+                        SHAMS<b>TECH</b> ADMIN
+                    </span>
+
+                    <span class="admin-brand-sub">
+                        Platform control
+                    </span>
+                </span>
+
+            </a>
+
+            <p class="admin-label">Administration</p>
+
+            <nav class="admin-nav">
+
+                <a class="@(current == "Dashboard" ? "active" : "")"
+                   asp-controller="Admin"
+                   asp-action="Dashboard">
+
+                    <span class="nav-icon">▦</span>
+                    Overview
+                </a>
+
+                <a class="@(current == "Users" ? "active" : "")"
+                   asp-controller="Admin"
+                   asp-action="Users">
+
+                    <span class="nav-icon">♙</span>
+                    User Management
+                </a>
+
+                <a class="@(current == "Marketplace" ? "active" : "")"
+                   asp-controller="Admin"
+                   asp-action="Marketplace">
+
+                    <span class="nav-icon">◈</span>
+                    Marketplace Approvals
+                </a>
+
+                <a class="@(current == "Requests" ? "active" : "")"
+                   asp-controller="Admin"
+                   asp-action="Requests">
+
+                    <span class="nav-icon">☷</span>
+                    Client Requests
+                </a>
+
+                <!-- Manage Tenders -->
+                <a class="@(current == "Tenders" ? "active" : "")"
+                   asp-controller="Admin"
+                   asp-action="Tenders">
+
+                    <span class="nav-icon">▤</span>
+                    Manage Tenders
+                </a>
+
+                <a class="@(current == "FinancialReports" ? "active" : "")"
+                   asp-controller="Admin"
+                   asp-action="FinancialReports">
+
+                    <span class="nav-icon">◷</span>
+                    Financial Reports
+                </a>
+
+                <a asp-controller="Home"
+                   asp-action="Index">
+
+                    <span class="nav-icon">↗</span>
+                    View Public Site
+                </a>
+
+            </nav>
+
+            <div class="admin-sidebar-foot">
+                Administrator workspace
+                <br />
+                ShamsTech Jo · 2026
+            </div>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            @RenderBody()
+        </main>
+
+    </div>
+
+    <!-- Bootstrap JavaScript -->
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js">
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

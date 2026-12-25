@@ -1,0 +1,218 @@
+@{
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    ViewData["Title"] = "Equipment Details";
+}
+
+@section Styles {
+    <link asp-append-version="true" href="~/css/market_item.css" rel="stylesheet"/>
+}
+
+
+
+
+<div class="req-wrapper">
+<main class="item-page-main">
+<div class="container">
+<div class="item-breadcrumb-row">
+<a class="back-market-link display" href="/Customer/UsedMarket">
+<svg class="icon"><use href="#i-arrow-left"></use></svg>
+<span>Back to Used Marketplace</span>
+</a>
+<span class="item-verified-pill display">
+<svg class="icon"><use href="#i-badge-check"></use></svg>
+<span>ShamsTech Inspected &amp; Verified Hardware</span>
+</span>
+</div>
+<section class="item-detail-card">
+<div class="item-gallery">
+<div class="item-main-img-wrap">
+<span class="item-condition-badge display" id="detail-badge"></span>
+<img alt="Solar Equipment" id="detail-main-img" src="/images/panel.jpg"/>
+</div>
+<div class="item-thumbs-row">
+<button class="item-thumb-btn active" data-src="/images/panel.jpg" type="button">
+<img alt="Thumbnail 1" id="thumb-img-1" src="/images/panel.jpg"/>
+</button>
+<button class="item-thumb-btn" data-src="/images/inverter.jpg" type="button">
+<img alt="Thumbnail 2" src="/images/inverter.jpg"/>
+</button>
+<button class="item-thumb-btn" data-src="/images/panel.jpg" type="button">
+<img alt="Thumbnail 3" src="/images/panel.jpg"/>
+</button>
+</div>
+<div class="tech-details-card">
+<h3 class="tech-details-heading display">
+<svg class="icon"><use href="#i-box"></use></svg>
+<span>Product Condition &amp; Technical Details</span>
+</h3>
+<div class="tech-details-list">
+<div class="tech-detail-row">
+<span class="tech-detail-label">Usage Period:</span>
+<span class="tech-detail-val display" id="spec-usage">—</span>
+</div>
+<div class="tech-detail-row">
+<span class="tech-detail-label">Condition:</span>
+<span class="tech-detail-val green display" id="spec-condition">—</span>
+</div>
+<div class="tech-detail-row">
+<span class="tech-detail-label">Warranty:</span>
+<span class="tech-detail-val display" id="detail-warranty">—</span>
+</div>
+<div class="tech-detail-row">
+<span class="tech-detail-label">Power Efficiency:</span>
+<span class="tech-detail-val green display" id="spec-status">—</span>
+</div>
+<div class="tech-detail-row">
+<span class="tech-detail-label">Physical Details:</span>
+<span class="tech-detail-val display" id="spec-brand">—</span>
+</div>
+<div class="tech-detail-row">
+<span class="tech-detail-label">Included Accessories:</span>
+<span class="tech-detail-val display" id="spec-accessories">—</span>
+</div>
+<div class="tech-detail-row">
+<span class="tech-detail-label">Reason for Sale:</span>
+<span class="tech-detail-val display" id="detail-desc">—</span>
+</div>
+</div>
+</div>
+</div>
+<div class="item-info-col">
+<div>
+<p class="item-cat-eyebrow" id="detail-category">EQUIPMENT DETAILS</p>
+<h1 class="item-title display" id="detail-title">Select a marketplace listing</h1>
+<p class="item-posted-loc">
+<svg class="icon"><use href="#i-map-pin"></use></svg>
+<span id="spec-location">—</span> — Posted 2 days ago
+            </p>
+<div class="price-seller-panel">
+<span class="total-price-caption display" id="price-caption">PRICE</span>
+<div class="item-price-value display" id="detail-price">—</div>
+<div class="seller-info-card">
+<div class="seller-left">
+<span class="seller-avatar display" id="seller-avatar">—</span>
+<div>
+<p class="seller-name display" id="seller-name">Seller information</p>
+<p class="seller-sub" id="seller-sub">Seller details will be shown here</p>
+</div>
+</div>
+<span class="item-verified-pill display">Verified</span>
+</div>
+</div>
+</div>
+<div class="protected-contact-card" id="protected-contact-card">
+<div class="protected-contact-head">
+<h3 class="display">
+<svg class="icon"><use href="#i-lock"></use></svg>
+<span id="protected-card-title">Protected Contact Info</span>
+</h3>
+<p id="protected-card-sub">Small fee to ensure buyer seriousness &amp; prevent spam</p>
+</div>
+<div class="masked-phone-box" id="masked-phone-box">
+<div class="masked-phone-left">
+<svg class="icon"><use href="#i-phone"></use></svg>
+<span class="masked-phone-number display" id="masked-phone-number">Contact details are protected</span>
+</div>
+<span class="masked-status-badge display" id="masked-status-badge">UNAVAILABLE</span>
+</div>
+<button class="btn-unlock-contact display" id="open-buy-modal-btn" type="button">
+<span id="unlock-btn-text">Contact options will be available after selecting a listing</span>
+<svg class="icon"><use href="#i-lock"></use></svg>
+</button>
+<button class="btn-contact-secondary display" id="contact-seller-btn" type="button">
+<svg class="icon"><use href="#i-phone"></use></svg>
+<span id="secondary-contact-text">Contact Seller</span>
+</button>
+<div class="unlocked-direct-actions" id="unlocked-direct-actions">
+<a aria-disabled="true" class="btn-direct-call display" id="direct-call-link">
+<svg class="icon"><use href="#i-phone"></use></svg>
+<span>Call Seller Now</span>
+</a>
+<a aria-disabled="true" class="btn-direct-wa display" id="direct-wa-link" rel="noopener noreferrer" target="_blank">
+<span>💬 Direct WhatsApp</span>
+</a>
+</div>
+<p class="protected-foot-note">Instant access to Phone Call &amp; Direct WhatsApp</p>
+</div>
+<div class="viewing-period-banner">
+<strong>ShamsTech Buyer Guarantee:</strong> Inspect and verify the equipment in person during a 48-hour viewing period before finalizing hardware payment with the seller.
+          </div>
+</div>
+</section>
+</div>
+</main>
+<div aria-hidden="true" class="buy-modal-backdrop" id="buy-modal-backdrop">
+<div aria-labelledby="buy-modal-title" aria-modal="true" class="unlock-modal-card" role="dialog">
+<button aria-label="Close" class="unlock-modal-close" id="close-buy-modal-btn" type="button">
+<svg class="icon"><use href="#i-x"></use></svg>
+</button>
+<div class="unlock-modal-header">
+<div class="unlock-lock-circle">
+<svg class="icon"><use href="#i-lock"></use></svg>
+</div>
+<div>
+<h2 class="display" id="buy-modal-title">Unlock Seller Contact Info</h2>
+<p>Instant access to phone &amp; direct WhatsApp messaging</p>
+</div>
+</div>
+<div class="unlock-summary-box">
+<div class="unlock-summary-left">
+<p class="unlock-item-line">Item: <span id="modal-summary-title">—</span></p>
+<p class="unlock-seller-line display" id="modal-summary-seller">—</p>
+</div>
+<div class="unlock-summary-right">
+<span class="unlock-fee-label display">FEE AMOUNT</span>
+<strong class="unlock-fee-amount display" id="modal-summary-total">—</strong>
+</div>
+</div>
+<form data-ui-only="true" id="checkout-payment-form" onsubmit="return false;">
+<p class="unlock-section-label display">Select Payment Method:</p>
+<div class="unlock-methods-stack">
+<button class="unlock-method-card active" data-method="card" type="button">
+<span class="unlock-radio-dot"></span>
+<span class="unlock-method-icon">💳</span>
+<span class="unlock-method-title display">Credit / Debit Card (Visa / Mastercard)</span>
+</button>
+<button class="unlock-method-card" data-method="cliq" type="button">
+<span class="unlock-radio-dot"></span>
+<span class="unlock-method-icon">⚡</span>
+<span class="unlock-method-title display">CliQ / Mobile Wallet (Orange Money, Zain Cash)</span>
+</button>
+</div>
+<div class="unlock-inputs-wrap" id="card-fields-group">
+<input class="unlock-input" id="card-num" maxlength="19" placeholder="Enter card number" required="" type="text"/>
+<div class="unlock-row-2">
+<input class="unlock-input" id="card-exp" maxlength="5" placeholder="MM / YY" required="" type="text"/>
+<input class="unlock-input" id="card-cvv" maxlength="4" placeholder="CVV (3 digits)" required="" type="password"/>
+</div>
+</div>
+<div class="unlock-inputs-wrap" id="cliq-fields-group" style="display:none;">
+<input class="unlock-input" id="wallet-phone" placeholder="Mobile Wallet / CliQ Phone Number (079XXXXXXX)" type="tel"/>
+<div class="cliq-alias-hint">
+            Instant CliQ Alias: <strong>SHAMSTECHJO</strong> · Orange Money &amp; Zain Cash supported
+          </div>
+</div>
+<button class="btn-pay-reveal display" id="confirm-pay-btn" type="submit">
+<span id="confirm-pay-btn-label">Payment will be available later</span>
+</button>
+<p class="unlock-ssl-note">
+          🔒 256-Bit SSL Encrypted &amp; Guaranteed by ShamsTech
+        </p>
+</form>
+<div class="buy-success-box" id="buy-success-box">
+<div class="buy-success-icon">
+<svg class="icon"><use href="#i-badge-check"></use></svg>
+</div>
+<h3 class="display" style="font-size:1.35rem;color:var(--forest);">Seller Contact Unlocked!</h3>
+<p style="margin-top:0.35rem;font-size:14px;color:rgba(22,33,27,0.72);">
+          You now have full access to the seller's phone number and WhatsApp:
+        </p>
+<div class="modal-revealed-phone display" id="modal-revealed-phone"></div>
+<div style="margin-top:1.25rem;display:flex;justify-content:center;gap:0.75rem;flex-wrap:wrap;">
+<a aria-disabled="true" class="btn-direct-call display" id="modal-call-btn" style="padding:0.75rem 1.35rem;">Call Seller</a>
+<button class="btn-pay-reveal display" id="done-unlock-btn" style="margin-top:0;width:auto;padding:0.75rem 1.5rem;" type="button">Done</button>
+</div>
+</div>
+</div>
+</div>
+</div>

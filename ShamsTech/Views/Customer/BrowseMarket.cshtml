@@ -1,0 +1,34 @@
+@{
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    ViewData["Title"] = "Browse Marketplace";
+}
+
+@section Styles {
+    <link asp-append-version="true" href="~/css/browse_market.css" rel="stylesheet"/>
+}
+
+
+
+
+<div class="browse-wrapper">
+<main class="browse-main">
+<div class="container">
+<section class="browse-hero-frame grain">
+<div class="sun-rays"></div>
+<div class="sun-core"></div>
+<div class="browse-hero-inner">
+<div class="hero-badge"><svg class="icon"><use href="#i-sun"></use></svg> SECOND-LIFE SOLAR DIRECTORY · VIEW ONLY</div>
+<h1 class="display">Used Solar Parts &amp; <em class="gold-text">Equipment List</em></h1>
+<p>Explore inspected second-life solar panels, inverters, storage batteries, and aluminum mounting rails available across Jordan.</p>
+</div>
+</section>
+<div class="browse-controls-bar">
+<div class="browse-search-box">
+<svg class="icon"><use href="#i-search"></use></svg>
+<input class="browse-search-input" id="browse-search-input" placeholder="Search listings by brand, wattage, or city (Amman, Irbid, Zarqa)..." type="text"/>
+</div>
+</div>
+<div class="browse-grid" id="browse-grid"><div class="customer-empty-state"><h3>No listings available yet</h3><p>Published equipment listings will appear here.</p></div></div>
+</div>
+</main>
+</div>

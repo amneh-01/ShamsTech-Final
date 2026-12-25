@@ -605,3 +605,26 @@
 }
 
 .role-switcher{grid-template-columns:repeat(3,minmax(0,1fr))}.role-btn{padding:.75rem .55rem;font-size:clamp(11px,1vw,14px)}
+
+/* Validation text styling */
+.error-msg {
+    color: #c62828;
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.45;
+}
+
+    .error-msg .validation-summary-errors {
+        color: #c62828;
+        font: inherit;
+    }
+
+.field-error {
+    display: block;
+    color: #c62828;
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.4;
+}

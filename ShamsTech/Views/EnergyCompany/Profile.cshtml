@@ -1,0 +1,107 @@
+@using ShamsTech.Models
+@{
+    Layout = "~/Views/Shared/_EnergyCompanyLayout.cshtml";
+    ViewData["Title"] = "Company Profile";
+    var companyName = ViewBag.CompanyName as string ?? "";
+    var email = ViewBag.Email as string ?? "";
+    var phone = ViewBag.PhoneNumber as string ?? "";
+    var plans = ViewBag.SubscriptionPlans as IEnumerable<SubscriptionPlan> ?? Enumerable.Empty<SubscriptionPlan>();
+    var currentSubscription = ViewBag.CurrentSubscription as CompanySubscription;
+    var initials = string.IsNullOrWhiteSpace(companyName) ? "EC" : string.Join("", companyName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(x => x[0])).ToUpperInvariant();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/company_profile.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/profile.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/subscription.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages_ux.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/tracking.css" asp-append-version="true" />
+}
+
+<div class="container">
+    <section class="client-section pf-section">
+        <p class="eyebrow">Company Account</p>
+        <h1 class="title display">Company <em class="gold-text">Profile</em></h1>
+        @if (TempData["ProfileSuccess"] != null) { <div class="ec-notice" role="status">@TempData["ProfileSuccess"]</div> }
+        @if (TempData["ProfileError"] != null) { <div class="ec-notice ec-notice-error" role="alert">@TempData["ProfileError"]</div> }
+        <div class="pf-layout">
+            <aside class="pf-card pf-id">
+                <span class="pf-avatar display">@initials</span>
+                <h2 class="display">@companyName</h2>
+                <span class="pf-role">Energy Company</span>
+                <ul class="pf-contact">
+                    <li><svg class="icon"><use href="#i-phone" /></svg><span>@(string.IsNullOrWhiteSpace(phone) ? "Phone not added" : phone)</span></li>
+                    <li><svg class="icon"><use href="#i-mail" /></svg><span>@(string.IsNullOrWhiteSpace(email) ? "Email not added" : email)</span></li>
+                </ul>
+            </aside>
+            <form class="pf-card" asp-controller="EnergyCompany" asp-action="Profile" method="post" enctype="multipart/form-data" id="company-profile-form">
+                @Html.AntiForgeryToken()
+                <div class="pf-head"><h2 class="display">Company information</h2><button type="button" class="btn btn-dark display" id="company-profile-edit">Edit profile</button></div>
+                <div class="pf-grid">
+                    <div class="pf-field"><label for="company-name">Company name *</label><input id="company-name" name="companyName" value="@companyName" minlength="2" maxlength="150" required disabled /></div>
+                    <div class="pf-field"><label for="registration-number">Commercial registration no. *</label><input id="registration-number" name="registrationNumber" value="@ViewBag.RegistrationNumber" maxlength="50" required disabled /></div>
+                    <div class="pf-field"><label for="company-email">Company email address *</label><input id="company-email" name="email" type="email" value="@email" maxlength="256" required disabled /></div>
+                    <div class="pf-field"><label for="company-phone">Phone no. *</label><input id="company-phone" name="phoneNumber" type="tel" value="@phone" pattern="(07[789][0-9]{7}|\+9627[789][0-9]{7}|009627[789][0-9]{7}|9627[789][0-9]{7})" title="Enter a valid Jordanian mobile number, e.g. 0791234567" required disabled /></div>
+                    <div class="pf-field wide"><label for="company-description">Company description</label><textarea id="company-description" name="description" rows="4" maxlength="500" disabled>@ViewBag.Description</textarea></div>
+                    <div class="pf-field wide"><label>Business license</label>
+                        @if (!string.IsNullOrWhiteSpace(ViewBag.LicenseFile?.ToString())) { <p class="pf-license"><a asp-action="DownloadLicense">View / download current license</a></p> }
+                        else { <p class="pf-license">Not uploaded yet</p> }
+                        <input id="company-license" class="pf-file" name="licenseFile" type="file" accept=".pdf,.jpg,.jpeg,.png" disabled />
+                        <p class="pf-hint">Choose a file only if you want to replace the license. PDF, JPG or PNG, maximum 5 MB.</p>
+                    </div>
+                </div>
+                <div class="pf-actions" id="company-profile-actions" hidden><button type="button" class="btn-req-outline display" id="company-profile-cancel">Cancel</button><button type="submit" class="btn btn-gold display">Save changes</button></div>
+            </form>
+        </div>
+        <p class="pf-hint">Only information stored in your current Company and Identity records is displayed. Governorate and office address fields are not shown because they are not columns in the current Company model.</p>
+    </section>
+
+    <section class="client-section subscription-section" id="subscription" aria-labelledby="subscription-heading">
+        <div class="subscription-heading"><div><p class="eyebrow">Company billing</p><h2 id="subscription-heading" class="display">My Subscription</h2><p>Review your current plan and the available subscription options.</p></div></div>
+        <div class="subscription-current">
+            <div class="subscription-current-meta">
+                <p>Current plan</p>
+                <strong>@(currentSubscription?.Plan?.PlanName ?? "No active subscription")</strong>
+            </div>
+            <div class="subscription-current-meta"><p>Status</p><strong>@(currentSubscription?.Status?.Name ?? "Not subscribed")</strong></div>
+            <div class="subscription-current-meta"><p>Expires on</p><strong>@(currentSubscription?.EndDate.ToString("dd MMM yyyy") ?? "—")</strong></div>
+        </div>
+        @if (plans.Any())
+        {
+            <div class="subscription-plans">
+                @foreach (var plan in plans)
+                {
+                    <article class="subscription-plan @(plan.DurationMonths >= 12 ? "annual" : "")">
+                        <h3>@plan.PlanName</h3>
+                        <p class="subscription-plan-price">@plan.Price.ToString("N2") JOD <small>/ @(plan.DurationMonths == 1 ? "month" : plan.DurationMonths + " months")</small></p>
+                        <p>Access to company proposal features for the selected plan period.</p>
+                        <button type="button" class="btn btn-dark display" disabled title="Payment activation is not connected yet">Payment not available yet</button>
+                    </article>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="subscription-demo-note">No subscription plans have been added to the SubscriptionPlans table yet.</p>
+        }
+        <p class="subscription-demo-note">Online payment and plan activation are not connected yet. No payment will be taken from this page.</p>
+    </section>
+</div>
+
+@section Scripts {
+<script>
+(() => {
+    const form = document.getElementById('company-profile-form');
+    if (!form) return;
+    const edit = document.getElementById('company-profile-edit');
+    const cancel = document.getElementById('company-profile-cancel');
+    const actions = document.getElementById('company-profile-actions');
+    const fields = [...form.querySelectorAll('input:not([type="hidden"]), textarea')];
+    const file = document.getElementById('company-license');
+    let initial = [];
+    edit.addEventListener('click', () => { initial = fields.map(x => x.type === 'file' ? '' : x.value); fields.forEach(x => x.disabled = false); form.classList.add('editing'); actions.hidden = false; edit.hidden = true; });
+    cancel.addEventListener('click', () => { fields.forEach((x, i) => { if (x.type === 'file') x.value = ''; else x.value = initial[i]; x.disabled = true; }); form.classList.remove('editing'); actions.hidden = true; edit.hidden = false; });
+    form.addEventListener('submit', event => { if (file.files.length) { const f = file.files[0]; const ext = f.name.split('.').pop().toLowerCase(); if (!['pdf','jpg','jpeg','png'].includes(ext) || f.size <= 0 || f.size > 5 * 1024 * 1024) { event.preventDefault(); alert('Choose a PDF, JPG or PNG file smaller than 5 MB.'); } } });
+})();
+</script>
+}

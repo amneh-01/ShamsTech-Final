@@ -121,3 +121,78 @@
   .prop-page .metric-data-card:nth-child(n+2) { border-top: 1px solid var(--ux-line); }
   .prop-card { padding: 1.2rem 1.15rem; }
 }
+
+
+/* Selected PDF File */
+.selected-pdf-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px;
+    margin-top: 12px;
+    border: 1px solid #dce5df;
+    border-radius: 12px;
+    background: #f7faf8;
+}
+
+    .selected-pdf-card[hidden] {
+        display: none;
+    }
+
+.selected-pdf-icon {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #fce8e6;
+    color: #c0392b;
+}
+
+    .selected-pdf-icon .icon {
+        width: 22px;
+        height: 22px;
+    }
+
+.selected-pdf-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+    .selected-pdf-info strong {
+        font-size: 13px;
+        color: #26352d;
+        overflow-wrap: anywhere;
+    }
+
+    .selected-pdf-info span {
+        font-size: 12px;
+        color: #7b8580;
+    }
+
+.remove-pdf-btn {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    border: none;
+    border-radius: 50%;
+    background: #fce8e6;
+    color: #c0392b;
+    font-size: 23px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.2s ease;
+}
+
+    .remove-pdf-btn:hover {
+        background: #c0392b;
+        color: white;
+    }

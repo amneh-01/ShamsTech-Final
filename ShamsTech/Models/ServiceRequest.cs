@@ -9,6 +9,7 @@ public class ServiceRequest
     public string Governorate { get; set; } = null!;
     public string ContactPhone { get; set; } = null!;
     public int StatusId { get; set; } = 1;
+    public bool IsHiddenFromHistory { get; set; } = false;
     public DateTime CreatedAt { get; set; }
     public CustomerProfile Customer { get; set; } = null!;
     public RequestType RequestType { get; set; } = null!;

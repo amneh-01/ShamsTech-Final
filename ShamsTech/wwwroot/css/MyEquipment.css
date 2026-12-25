@@ -1,0 +1,380 @@
+﻿
+.payment-success-alert {
+    position: fixed;
+    top: 85px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: calc(100% - 30px);
+    max-width: 550px;
+    padding: 20px 24px;
+    background: #f3f8f4;
+    border: 1px solid #c8ddce;
+    border-left: 5px solid #397653;
+    border-radius: 10px;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.10);
+    animation: successFadeIn 0.4s ease;
+}
+
+.success-icon {
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #397653;
+    color: white;
+    border-radius: 50%;
+    font-size: 25px;
+}
+
+.success-content h4 {
+    color: #285b3c;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.success-content p {
+    color: #536b5a;
+    font-size: 14px;
+    margin: 0;
+    line-height: 1.6;
+}
+
+@keyframes successFadeIn {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+}
+
+
+/* =========================================
+   SHAMSTECH - SOLD / DELETE CONFIRMATION
+========================================= */
+
+.listing-confirm-modal {
+    width: min(420px, calc(100% - 32px));
+    max-width: none;
+    padding: 0;
+    border: 1px solid rgba(18, 53, 36, .12);
+    border-radius: 24px;
+    background: #faf8f1;
+    color: #123524;
+    box-shadow: 0 20px 65px rgba(0, 0, 0, .22);
+    overflow: hidden;
+    font-family: 'Inter', sans-serif;
+}
+
+    .listing-confirm-modal::backdrop {
+        background: rgba(8, 25, 17, .55);
+        backdrop-filter: blur(4px);
+    }
+
+.listing-confirm-content {
+    position: relative;
+    padding: 36px 28px 28px;
+    text-align: center;
+}
+
+.listing-confirm-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border: none;
+    border-radius: 50%;
+    background: #e9e8df;
+    color: #123524;
+    cursor: pointer;
+}
+
+.listing-confirm-icon {
+    width: 72px;
+    height: 72px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    background: #e1ede3;
+    color: #1b4332;
+    font-size: 34px;
+}
+
+.listing-confirm-modal.is-delete .listing-confirm-icon {
+    background: #fbe4e2;
+    color: #b42318;
+}
+
+#listing-confirm-title {
+    margin: 0 0 10px;
+    font-family: 'Lexend', sans-serif;
+    font-size: 23px;
+    font-weight: 600;
+    color: #123524;
+}
+
+#listing-confirm-message {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #59665d;
+}
+
+.listing-confirm-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 26px;
+}
+
+    .listing-confirm-actions button {
+        flex: 1;
+        min-height: 44px;
+        padding: 10px 16px;
+        border-radius: 12px;
+        font-family: 'Lexend', sans-serif;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background .2s ease;
+    }
+
+.listing-confirm-cancel {
+    background: transparent;
+    border: 1px solid #cbd2c8;
+    color: #123524;
+}
+
+    .listing-confirm-cancel:hover {
+        background: #e9ede4;
+    }
+
+.listing-confirm-submit {
+    background: #123524;
+    border: 1px solid #123524;
+    color: #fff;
+}
+
+    .listing-confirm-submit:hover {
+        background: #1b4332;
+    }
+
+.listing-confirm-modal.is-delete .listing-confirm-submit {
+    background: #b42318;
+    border-color: #b42318;
+}
+
+    .listing-confirm-modal.is-delete .listing-confirm-submit:hover {
+        background: #912018;
+    }
+
+
+/* =========================================
+   SHAMSTECH - Equipment Notification
+========================================= */
+
+.equipment-toast {
+    position: fixed;
+    top: 90px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1050;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: max-content;
+    max-width: min(480px, calc(100% - 32px));
+    padding: 16px 20px;
+    background: #f8f7ef;
+    border: 1px solid #b8cdbb;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(18, 53, 36, .16);
+    color: #123524;
+    font-family: 'Inter', sans-serif;
+    animation: equipmentToastIn .3s ease both;
+}
+
+.equipment-toast-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #e0ecdf;
+    color: #1b4332;
+    font-size: 21px;
+}
+
+.equipment-toast-message {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.equipment-toast-close {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: #59665d;
+    cursor: pointer;
+}
+
+    .equipment-toast-close:hover {
+        background: #e0ecdf;
+        color: #123524;
+    }
+
+.equipment-toast.is-hiding {
+    animation: equipmentToastOut .35s ease forwards;
+}
+
+@keyframes equipmentToastIn {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+}
+
+@keyframes equipmentToastOut {
+    from {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+
+    to {
+        opacity: 0;
+        transform: translate(-50%, -15px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .equipment-toast,
+    .equipment-toast.is-hiding {
+        animation-duration: .01ms;
+    }
+}
+
+/* Payment Success Notification */
+.payment-toast {
+    position: fixed;
+    top: 90px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1050;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: max-content;
+    max-width: min(460px, calc(100% - 32px));
+    padding: 18px 20px;
+    background: #faf8f1;
+    border: 1px solid #e9bc65;
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgba(18, 53, 36, .16);
+    animation: paymentToastIn .3s ease both;
+}
+
+.payment-toast-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: #123524;
+    color: #e9bc65;
+    font-size: 25px;
+}
+
+.payment-toast-content h4 {
+    margin: 0 0 4px;
+    font-family: 'Lexend', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: #123524;
+}
+
+.payment-toast-content p {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #59665d;
+}
+
+.payment-toast-close {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: #59665d;
+    cursor: pointer;
+}
+
+    .payment-toast-close:hover {
+        background: #e0ecdf;
+        color: #123524;
+    }
+
+.payment-toast.is-hiding {
+    animation: paymentToastOut .35s ease forwards;
+}
+
+@keyframes paymentToastIn {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+}
+
+@keyframes paymentToastOut {
+    from {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+
+    to {
+        opacity: 0;
+        transform: translate(-50%, -15px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .payment-toast,
+    .payment-toast.is-hiding {
+        animation-duration: .01ms;
+    }
+}

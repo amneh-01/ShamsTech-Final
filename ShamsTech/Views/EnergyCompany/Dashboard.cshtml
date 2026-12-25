@@ -1,0 +1,32 @@
+@{
+    Layout = "~/Views/Shared/_EnergyCompanyLayout.cshtml";
+    ViewData["Title"] = "Company Dashboard";
+}
+<div class="ec-container">
+    <section class="ec-hero">
+        <div>
+            <p class="ec-eyebrow">CERTIFIED SOLAR COMPANY PORTAL</p>
+            <h1>Welcome to your <span>Company Dashboard</span></h1>
+            <p class="ec-muted">Manage your company workspace, service requests, proposals, equipment and job opportunities.</p>
+        </div>
+        <a asp-action="Profile" class="ec-button ec-button-light">Complete company profile <span>→</span></a>
+    </section>
+
+    <section class="ec-stat-grid">
+        <article class="ec-stat-card"><span class="ec-stat-icon">⌕</span><p>Open Requests</p><strong>—</strong><small>Will appear after database connection</small></article>
+        <article class="ec-stat-card"><span class="ec-stat-icon">▤</span><p>Submitted Proposals</p><strong>—</strong><small>Will appear after database connection</small></article>
+        <article class="ec-stat-card"><span class="ec-stat-icon">✓</span><p>Accepted Offers</p><strong>—</strong><small>Will appear after database connection</small></article>
+        <article class="ec-stat-card"><span class="ec-stat-icon">⌂</span><p>Active Job Posts</p><strong>—</strong><small>Will appear after database connection</small></article>
+    </section>
+
+    <section class="ec-section">
+        <div class="ec-section-heading"><div><p class="ec-eyebrow">WORKSPACE</p><h2>Quick access</h2></div></div>
+        <div class="ec-quick-grid">
+            <a asp-action="Requests" class="ec-quick-card"><span>01</span><h3>Browse customer requests</h3><p>Review installation, maintenance and cleaning requests submitted by customers.</p><b>Open requests →</b></a>
+            <a asp-action="Proposals" class="ec-quick-card"><span>02</span><h3>Manage proposals</h3><p>Follow up on the offers your company submits to customers.</p><b>My proposals →</b></a>
+            <a asp-action="EquipmentCatalog" class="ec-quick-card"><span>03</span><h3>Equipment catalog</h3><p>View the equipment catalog when supplier data is connected.</p><b>Explore catalog →</b></a>
+            <a asp-action="Jobs" class="ec-quick-card"><span>04</span><h3>Job opportunities</h3><p>Manage job opportunities published by your company.</p><b>Manage jobs →</b></a>
+        </div>
+    </section>
+    <div class="ec-notice"><strong>Database connection pending</strong><span>This workspace currently contains page layouts only. No sample records are displayed or saved.</span></div>
+</div>

@@ -107,7 +107,7 @@ const images = document.querySelectorAll('.preview img');
 const previewTitle = document.getElementById('preview-title');
 const previewCount = document.getElementById('preview-count');
 const previewBox = document.getElementById('service-preview-box');
-let currentServiceHref = '';
+let currentServiceHref = 'request_solar.html';
 
 items.forEach(function (item, index) {
   const href = item.getAttribute('data-href');
@@ -222,87 +222,3 @@ if (stage) {
 
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { show(2); } else { next(); }
 }
-
-
-/* MVC migration: UI-only behavior; no browser storage or backend simulation. */
-(function () {
-  "use strict";
-
-  function showPending(element) {
-    window.alert(
-      "صفحة «" + element.dataset.pendingPage +
-      "» لم تُنقل إلى MVC بعد. هذه الخطوة تنقل الصفحة الرئيسية فقط."
-    );
-  }
-
-  document.querySelectorAll("[data-pending-page]").forEach(function (element) {
-    element.addEventListener("click", function (event) {
-      event.preventDefault();
-      showPending(element);
-    });
-    if (element.tagName !== "A") {
-      element.setAttribute("role", "link");
-      element.setAttribute("tabindex", "0");
-      element.addEventListener("keydown", function (event) {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          showPending(element);
-        }
-      });
-    }
-  });
-
-  var partners = document.getElementById("partner-track");
-  var previous = document.getElementById("partner-prev");
-  var next = document.getElementById("partner-next");
-  if (!partners || !previous || !next) return;
-
-  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  function move(direction) {
-    var card = partners.querySelector(".partner-card");
-    var gap = parseFloat(window.getComputedStyle(partners).columnGap) || 24;
-    var distance = card ? card.getBoundingClientRect().width + gap : 340;
-    partners.scrollBy({
-      left: direction * distance,
-      behavior: reducedMotion.matches ? "auto" : "smooth"
-    });
-  }
-  previous.addEventListener("click", function () { move(-1); });
-  next.addEventListener("click", function () { move(1); });
-  partners.addEventListener("keydown", function (event) {
-    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-    event.preventDefault();
-    move(event.key === "ArrowLeft" ? -1 : 1);
-  });
-
-  var dragging = false;
-  var pointer = null;
-  var startX = 0;
-  var startScroll = 0;
-  partners.addEventListener("pointerdown", function (event) {
-    // Native touch scrolling is preserved.
-    if (event.pointerType !== "mouse" || event.button !== 0) return;
-    dragging = true;
-    pointer = event.pointerId;
-    startX = event.clientX;
-    startScroll = partners.scrollLeft;
-    partners.setPointerCapture(pointer);
-  });
-  partners.addEventListener("pointermove", function (event) {
-    if (!dragging || event.pointerId !== pointer) return;
-    if (Math.abs(event.clientX - startX) > 4) event.preventDefault();
-    partners.scrollLeft = startScroll - (event.clientX - startX);
-  });
-  function stopDrag(event) {
-    if (event.pointerId !== pointer) return;
-    dragging = false;
-    if (partners.hasPointerCapture(pointer)) partners.releasePointerCapture(pointer);
-    pointer = null;
-  }
-  partners.addEventListener("pointerup", stopDrag);
-  partners.addEventListener("pointercancel", stopDrag);
-  partners.addEventListener("lostpointercapture", function () {
-    dragging = false;
-    pointer = null;
-  });
-})();

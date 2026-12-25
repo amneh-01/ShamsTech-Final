@@ -10,10 +10,11 @@ public class UsedListing
     public string ContactPhone { get; set; } = null!;
     public decimal Price { get; set; }
     public int ItemConditionId { get; set; }
-    public int? UsageYears { get; set; }
+    public string? UsagePeriod { get; set; }
     public string? Description { get; set; }
     public bool HasWarranty { get; set; }
     public bool IsFreeListing { get; set; }
+    public bool IsHiddenFromCompanyHistory { get; set; } = false;
     public decimal CommissionAmount { get; set; }
     public int StatusId { get; set; } = 1;
     public DateTime CreatedAt { get; set; }

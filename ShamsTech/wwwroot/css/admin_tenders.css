@@ -1,0 +1,323 @@
+﻿/* =====================================
+   SHAMSTECH - ADMIN TENDERS MODAL
+===================================== */
+
+.tender-modal {
+    --forest: #123524;
+    --forest-dark: #0c241a;
+    --border: #dce4da;
+    --muted: #68756d;
+    font-family: 'Inter', sans-serif;
+}
+
+    /* MODAL WIDTH */
+
+    .tender-modal .modal-dialog {
+        max-width: 760px;
+        width: calc(100% - 32px);
+        margin: 20px auto;
+    }
+
+    .tender-modal .modal-content {
+        border: none;
+        border-radius: 22px;
+        background: #ffffff;
+        overflow: hidden;
+        box-shadow: 0 20px 65px rgba(0, 0, 0, .22);
+    }
+
+    /* MODAL HEADER */
+
+    .tender-modal .modal-header {
+        background: var(--forest);
+        padding: 24px 30px;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .tender-modal .modal-title {
+        font-family: 'Lexend', sans-serif;
+        font-size: 25px;
+        font-weight: 600;
+        color: white;
+        margin: 0;
+    }
+
+    .tender-modal .btn-close {
+        filter: brightness(0) invert(1);
+        opacity: .85;
+        box-shadow: none;
+    }
+
+        .tender-modal .btn-close:hover {
+            opacity: 1;
+        }
+
+    /* MODAL BODY */
+
+    .tender-modal .modal-body {
+        padding: 30px;
+    }
+
+.tender-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.tender-form-full {
+    grid-column: 1 / -1;
+}
+
+.tender-modal .form-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--forest);
+    margin-bottom: 8px;
+}
+
+/* INPUTS */
+
+.tender-modal .form-control,
+.tender-modal .form-select {
+    width: 100%;
+    min-height: 48px;
+    background-color: #fafbf8;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    color: #243b2e;
+    box-shadow: none;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.tender-modal .form-select {
+    padding-right: 36px;
+}
+
+    .tender-modal .form-control:focus,
+    .tender-modal .form-select:focus {
+        background-color: white;
+        border-color: #47795a;
+        box-shadow: 0 0 0 3px rgba(18, 53, 36, .10);
+    }
+
+.tender-modal .form-control::placeholder {
+    color: #929c94;
+}
+
+.tender-modal textarea.form-control {
+    min-height: 110px;
+    resize: vertical;
+}
+
+/* MODAL FOOTER */
+
+.tender-modal .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 20px 30px;
+    border-top: 1px solid var(--border);
+    background: #fafbf8;
+}
+
+    .tender-modal .modal-footer > * {
+        margin: 0;
+    }
+
+/* SAVE AND CANCEL BUTTONS */
+
+.tender-save-btn,
+.tender-cancel-btn {
+    min-height: 44px;
+    padding: 10px 23px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.tender-save-btn {
+    background: var(--forest);
+    color: white;
+    border: 1px solid var(--forest);
+}
+
+    .tender-save-btn:hover {
+        background: var(--forest-dark);
+        color: white;
+    }
+
+.tender-cancel-btn {
+    background: white;
+    color: #536158;
+    border: 1px solid #d6ddd4;
+}
+
+    .tender-cancel-btn:hover {
+        background: #edf1eb;
+    }
+
+/* RESPONSIVE */
+
+@media (max-width: 767px) {
+
+    .tender-modal .modal-dialog {
+        width: calc(100% - 24px);
+        margin: 12px auto;
+    }
+
+    .tender-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .tender-modal .modal-header,
+    .tender-modal .modal-body,
+    .tender-modal .modal-footer {
+        padding: 20px;
+    }
+
+    .tender-modal .modal-title {
+        font-size: 21px;
+    }
+}
+
+
+
+.admin-btn.tenders-add-btn {
+    min-height: 44px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 10px;
+    white-space: nowrap;
+    position: relative;
+    top: 30px; 
+    transition: all 0.2s ease;
+}
+
+    .admin-btn.tenders-add-btn:hover {
+        transform: translateY(-2px);
+    }
+
+
+#addTenderBtn {
+    min-height: 42px;
+    padding: 9px 18px;
+    font-size: 14px;
+    border-radius: 10px;
+    position: relative !important;
+    top: 50px !important;
+}
+
+
+/* Clickable tender status */
+
+.tender-status-btn {
+    cursor: pointer;
+    border: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .tender-status-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+    }
+
+/* Status confirmation modal */
+
+.tender-status-modal .modal-dialog {
+    max-width: 420px;
+}
+
+.tender-status-modal .modal-content {
+    background: #ffffff;
+    border: none;
+    border-radius: 20px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.18);
+}
+
+.status-confirm-body {
+    position: relative;
+    padding: 28px;
+}
+
+.status-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+}
+
+.status-confirm-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f5ead0;
+    color: #8a6525;
+    border-radius: 50%;
+    font-size: 28px;
+    font-weight: 600;
+    margin-bottom: 18px;
+}
+
+.status-confirm-body h2 {
+    font-family: 'Lexend', sans-serif;
+    font-size: 21px;
+    font-weight: 600;
+    color: #123524;
+    margin-bottom: 10px;
+}
+
+#statusConfirmMessage {
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #647067;
+    margin-bottom: 24px;
+}
+
+.status-confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+}
+
+.status-cancel-btn,
+.status-confirm-btn {
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.status-cancel-btn {
+    background: #ffffff;
+    border: 1px solid #d6ded8;
+    color: #123524;
+}
+
+    .status-cancel-btn:hover {
+        background: #f1f5f2;
+    }
+
+.status-confirm-btn {
+    background: #123524;
+    border: 1px solid #123524;
+    color: #ffffff;
+}
+
+    .status-confirm-btn:hover {
+        background: #1b4332;
+    }

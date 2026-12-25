@@ -1,0 +1,658 @@
+﻿@model ShamsTech.ViewModels.CreateUsedListingViewModel
+
+@{
+    if (User.IsInRole("EnergyCompany"))
+    {
+        Layout = "~/Views/Shared/_EnergyCompanyLayout.cshtml";
+    }
+    else
+    {
+        Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    }
+
+    ViewData["Title"] = "My Equipment";
+}
+
+@section Styles {
+    <link asp-append-version="true" href="~/css/used_market.css" rel="stylesheet" />
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="equipment-toast"
+         id="equipment-toast"
+         role="status"
+         aria-live="polite">
+
+        <div class="equipment-toast-icon">
+            <i class="bi bi-check-circle-fill"></i>
+        </div>
+
+        <div class="equipment-toast-message">
+            @TempData["SuccessMessage"]
+        </div>
+
+        <button type="button"
+                class="equipment-toast-close"
+                aria-label="Close notification">
+            <i class="bi bi-x-lg"></i>
+        </button>
+
+    </div>
+}
+@if (ViewBag.OpenAddItemModal == true)
+{
+    <script>
+        window.addEventListener('DOMContentLoaded', function () {
+            document.getElementById('open-add-item-modal')?.click();
+        });
+    </script>
+}
+<link rel="stylesheet" href="~/css/MyEquipment.css" asp-append-version="true" />
+@if (TempData["PaymentSuccess"] != null)
+{
+    <div class="payment-toast"
+         id="payment-toast"
+         role="status"
+         aria-live="polite">
+
+        <div class="payment-toast-icon">
+            <i class="bi bi-check-lg"></i>
+        </div>
+
+        <div class="payment-toast-content">
+            <h4>Payment Successful!</h4>
+            <p>Your payment was completed successfully.</p>
+        </div>
+
+        <button type="button"
+                class="payment-toast-close"
+                aria-label="Close notification">
+            <i class="bi bi-x-lg"></i>
+        </button>
+
+    </div>
+}
+
+<div class="req-wrapper">
+    <main class="market-page-main">
+        <div class="container">
+            <section>
+                <div class="mk-sec-head" style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem;">
+                    <div>
+                        <div class="mk-sec-title-row">
+                            <h2 class="display">
+                                My Used Equipment Offered for Sale
+                            </h2>
+                        </div>
+                        <p class="mk-sec-sub">These are the used solar items you are offering for sale on ShamsTech Jo</p>
+                    </div>
+                    <div class="market-head-actions">
+                        <button class="add-item-trigger display" id="open-add-item-modal" type="button"><span aria-hidden="true">＋</span> Add Item</button>
+                        @if (User.IsInRole("Customer"))
+                        {
+                            <a class="btn btn-gold display" href="/Customer/HistoryArchives">
+                                History & Archives (Sales History)
+                            </a>
+                        }
+                        else if (User.IsInRole("EnergyCompany"))
+                        {
+                            <a class="btn btn-gold display" href="/EnergyCompany/HistoryArchives">
+                                History & Archives (Sales History)
+                            </a>
+                        }
+                    </div>
+                </div>
+                <div class="req-toast display" id="market-action-toast" style="margin-bottom:1.25rem;"></div>
+               
+                <div class="featured-deals-grid" id="user-offered-grid">
+
+                    @if (Model.Listings != null && Model.Listings.Any())
+                    {
+                        foreach (var item in Model.Listings)
+                        {
+                            <div class="featured-deal-card"
+                                 data-listing-id="@item.Id"
+                                 data-name="@item.ItemName"
+                                 data-governorate="@item.Governorate"
+                                 data-phone="@item.ContactPhone"
+                                 data-price="@item.Price"
+                                 data-condition="@item.ItemConditionId"
+                                 data-usage="@item.UsagePeriod"
+                                 data-description="@item.Description"
+                                 data-warranty="@item.HasWarranty.ToString().ToLower()"
+                                 data-images="@System.Text.Json.JsonSerializer.Serialize(
+                                 item.Images.Select(img => new
+                                 {
+                                     Id = img.Id,
+                                     ImagePath = img.ImagePath
+                                 })
+                                 )">
+                                <!-- Product Image -->
+                                <div class="featured-deal-img">
+                                    @if (item.Images != null && item.Images.Any())
+                                    {
+                                        <img src="@item.Images.First().ImagePath"
+                                             alt="@item.ItemName" />
+                                    }
+                                    else
+                                    {
+                                        <img src="~/images/no-image.png" alt="No image" />
+                                    }
+                                </div>
+
+                                <!-- Product Information -->
+                                <div class="featured-deal-info">
+
+                                    <div>
+                                        <h3>@item.ItemName</h3>
+
+                                        <p class="featured-deal-meta">
+                                            <span>Location: @item.Governorate</span>
+                                            <span> | Condition: @item.ItemCondition?.Name</span>
+                                        </p>
+
+                                        <p class="featured-deal-meta">
+                                            Usage: @item.UsagePeriod
+                                            | @(item.HasWarranty == true ? "Has Warranty" : "No Warranty")
+                                        </p>
+
+                                        <p class="featured-deal-meta">
+                                            @item.Description
+                                        </p>
+
+                                        <div class="featured-deal-price">
+                                            @item.Price.ToString("N2") JOD
+                                        </div>
+                                    </div>
+
+                                    <!-- Three Seller Actions -->
+                                    <div class="featured-deal-actions">
+
+                                        <!-- Edit -->
+                                      
+                                        <button type="button"
+                                                class="btn-user-action btn-item-edit"
+                                                data-id="@item.Id">
+                                            ✏️ Edit
+                                        </button>
+                                       
+                                        <!-- Sold -->
+                                        <form asp-controller="UsedListings"
+                                              asp-action="MarkAsSold"
+                                              method="post"
+                                              data-listing-confirm="sold">
+
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.Id" />
+
+                                            <button type="submit" class="btn-user-action btn-item-sold">
+                                                ✓ Sold
+                                            </button>
+                                        </form>
+
+                                        <!-- Delete -->
+                                        <form asp-controller="UsedListings"
+                                              asp-action="Delete"
+                                              method="post"
+                                              data-listing-confirm="delete">
+
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.Id" />
+
+                                            <button type="submit" class="btn-user-action btn-item-delete">
+                                                🗑 Delete
+                                            </button>
+                                        </form>
+
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="customer-empty-state">
+                            <h3>You have not published any listings</h3>
+                            <p>Your marketplace listings will appear here after you publish an item.</p>
+                        </div>
+                    }
+
+                </div>
+
+            </section>
+            <div aria-hidden="true" class="um-modal-backdrop add-item-backdrop" id="add-item-modal">
+                <section aria-labelledby="add-item-modal-title" aria-modal="true" class="sell-direct-box um-edit-modal-card add-item-modal-card" role="dialog">
+                    <div class="sell-direct-header um-edit-modal-header display">
+                        <span id="add-item-modal-title">Looking to sell your used equipment quickly? (Sell to Platform Direct)</span>
+                        <button aria-label="Close Add Item form" class="um-modal-close-btn" id="close-add-item-modal" type="button"><svg class="icon"><use href="#i-x"></use></svg></button>
+                    </div>
+
+                    <div class="sell-direct-body">
+                       
+                       
+                        <form asp-controller="UsedListings"
+                              asp-action="Create"
+                              method="post"
+                              enctype="multipart/form-data"
+                              id="sell-direct-form"
+                              novalidate>
+
+                            @Html.AntiForgeryToken()
+
+                            <div asp-validation-summary="ModelOnly"
+                                 class="text-danger mb-3">
+                            </div>
+
+                            <div class="sell-direct-grid">
+
+                                <!-- Equipment Name -->
+                                <div class="sell-field">
+                                    <input asp-for="ItemName"
+                                           class="req-input"
+                                           id="sell-equip-type"
+                                           placeholder="Equipment Type (e.g., Panels, Inverter...)"
+                                           type="text" />
+                                    <span asp-validation-for="ItemName"
+                                          class="text-danger"></span>
+                                </div>
+
+                                <!-- Governorate -->
+                                <div class="sell-field">
+                                    <select asp-for="Governorate"
+                                            class="req-input"
+                                            id="sell-city">
+                                        <option value="">Select Governorate</option>
+                                        <option value="Amman">Amman</option>
+                                        <option value="Irbid">Irbid</option>
+                                        <option value="Zarqa">Zarqa</option>
+                                        <option value="Balqa">Balqa</option>
+                                        <option value="Mafraq">Mafraq</option>
+                                        <option value="Karak">Karak</option>
+                                        <option value="Jerash">Jerash</option>
+                                        <option value="Ajloun">Ajloun</option>
+                                        <option value="Madaba">Madaba</option>
+                                        <option value="Ma'an">Ma'an</option>
+                                        <option value="Tafilah">Tafilah</option>
+                                        <option value="Aqaba">Aqaba</option>
+                                    </select>
+                                    <span asp-validation-for="Governorate"
+                                          class="text-danger"></span>
+                                </div>
+
+                                <!-- Phone -->
+                                <div class="sell-field">
+                                    <input asp-for="ContactPhone"
+                                           class="req-input"
+                                           id="sell-phone"
+                                           placeholder="Contact Phone"
+                                           type="tel"
+                                           maxlength="14" />
+                                    <span asp-validation-for="ContactPhone"
+                                          class="text-danger"></span>
+                                </div>
+
+                                <!-- Price -->
+                                <div class="sell-field">
+                                    <input asp-for="Price"
+                                           class="req-input"
+                                           id="sell-price"
+                                           placeholder="Asking Price (JOD)..."
+                                           type="number"
+                                           min="0.01"
+                                           step="0.01" />
+                                    <span asp-validation-for="Price"
+                                          class="text-danger"></span>
+                                </div>
+
+                                <!-- Usage Period -->
+                                <div class="sell-field">
+                                    <select asp-for="UsagePeriod"
+                                            class="req-input"
+                                            id="sell-usage">
+                                        <option value="">Usage Period</option>
+                                        <option value="Less than 3 Months">Less than 3 Months</option>
+                                        <option value="6 Months">6 Months</option>
+                                        <option value="1 Year">1 Year</option>
+                                        <option value="More than 2 Years">More than 2 Years</option>
+                                    </select>
+                                    <span asp-validation-for="UsagePeriod"
+                                          class="text-danger"></span>
+                                </div>
+
+                                <!-- Condition -->
+                                <div class="sell-field">
+                                    <select asp-for="ItemConditionId"
+                                            class="req-input"
+                                            id="sell-condition">
+                                        <option value="0">Condition</option>
+                                        <option value="1">Good</option>
+                                        <option value="2">Like New</option>
+                                        <option value="3">Excellent</option>
+                                    </select>
+                                    <span asp-validation-for="ItemConditionId"
+                                          class="text-danger"></span>
+                                </div>
+
+                                <!-- Warranty -->
+                                <div class="sell-field">
+                                    <select asp-for="HasWarranty"
+                                            class="req-input"
+                                            id="sell-warranty">
+                                        <option value="">Warranty</option>
+                                        <option value="true">Has Official Warranty</option>
+                                        <option value="false">No Warranty</option>
+                                    </select>
+                                    <span asp-validation-for="HasWarranty"
+                                          class="text-danger"></span>
+                                </div>
+
+                                <!-- Description -->
+                                <div class="sell-field">
+                                    <input asp-for="Description"
+                                           class="req-input"
+                                           id="sell-description"
+                                           placeholder="Item Description"
+                                           type="text" />
+                                </div>
+
+                                <!-- Photos -->
+                                <div class="sell-field">
+                                    <div class="maintenance-upload-box" id="sell-upload-box">
+
+                                        <div id="sell-photos-preview-grid"></div>
+
+                                        <label class="sell-upload-btn display"
+                                               id="sell-upload-btn-label">
+
+                                            <input asp-for="Photos"
+                                                   type="file"
+                                                   id="sell-photo-input"
+                                                   accept="image/*"
+                                                   multiple
+                                                   hidden />
+
+                                            <svg class="icon">
+                                                <use href="#i-camera"></use>
+                                            </svg>
+
+                                            <span>Upload Product Photos</span>
+                                        </label>
+                                        <span id="photos-error" class="text-danger"></span>
+                                        <button type="button"
+                                                id="sell-add-more-btn"
+                                                style="display:none;">
+                                            + Add More Photos
+                                        </button>
+
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="sell-submit-btn display" type="submit">
+                                <span>Submit Instant Cash Offer Request</span>
+                                <svg class="icon">
+                                    <use href="#i-arrow-up-right"></use>
+                                </svg>
+                            </button>
+
+                        </form>
+
+                    </div>
+                </section>
+            </div>
+        @*   <section>
+               
+                <div class="mk-pagination">
+                    <button class="mk-page-btn display" type="button">‹</button>
+                    <button class="mk-page-btn display active" type="button">1</button>
+                    <button class="mk-page-btn display" type="button">2</button>
+                    <button class="mk-page-btn display" type="button">3</button>
+                    <button class="mk-page-btn display" type="button">›</button>
+                </div>
+            </section>*@
+        </div>
+    </main>
+
+         @* Edit *@
+      
+        <div aria-hidden="true"
+             class="um-modal-backdrop"
+             id="edit-listing-modal">
+
+            <div aria-labelledby="edit-modal-title"
+                 aria-modal="true"
+                 class="sell-direct-box um-edit-modal-card"
+                 role="dialog">
+
+                <div class="sell-direct-header um-edit-modal-header display">
+
+                    <span id="edit-modal-title">
+                        Edit Your Equipment Listing
+                    </span>
+
+                    <button aria-label="Close Edit Modal"
+                            class="um-modal-close-btn"
+                            id="close-edit-modal"
+                            type="button">
+                        ✕
+                    </button>
+                </div>
+
+                <div class="sell-direct-body">
+
+                    <form asp-controller="UsedListings"
+                          asp-action="Edit"
+                          method="post"
+                          enctype="multipart/form-data"
+                          id="edit-listing-form"
+                          novalidate>
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden" name="Id" id="edit-id" />
+
+                        <div class="sell-direct-grid">
+
+                            <div class="sell-field">
+                                <input class="req-input"
+                                       type="text"
+                                       name="ItemName"
+                                       id="edit-name"
+                                       placeholder="Equipment Name" />
+                            </div>
+
+                            <div class="sell-field">
+                                <select class="req-input"
+                                        name="Governorate"
+                                        id="edit-governorate">
+
+                                    <option value="">Select Governorate</option>
+                                    <option value="Amman">Amman</option>
+                                    <option value="Irbid">Irbid</option>
+                                    <option value="Zarqa">Zarqa</option>
+                                    <option value="Balqa">Balqa</option>
+                                    <option value="Mafraq">Mafraq</option>
+                                    <option value="Karak">Karak</option>
+                                    <option value="Jerash">Jerash</option>
+                                    <option value="Ajloun">Ajloun</option>
+                                    <option value="Madaba">Madaba</option>
+                                    <option value="Ma'an">Ma'an</option>
+                                    <option value="Tafilah">Tafilah</option>
+                                    <option value="Aqaba">Aqaba</option>
+                                </select>
+                            </div>
+
+                            <div class="sell-field">
+                                <input class="req-input"
+                                       type="tel"
+                                       name="ContactPhone"
+                                       id="edit-phone"
+                                       placeholder="Contact Phone" />
+                            </div>
+
+                            <div class="sell-field">
+                                <input class="req-input"
+                                       type="number"
+                                       name="Price"
+                                       id="edit-price"
+                                       placeholder="Price (JOD)"
+                                       min="0.01"
+                                       step="0.01" />
+                            </div>
+
+                            <div class="sell-field">
+                                <select class="req-input"
+                                        name="UsagePeriod"
+                                        id="edit-usage">
+
+                                    <option value="">Usage Period</option>
+                                    <option value="Less than 3 Months">Less than 3 Months</option>
+                                    <option value="6 Months">6 Months</option>
+                                    <option value="1 Year">1 Year</option>
+                                    <option value="More than 2 Years">More than 2 Years</option>
+                                </select>
+                            </div>
+
+                            <div class="sell-field">
+                                <select class="req-input"
+                                        name="ItemConditionId"
+                                        id="edit-condition">
+
+                                    <option value="">Condition</option>
+                                    <option value="1">Good</option>
+                                    <option value="2">Like New</option>
+                                    <option value="3">Excellent</option>
+                                </select>
+                            </div>
+
+                            <div class="sell-field">
+                                <select class="req-input"
+                                        name="HasWarranty"
+                                        id="edit-warranty">
+
+                                    <option value="true">Has Official Warranty</option>
+                                    <option value="false">No Warranty</option>
+                                </select>
+                            </div>
+
+                            <div class="sell-field">
+                                <input class="req-input"
+                                       type="text"
+                                       name="Description"
+                                       id="edit-description"
+                                       placeholder="Item Description" />
+                            </div>
+ 
+
+                           
+                        </div>
+
+                        <!-- Existing Photos -->
+                        <div class="sell-field mt-3">
+
+                            <label class="form-label">
+                                Current Photos
+                            </label>
+
+                            <div id="edit-current-photos"
+                                 class="d-flex flex-wrap gap-3">
+                            </div>
+
+                        </div>
+
+                        <!-- New Photos -->
+                        <div class="sell-field mt-3">
+
+                            <label for="edit-photo-input" class="form-label">
+                                Add New Photos
+                            </label>
+
+                            <input type="file"
+                                   id="edit-photo-input"
+                                   name="Photos"
+                                   class="form-control"
+                                   accept=".jpg,.jpeg,.png,.webp"
+                                   multiple />
+
+                            <small class="text-muted">
+                                Maximum 5 images in total. Each image must be 5 MB or smaller.
+                            </small>
+
+                            <div id="edit-new-photos-preview"
+                                 class="d-flex flex-wrap gap-3 mt-3">
+                            </div>
+
+                            <div id="edit-photos-error"
+                                 class="text-danger mt-2">
+                            </div>
+
+                        </div>
+
+                        <!-- Deleted old image IDs -->
+                        <div id="edit-removed-images"></div>
+
+                        <div class="featured-deal-actions mt-3">
+
+                            <button type="button"
+                                    class="btn-user-action"
+                                    id="cancel-edit-modal">
+                                Cancel
+                            </button>
+
+                            <button type="submit"
+                                    class="btn-user-action btn-item-edit">
+                                Save Changes
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+          
+    <dialog id="listing-confirm-modal" class="listing-confirm-modal">
+
+        <div class="listing-confirm-content">
+
+            <button type="button"
+                    class="listing-confirm-close"
+                    id="listing-confirm-close"
+                    aria-label="Close">
+                <i class="bi bi-x-lg"></i>
+            </button>
+
+            <div class="listing-confirm-icon" id="listing-confirm-icon">
+                <i class="bi bi-check2-circle"></i>
+            </div>
+
+            <h3 id="listing-confirm-title"></h3>
+
+            <p id="listing-confirm-message"></p>
+
+            <div class="listing-confirm-actions">
+
+                <button type="button"
+                        class="listing-confirm-cancel"
+                        id="listing-confirm-cancel">
+                    Cancel
+                </button>
+
+                <button type="button"
+                        class="listing-confirm-submit"
+                        id="listing-confirm-submit">
+                    Confirm
+                </button>
+
+            </div>
+
+        </div>
+
+    </dialog>
+
+    @section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+        <script src="~/js/my-equipment.js" asp-append-version="true"></script>
+    }

@@ -1,0 +1,294 @@
+@model IEnumerable<ShamsTech.Models.UsedListing>
+
+@{
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    ViewData["Title"] = "Used Marketplace";
+}
+
+@section Styles {
+    <link asp-append-version="true" href="~/css/used_market.css" rel="stylesheet"/>
+}
+
+
+
+
+<div class="req-wrapper used-market-page">
+<main class="market-page-main">
+<div class="container">
+<section>
+<div class="mk-sec-head" style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem;">
+<div>
+<div class="mk-sec-title-row">
+</div>
+
+</div>
+<div class="market-head-actions">
+
+</div>
+</div>
+<div class="req-toast display" id="market-action-toast" style="margin-bottom:1.25rem;"></div>
+
+</section>
+<div aria-hidden="true" class="um-modal-backdrop add-item-backdrop" id="add-item-modal">
+<section aria-labelledby="add-item-modal-title" aria-modal="true" class="sell-direct-box um-edit-modal-card add-item-modal-card" role="dialog">
+<div class="sell-direct-header um-edit-modal-header display">
+<span id="add-item-modal-title">Looking to sell your used equipment quickly? (Sell to Platform Direct)</span>
+<button aria-label="Close Add Item form" class="um-modal-close-btn" id="close-add-item-modal" type="button"><svg class="icon"><use href="#i-x"></use></svg></button>
+</div>
+<div class="sell-direct-body">
+
+</div>
+</section>
+</div>
+<section>
+<div class="mk-sec-head">
+<div class="mk-sec-title-row">
+
+<h2 class="display">Used Solar Equipment &amp; Panels Market</h2>
+</div>
+<p class="mk-sec-sub">Buy directly from trusted sellers &amp; certified installers across Jordan</p>
+</div>
+<div class="market-search-row">
+<div class="market-search-input-wrap">
+<svg class="icon"><use href="#i-search"></use></svg>
+<input class="market-search-input" id="market-search-input" placeholder="Search by brand, city, or equipment type..." type="text"/>
+</div>
+<button class="market-search-btn display" id="market-search-btn" type="button">Search</button>
+</div>
+
+
+                    @if (Model == null || !Model.Any())
+                    {
+                        <div class="customer-empty-state">
+                            <h3>No equipment listings available</h3>
+                            <p>New listings will appear here when sellers publish equipment.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <section class="market-cards-grid" id="used-market-cards">
+
+                            @foreach (var listing in Model)
+                            {
+                                var searchText = $"{listing.ItemName} {listing.Governorate} {listing.Description} {listing.ItemCondition?.Name}".ToLowerInvariant();
+
+                                <article class="mk-item-card" data-used-listing data-search="@searchText">
+
+                                    <div class="mk-item-img">
+                                        @if (listing.Images != null && listing.Images.Any())
+                                        {
+                                            <img src="@listing.Images.First().ImagePath"
+                                                 alt="@listing.ItemName"
+                                                 style="width:100%; height:100%; object-fit:cover;" />
+                                        }
+                                        else
+                                        {
+                                            <div class="ec-market-image-placeholder">
+                                                Solar equipment
+                                            </div>
+                                        }
+                                    </div>
+
+                                    <h3 class="display">@listing.ItemName</h3>
+
+                                    <p class="mk-item-sub">
+                                        @listing.Governorate ·
+                                        @(listing.UsagePeriod ?? "Usage not specified") ·
+                                        @(listing.ItemCondition?.Name ?? "Condition not specified")
+                                    </p>
+
+                                    <p class="mk-item-note">
+                                        @(listing.HasWarranty ? "Has official warranty" : "No warranty")
+                                        @(string.IsNullOrWhiteSpace(listing.Description) ? "" : " · " + listing.Description)
+                                    </p>
+
+                                    <div class="mk-item-foot">
+                                        <strong class="mk-item-price">
+                                            @listing.Price.ToString("N2") JOD
+                                        </strong>
+                                    <a asp-controller="Customer"
+                                       asp-action="UsedListingDetails"
+                                       asp-route-id="@listing.Id"
+                                       class="mk-view-btn">
+                                        View Details
+                                    </a>
+                                    </div>
+
+                                </article>
+                            }
+
+                        </section>
+                    }
+
+  @*           
+<div class="mk-pagination">
+<button class="mk-page-btn display" type="button">‹</button>
+<button class="mk-page-btn display active" type="button">1</button>
+<button class="mk-page-btn display" type="button">2</button>
+<button class="mk-page-btn display" type="button">3</button>
+<button class="mk-page-btn display" type="button">›</button>
+</div>*@ 
+            </section>
+</div>
+</main>
+<div aria-hidden="true" class="um-modal-backdrop" id="edit-listing-modal">
+<div aria-labelledby="edit-modal-title" aria-modal="true" class="sell-direct-box um-edit-modal-card" role="dialog">
+<div class="sell-direct-header um-edit-modal-header display">
+<span id="edit-modal-title">Edit Your Equipment Listing (Modify Item Details)</span>
+<button aria-label="Close Edit Modal" class="um-modal-close-btn" id="close-edit-modal" type="button">
+<svg class="icon"><use href="#i-x"></use></svg>
+</button>
+</div>
+<div class="sell-direct-body">
+<form data-ui-only="true" id="edit-listing-form" onsubmit="return false;">
+<div class="sell-direct-grid">
+<div class="um-field-wrap">
+<label class="um-field-label display" for="edit-equip-type">Equipment Type / Title</label>
+<input class="req-input" id="edit-equip-type" placeholder="Equipment Type (e.g., Panels, Inverter...)" required="" type="text"/>
+</div>
+<div class="um-field-wrap">
+<label class="um-field-label display" for="edit-city">City / Location</label>
+<input class="req-input" id="edit-city" placeholder="City / Location (Amman, Irbid...)" required="" type="text"/>
+</div>
+<div class="um-field-wrap">
+<label class="um-field-label display" for="edit-phone">Contact Phone</label>
+<input class="req-input" id="edit-phone" placeholder="Contact Phone" required="" type="tel"/>
+</div>
+<div class="um-field-wrap">
+<label class="um-field-label display" for="edit-price">Asking Price (JOD)</label>
+<input class="req-input" id="edit-price" placeholder="Asking Price (JOD)..." required="" type="number"/>
+</div>
+<div class="um-field-wrap">
+<label class="um-field-label display" for="edit-usage">Usage Period (فترة الاستخدام)</label>
+<select class="req-input" id="edit-usage" required="">
+<option value="Less than 3 Months">Less than 3 Months</option>
+<option value="6 Months">6 Months</option>
+<option value="1 Year">1 Year</option>
+<option value="More than 2 Years">More than 2 Years</option>
+</select>
+</div>
+<div class="um-field-wrap">
+<label class="um-field-label display" for="edit-condition">Condition (الحالة)</label>
+<select class="req-input" id="edit-condition" required="">
+<option value="Like New">Like New</option>
+<option value="Excellent">Excellent</option>
+<option value="Good">Good</option>
+</select>
+</div>
+<div class="um-field-wrap">
+<label class="um-field-label display" for="edit-warranty">Warranty (الكفالة)</label>
+<select class="req-input" id="edit-warranty" required="">
+<option value="Has Official Warranty">Has Official Warranty</option>
+<option value="No Warranty">No Warranty</option>
+</select>
+</div>
+<div class="um-field-wrap">
+<label class="um-field-label display" for="edit-description">Item Description</label>
+<input class="req-input" id="edit-description" placeholder="Item Description" required="" type="text"/>
+</div>
+<div class="um-field-wrap sell-upload-full">
+<label class="um-field-label display">Equipment Photos (Multiple Allowed)</label>
+<div class="sell-photos-preview-grid" id="edit-photos-preview-grid" style="display:none;"></div>
+<label class="sell-upload-btn display">
+<input accept="image/*" id="edit-photo-input" multiple="" style="display:none" type="file"/>
+<svg class="icon"><use href="#i-camera"></use></svg>
+<span id="edit-photo-label">Upload Product Photos (You can add multiple photos)</span>
+</label>
+</div>
+</div>
+<button class="sell-submit-btn display" type="submit">
+<span>Save Equipment Changes</span>
+<svg class="icon"><use href="#i-arrow-up-right"></use></svg>
+</button>
+</form>
+</div>
+</div>
+</div>
+<div aria-hidden="true" class="um-modal-backdrop" id="confirm-action-modal">
+<div aria-labelledby="confirm-modal-title" aria-modal="true" class="um-confirm-card" role="dialog">
+<button aria-label="Close" class="um-confirm-close" id="close-confirm-modal" type="button">
+<svg class="icon"><use href="#i-x"></use></svg>
+</button>
+<div class="um-confirm-icon" id="confirm-modal-icon-wrap">
+<svg class="icon"><use href="#i-alert-triangle" id="confirm-modal-icon"></use></svg>
+</div>
+<h3 class="display" id="confirm-modal-title">Are you sure?</h3>
+<p class="um-confirm-msg" id="confirm-modal-msg">
+        Please confirm that you want to proceed with this action on your listing.
+      </p>
+<div class="um-confirm-actions">
+<button class="btn-um-cancel display" id="cancel-confirm-btn" type="button">Cancel</button>
+<button class="btn-um-confirm display" id="proceed-confirm-btn" type="button">Yes, Confirm</button>
+</div>
+</div>
+</div>
+</div>
+
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const input = document.getElementById("market-search-input");
+            const searchButton = document.getElementById("market-search-btn");
+            const cards = document.querySelectorAll("[data-used-listing]");
+            const cardsContainer = document.getElementById("used-market-cards");
+
+            if (!(input instanceof HTMLInputElement) || !cardsContainer) {
+                return;
+            }
+
+            const searchInput = input;
+
+            // No matching results message
+            const noResults = document.createElement("p");
+
+            noResults.textContent = "No matching products found.";
+            noResults.style.display = "none";
+            noResults.style.textAlign = "center";
+            noResults.style.padding = "30px";
+            noResults.style.gridColumn = "1 / -1";
+
+            cardsContainer.appendChild(noResults);
+
+            const searchProducts = () => {
+
+                const searchValue = searchInput.value.trim().toLowerCase();
+                let found = 0;
+
+                cards.forEach(function (card) {
+
+                    if (!(card instanceof HTMLElement)) return;
+
+                    const productText = (
+                        card.dataset.search || card.innerText || ""
+                    ).toLowerCase();
+
+                    if (productText.includes(searchValue)) {
+                        card.style.display = "";
+                        found++;
+                    } else {
+                        card.style.display = "none";
+                    }
+                });
+
+                noResults.style.display = found === 0 ? "block" : "none";
+            };
+
+            // Search while typing
+            searchInput.addEventListener("input", searchProducts);
+
+            // Search button
+            searchButton?.addEventListener("click", searchProducts);
+
+            // Search on Enter
+            searchInput.addEventListener("keydown", function (event) {
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    searchProducts();
+                }
+            });
+
+        });
+    </script>
+}

@@ -1,0 +1,40 @@
+@using ShamsTech.Models
+@{
+    Layout = "~/Views/Shared/_EnergyCompanyLayout.cshtml";
+    ViewData["Title"] = "Request Details";
+    var request = ViewBag.Request as ServiceRequest;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/company_requests.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/proposal_ui.css" asp-append-version="true" />
+}
+
+<div class="container market-main">
+    <div class="proposal-top-nav"><a asp-action="Requests" class="back-to-requests-link">← Back to open requests</a></div>
+    @if (request == null)
+    {
+        <section class="catalog-empty"><h2>Request not found</h2><a asp-action="Requests" class="btn-prop-outline">Back to requests</a></section>
+    }
+    else
+    {
+        <section class="market-header-block"><span class="hero-badge">Request #@request.Id · @(request.Status?.Name ?? "Pending")</span><h1 class="display">@(request.RequestType?.Name ?? "Service request")</h1><p>Submitted @request.CreatedAt.ToString("dd MMM yyyy") · @request.Governorate</p></section>
+        <article class="market-item-card request-details-card">
+            <h2 class="market-item-title">Customer description</h2><p>@(string.IsNullOrWhiteSpace(request.Description) ? "No additional description provided." : request.Description)</p>
+            @if (request.Attachment != null)
+            {
+                <h3>Technical details</h3><dl class="request-attachment-details">
+                    @if (!string.IsNullOrWhiteSpace(request.Attachment.RoofType)) { <div><dt>Roof type</dt><dd>@request.Attachment.RoofType</dd></div> }
+                    @if (!string.IsNullOrWhiteSpace(request.Attachment.SystemType)) { <div><dt>System type</dt><dd>@request.Attachment.SystemType</dd></div> }
+                    @if (request.Attachment.RoofArea.HasValue) { <div><dt>Roof area</dt><dd>@request.Attachment.RoofArea.Value.ToString("N1") m²</dd></div> }
+                    @if (request.Attachment.NumberOfPanels.HasValue) { <div><dt>Number of panels</dt><dd>@request.Attachment.NumberOfPanels</dd></div> }
+                    @if (request.Attachment.PanelCapacity.HasValue) { <div><dt>Panel capacity</dt><dd>@request.Attachment.PanelCapacity.Value.ToString("N1")</dd></div> }
+                    @if (!string.IsNullOrWhiteSpace(request.Attachment.FaultDescription)) { <div><dt>Fault description</dt><dd>@request.Attachment.FaultDescription</dd></div> }
+                    @if (!string.IsNullOrWhiteSpace(request.Attachment.Details)) { <div><dt>Additional details</dt><dd>@request.Attachment.Details</dd></div> }
+                </dl>
+            }
+            <p class="pf-hint">Precise address, phone number and customer coordinates are intentionally hidden at this stage.</p>
+            <a asp-action="SubmitProposal" asp-route-id="@request.Id" class="btn-prop-primary">Prepare a proposal</a>
+        </article>
+    }
+</div>

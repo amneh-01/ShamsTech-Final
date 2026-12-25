@@ -170,3 +170,332 @@
 .tender-card.svc-card { border: 2px solid var(--svc); }
 .tender-card.svc-card:hover { border-color: var(--svc); box-shadow: 0 0 0 4px color-mix(in srgb, var(--svc) 22%, transparent), var(--ux-shadow-up); }
 .tender-tag-row { align-items: center; gap: .6rem; flex-wrap: wrap; }
+
+
+
+.proposal-details-dialog,
+.tracking-sidebar {
+    background: #fffdf8;
+    color: #173629;
+    border: 1px solid #dce4db;
+    padding: 0;
+    font-family: inherit;
+    box-sizing: border-box;
+}
+
+    .proposal-details-dialog::backdrop,
+    .tracking-sidebar::backdrop {
+        background: rgba(10, 25, 18, .48);
+    }
+
+/* Details popup */
+
+.proposal-details-dialog {
+    width: min(560px, 92vw);
+    max-height: 85vh;
+    border-radius: 20px;
+    overflow-y: auto;
+}
+
+.dialog-header,
+.sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 22px 24px;
+    background: #123524;
+    color: #fff;
+}
+
+    .dialog-header h2,
+    .sidebar-header h2 {
+        margin: 0;
+        color: #fff;
+        font-size: 23px;
+    }
+
+.dialog-close {
+    border: 1px solid rgba(255, 255, 255, .4);
+    background: transparent;
+    color: white;
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.dialog-body {
+    padding: 24px;
+}
+
+.dialog-description {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.dialog-body hr {
+    border: 0;
+    border-top: 1px solid #dce4db;
+    margin: 20px 0;
+}
+
+/* Right tracking sidebar */
+
+.tracking-sidebar {
+    position: fixed;
+    inset: 0 0 0 auto;
+    margin: 0;
+    width: min(460px, 100vw);
+    height: 100dvh;
+    max-height: 100dvh;
+    max-width: 100vw;
+    border: 0;
+    border-radius: 0;
+    overflow-y: auto;
+}
+
+.sidebar-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+.sidebar-eyebrow {
+    display: block;
+    color: #e4c47b;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.sidebar-body {
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.tracking-info-card {
+    background: #fff;
+    border: 1px solid #dce4db;
+    border-radius: 16px;
+    padding: 18px;
+}
+
+    .tracking-info-card h3 {
+        color: #123524;
+        font-size: 18px;
+        margin: 0 0 14px;
+    }
+
+    .tracking-info-card p {
+        margin: 8px 0;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+.tracking-progress-bar {
+    height: 9px;
+    background: #e5ebe5;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 14px 0;
+}
+
+    .tracking-progress-bar > div {
+        height: 100%;
+        background: #1b4332;
+        border-radius: 20px;
+    }
+
+.tracking-timeline {
+    display: flex;
+    flex-direction: column;
+}
+
+.timeline-step {
+    display: flex;
+    gap: 14px;
+    position: relative;
+    padding-bottom: 24px;
+}
+
+    .timeline-step:not(:last-child)::before {
+        content: "";
+        position: absolute;
+        left: 16px;
+        top: 33px;
+        bottom: 0;
+        width: 2px;
+        background: #d5dfd5;
+    }
+
+    .timeline-step:last-child {
+        padding-bottom: 0;
+    }
+
+.timeline-number {
+    position: relative;
+    z-index: 1;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border: 1px solid #bdc9bf;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    color: #69776e;
+    font-weight: 600;
+}
+
+.timeline-step.done .timeline-number {
+    background: #1b4332;
+    border-color: #1b4332;
+    color: #fff;
+}
+
+.timeline-step.current .timeline-number {
+    border: 2px solid #b8923a;
+    color: #896719;
+    background: #fff8e6;
+}
+
+.timeline-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    padding-top: 5px;
+}
+
+    .timeline-content small {
+        color: #68756d;
+    }
+
+    .timeline-content form {
+        margin-top: 8px;
+    }
+
+.tracking-completed-message {
+    color: #1b4332;
+    font-weight: 600;
+}
+
+.proposal-status-pill.accepted,
+.proposal-status-pill.completed {
+    background: #e3f1e6;
+    color: #1b4332;
+}
+
+.proposal-status-pill.progress {
+    background: #fff0cf;
+    color: #896719;
+}
+
+.proposal-status-pill.not-selected {
+    background: #f7e6e5;
+    color: #943c38;
+}
+
+.proposal-status-pill.review {
+    background: #edf0f2;
+    color: #52616c;
+}
+
+[data-proposal-card][hidden],
+.company-filter-empty[hidden] {
+    display: none !important;
+}
+
+
+dialog.tracking-sidebar:not([open]) {
+    display: none;
+}
+
+dialog.tracking-sidebar[open] {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    inset: 0 0 0 auto;
+    margin: 0;
+    width: min(460px, 100vw);
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    padding: 0;
+    border: none;
+    border-radius: 18px 0 0 18px;
+    overflow: hidden;
+}
+
+    dialog.tracking-sidebar[open] .sidebar-body {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+    }
+
+dialog.tracking-sidebar::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+}
+
+dialog.tracking-sidebar {
+    width: min(700px, 70vw) !important;
+    max-width: 70vw !important;
+    box-sizing: border-box;
+}
+
+    dialog.tracking-sidebar[open] {
+        width: min(700px, 70vw) !important;
+        max-width: 70vw !important;
+    }
+
+
+
+.customer-attachments {
+    margin-top: 18px;
+    margin-bottom: 18px;
+}
+
+    .customer-attachments h4 {
+        font-size: 15px;
+        font-weight: 600;
+        margin-bottom: 12px;
+    }
+
+.customer-images-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.customer-image-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    color: inherit;
+}
+
+    .customer-image-card img {
+        width: 110px;
+        height: 85px;
+        object-fit: cover;
+        border-radius: 10px;
+        border: 1px solid #d5ded8;
+        transition: transform 0.2s ease;
+    }
+
+    .customer-image-card:hover img {
+        transform: scale(1.04);
+    }
+
+    .customer-image-card span {
+        font-size: 12px;
+        font-weight: 500;
+    }

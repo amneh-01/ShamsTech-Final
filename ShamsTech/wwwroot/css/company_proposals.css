@@ -640,3 +640,385 @@
   justify-content: center;
   font-weight: 700;
 }
+
+/* Service colors match the proposal submission page. */
+.proposal-item-card.proposal-service-installation { --service-accent: #1f6b4e; }
+.proposal-item-card.proposal-service-maintenance { --service-accent: #b8923a; }
+.proposal-item-card.proposal-service-cleaning { --service-accent: #173f78; }
+.proposal-item-card.proposal-service-other { --service-accent: #7d4a58; }
+.proposal-item-card[class*="proposal-service-"] {
+  border-left: 6px solid var(--service-accent);
+}
+.proposal-item-card .proposal-service-tag {
+  color: var(--service-accent);
+  border: 1px solid color-mix(in srgb, var(--service-accent) 35%, #e7e0d2);
+  background: color-mix(in srgb, var(--service-accent) 10%, #f5f1e8);
+  border-radius: 999px;
+}
+.proposal-service-tag .icon { width: 1.15rem; height: 1.15rem; }
+
+
+.proposal-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #dce5de;
+    border-radius: 16px;
+    background: #fff;
+}
+
+.proposal-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+    .proposal-table thead {
+        background: #123524;
+        color: #fff;
+    }
+
+    .proposal-table th {
+        padding: 18px 16px;
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .proposal-table td {
+        padding: 18px 16px;
+        border-bottom: 1px solid #e5ebe6;
+        vertical-align: middle;
+        font-size: 14px;
+    }
+
+    .proposal-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .proposal-table tbody tr:hover {
+        background: #f4f8f4;
+    }
+
+.proposal-request-id {
+    color: #123524;
+}
+
+.proposal-service-name {
+    font-weight: 600;
+    color: #1b4332;
+}
+
+.proposal-price {
+    color: #927020;
+    white-space: nowrap;
+}
+
+.proposal-table .btn-prop-primary {
+    white-space: nowrap;
+    padding: 9px 16px;
+    font-size: 13px;
+    border-radius: 9px;
+}
+
+.no-proposal-action {
+    color: #9ca9a1;
+}
+
+.proposal-table .proposal-status-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 130px;
+    min-width: 130px;
+    height: 34px;
+    padding: 0 10px;
+    box-sizing: border-box;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.proposal-table td:has(.proposal-status-pill) {
+    text-align: center;
+    vertical-align: middle;
+}
+
+.proposal-table th:nth-child(5) {
+    text-align: center;
+}
+
+    .proposal-table .proposal-status-pill.review {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .proposal-table .proposal-status-pill.accepted {
+        background: #d9f2e3;
+        color: #17633b;
+    }
+
+    .proposal-table .proposal-status-pill.progress {
+        background: #dceaff;
+        color: #174c91;
+    }
+
+    .proposal-table .proposal-status-pill.completed {
+        background: #ccebdc;
+        color: #0c5133;
+    }
+
+    .proposal-table .proposal-status-pill.not-selected {
+        background: #fbe2e2;
+        color: #a12d2d;
+    }
+
+.proposal-table tr[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 768px) {
+
+    .proposal-table {
+        min-width: 760px;
+    }
+
+        .proposal-table th,
+        .proposal-table td {
+            padding: 13px 12px;
+        }
+}
+
+
+
+
+dialog.tracking-sidebar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: auto;
+    margin: 0;
+    width: min(520px, 100vw);
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    border: none;
+    border-radius: 18px 0 0 18px;
+    padding: 0;
+    background: #f6f8f4;
+    overflow-y: auto;
+    box-shadow: -8px 0 35px rgba(0, 0, 0, 0.15);
+}
+
+    dialog.tracking-sidebar::backdrop {
+        background: rgba(0, 0, 0, 0.45);
+    }
+
+.tracking-sidebar .sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px;
+    background: #123524;
+    color: #fff;
+}
+
+.tracking-sidebar .sidebar-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+}
+
+.tracking-sidebar .tracking-info-card {
+    padding: 18px;
+    background: #fff;
+    border: 1px solid #dce5de;
+    border-radius: 14px;
+}
+
+    .tracking-sidebar .tracking-info-card h3 {
+        color: #123524;
+        font-size: 17px;
+        margin-bottom: 14px;
+    }
+
+.tracking-sidebar .dialog-close {
+    color: #fff;
+    background: transparent;
+    border: none;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+
+/* Proposals Table */
+
+.proposal-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #dce5de;
+    border-radius: 16px;
+    background: #fff;
+}
+
+.proposal-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+    .proposal-table thead {
+        background: #123524;
+        color: #fff;
+    }
+
+    .proposal-table th {
+        padding: 18px 16px;
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .proposal-table td {
+        padding: 18px 16px;
+        border-bottom: 1px solid #e5ebe6;
+        vertical-align: middle;
+        font-size: 14px;
+    }
+
+    .proposal-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .proposal-table tbody tr:hover {
+        background: #f4f8f4;
+    }
+
+.proposal-request-id {
+    color: #123524;
+}
+
+.proposal-service-name {
+    font-weight: 600;
+    color: #1b4332;
+}
+
+.proposal-price {
+    color: #927020;
+    white-space: nowrap;
+}
+
+.proposal-table .btn-prop-primary {
+    white-space: nowrap;
+    padding: 9px 16px;
+    font-size: 13px;
+    border-radius: 9px;
+}
+
+.no-proposal-action {
+    color: #9ca9a1;
+}
+
+.proposal-table .proposal-status-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+    .proposal-table .proposal-status-pill.review {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .proposal-table .proposal-status-pill.accepted {
+        background: #d9f2e3;
+        color: #17633b;
+    }
+
+    .proposal-table .proposal-status-pill.progress {
+        background: #dceaff;
+        color: #174c91;
+    }
+
+    .proposal-table .proposal-status-pill.completed {
+        background: #ccebdc;
+        color: #0c5133;
+    }
+
+    .proposal-table .proposal-status-pill.not-selected {
+        background: #fbe2e2;
+        color: #a12d2d;
+    }
+
+.proposal-table tr[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 768px) {
+    .proposal-table {
+        min-width: 760px;
+    }
+
+        .proposal-table th,
+        .proposal-table td {
+            padding: 13px 12px;
+        }
+}
+
+
+.proposal-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+    .proposal-actions .proposal-action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 38px;
+        padding: 9px 16px;
+        border: 1px solid #1b4332;
+        border-radius: 10px;
+        background: #123524;
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.3;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .proposal-actions .proposal-action-btn:hover {
+            background: #1b4332;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(18, 53, 36, 0.18);
+        }
+
+    .proposal-actions .tracking-action-btn {
+        background: #fff8e7;
+        color: #765414;
+        border-color: #d8b96e;
+    }
+
+        .proposal-actions .tracking-action-btn:hover {
+            background: #f3e4bd;
+            color: #543a0c;
+        }
+
+    .proposal-actions .proposal-action-btn:focus-visible {
+        outline: 3px solid #c9a54e;
+        outline-offset: 3px;
+    }

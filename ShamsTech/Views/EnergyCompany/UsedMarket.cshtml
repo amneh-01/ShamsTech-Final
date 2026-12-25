@@ -1,0 +1,59 @@
+@using ShamsTech.Models
+@{
+    Layout = "~/Views/Shared/_EnergyCompanyLayout.cshtml";
+    ViewData["Title"] = "Used Equipment Market";
+    var listings = (ViewBag.Listings as IEnumerable<UsedListing> ?? Enumerable.Empty<UsedListing>()).ToList();
+    var companyId = ViewBag.CompanyId is int id ? id : 0;
+    var myListings = listings.Where(x => x.CompanyId == companyId).ToList();
+    var publicListings = listings.Where(x => string.Equals(x.Status?.Name, "Published", StringComparison.OrdinalIgnoreCase)).ToList();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/used_market.css" asp-append-version="true" />
+}
+
+<div class="container market-page-main">
+   
+    <section class="mk-sec-head">
+        <div class="mk-sec-title-row"><span class="mk-gold-bar"></span><h2 class="display">Used Solar Equipment &amp; Panels Market</h2></div>
+        <p class="mk-sec-sub">Browse published used equipment listings across ShamsTech.</p>
+    </section>
+    <div class="market-search-row">
+        <div class="market-search-input-wrap"><svg class="icon"><use href="#i-search" /></svg><input id="used-market-search" class="market-search-input" type="search" placeholder="Search by brand, city or equipment type..." /></div>
+        <button class="market-search-btn display" id="market-search-btn" type="button">Search</button>
+    </div>
+    @if (!publicListings.Any())
+    {
+        <div class="catalog-empty"><h2>No published used equipment listings</h2><p>Listings will appear here after they have been approved and published.</p></div>
+    }
+    else
+    {
+        <section class="market-cards-grid" id="used-market-cards">
+            @foreach (var listing in publicListings)
+            {
+                var searchText = $"{listing.ItemName} {listing.Governorate} {listing.Description} {listing.ItemCondition?.Name}".ToLowerInvariant();
+                <article class="mk-item-card" data-used-listing data-search="@searchText">
+                    <div class="mk-item-img">
+                        @if (listing.Images != null && listing.Images.Any())
+                        {
+                            <img src="@listing.Images.First().ImagePath"
+                                 alt="@listing.ItemName"
+                                 style="width:100%; height:100%; object-fit:cover;" />
+                        }
+                        else
+                        {
+                            <div class="ec-market-image-placeholder">
+                                Solar equipment
+                            </div>
+                        }
+                    </div>
+                    <h3 class="display">@listing.ItemName</h3>
+                    <p class="mk-item-sub">@listing.Governorate · @(listing.UsagePeriod ?? "Usage not specified") · @(listing.ItemCondition?.Name ?? "Condition not specified")</p>
+                    <p class="mk-item-note">@(listing.HasWarranty ? "Has official warranty" : "No warranty")@(string.IsNullOrWhiteSpace(listing.Description) ? "" : " · " + listing.Description)</p>
+                    <div class="mk-item-foot"><strong class="mk-item-price">@listing.Price.ToString("N2") JOD</strong><span class="mk-view-btn"> View Details</span></div>
+                </article>
+            }
+        </section>
+        <p class="company-filter-empty" id="used-market-no-results" hidden>No listings match your search.</p>
+    }
+</div>

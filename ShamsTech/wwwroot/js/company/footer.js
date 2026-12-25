@@ -1,0 +1,1 @@
+/* Footer links and copyright year are rendered by the shared Razor partial. */

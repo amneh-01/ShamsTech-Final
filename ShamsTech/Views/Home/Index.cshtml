@@ -53,21 +53,21 @@
                 <a href="#how">How it works</a>
                 <a href="#services">Services</a>
                 <a href="#marketplace">Marketplace</a>
-                <a href="#" data-pending-page="فرص العمل">JOB</a>
+                <a asp-controller="Home" asp-action="JobOpportunities"> JOB </a>
                 <a href="#footer">Contact us</a>
             </nav>
             <!-- Replaced "Post a request" with "Sign Up" button that takes user to Sign Up page -->
             <div class="nav-actions">
-                <a asp-area="Identity" asp-page="/Account/Login" class="nav-login">Log In</a>
-                <a asp-area="Identity" asp-page="/Account/Register" class="nav-cta">Sign Up</a>
+                <a asp-controller="Account" asp-action="Login" class="nav-login">Log In</a>
+                <a asp-controller="Account" asp-action="Register" class="nav-cta">Sign Up</a>
             </div>
             <button class="menu-btn" id="menu-btn" aria-label="Menu"><svg class="icon i-open"><use href="#i-menu" /></svg><svg class="icon i-close"><use href="#i-x" /></svg></button>
         </div>
         <div class="mobile-menu" id="mobile-menu">
             <a href="#services">Services</a><a href="#how">How it works</a>
             <a href="#marketplace">Marketplace</a><a href="#about">About</a>
-            <a asp-area="Identity" asp-page="/Account/Login">Log In</a>
-            <a asp-area="Identity" asp-page="/Account/Register" class="nav-cta">Sign Up</a>
+            <a asp-controller="Account" asp-action="Login">Log In</a>
+            <a asp-controller="Account" asp-action="Register" class="nav-cta">Sign Up</a>
         </div>
     </header>
 
@@ -99,7 +99,7 @@
                 </div>
 
                 <div class="nx-actions fade-up" style="animation-delay:.5s">
-                    <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-gold"><span class="btn-label"><span>Request offers</span><span aria-hidden="true">Request offers</span></span><svg class="icon"><use href="#i-arrow-up-right" /></svg></a>
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-gold"><span class="btn-label"><span>Request offers</span><span aria-hidden="true">Request offers</span></span><svg class="icon"><use href="#i-arrow-up-right" /></svg></a>
                     <a href="#how" class="btn btn-outline-light"><span class="btn-label"><span>See how it works</span><span aria-hidden="true">See how it works</span></span><svg class="icon"><use href="#i-arrow-up-right" /></svg></a>
                 </div>
 
@@ -519,7 +519,7 @@
                         <li><a href="#about">About us</a></li>
                         <li><a href="#how">How it works</a></li>
                         <li><a href="#" data-pending-page="تسجيل شركة">For energy companies</a></li>
-                        <li><a asp-area="Identity" asp-page="/Account/Login">Company Log In</a></li>
+                        <li><a asp-controller="Account" asp-action="Login">Company Log In</a></li>
                     </ul>
                 </div>
                 <div>

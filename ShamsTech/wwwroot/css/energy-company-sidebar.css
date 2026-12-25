@@ -1,0 +1,375 @@
+﻿/* ==============================
+   SHAMSTECH - COMPANY SIDEBAR
+============================== */
+
+:root {
+    --ec-sidebar-closed: 86px;
+    --ec-sidebar-open: 265px;
+    --ec-sidebar-bg: #123524;
+    --ec-sidebar-gold: #d4af62;
+    --ec-sidebar-cream: #f7f1df;
+}
+
+body.client-body {
+    margin: 0;
+}
+
+/* Main content */
+
+.ec-main-content {
+    margin-left: var(--ec-sidebar-closed);
+    width: calc(100% - var(--ec-sidebar-closed));
+    min-width: 0;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+
+.ec-sidebar,
+.ec-sidebar * {
+    box-sizing: border-box;
+}
+
+.ec-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1100;
+    width: var(--ec-sidebar-closed);
+    display: flex;
+    flex-direction: column;
+    background: var(--ec-sidebar-bg);
+    color: var(--ec-sidebar-cream);
+    border-right: 1px solid rgba(212, 175, 98, .2);
+    box-shadow: 3px 0 15px rgba(0, 0, 0, .08);
+    overflow: hidden;
+    transition: width .25s ease;
+    font-family: "Inter", sans-serif;
+}
+
+/* Expand on hover */
+
+@media (min-width: 769px) {
+    .ec-sidebar:hover,
+    .ec-sidebar:focus-within {
+        width: var(--ec-sidebar-open);
+        box-shadow: 5px 0 22px rgba(0, 0, 0, .18);
+    }
+
+        .ec-sidebar:hover .ec-sidebar-label,
+        .ec-sidebar:focus-within .ec-sidebar-label {
+            opacity: 1;
+            visibility: visible;
+        }
+}
+
+/* Labels */
+
+.ec-sidebar-label {
+    opacity: 0;
+    visibility: hidden;
+    white-space: nowrap;
+    transition: opacity .15s ease;
+}
+
+/* Brand */
+
+.ec-sidebar-brand {
+    padding: 14px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, .12);
+}
+
+.ec-sidebar-logo {
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--ec-sidebar-gold);
+    color: var(--ec-sidebar-bg);
+}
+
+    .ec-sidebar-logo .icon {
+        width: 28px;
+        height: 28px;
+        color: var(--ec-sidebar-bg);
+    }
+
+.ec-brand-name {
+    font-family: "Lexend", sans-serif;
+    font-size: 19px;
+    font-weight: 600;
+}
+
+    .ec-brand-name b {
+        color: var(--ec-sidebar-gold);
+    }
+
+    .ec-brand-name small,
+    .ec-sidebar-company small {
+        display: block;
+        font-size: 11px;
+        font-weight: 400;
+        opacity: .75;
+    }
+
+/* Company information */
+
+.ec-sidebar-company {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 19px;
+}
+
+.ec-company-avatar {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(212, 175, 98, .18);
+    color: var(--ec-sidebar-gold);
+    font-weight: 600;
+}
+
+/* Navigation */
+
+.ec-sidebar-nav {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 4px 12px;
+    scrollbar-width: thin;
+}
+
+/* Links and icons */
+
+.ec-sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 14px;
+    margin: 3px 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ec-sidebar-cream);
+    font-family: "Inter", sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease;
+}
+
+    .ec-sidebar-link .icon {
+        width: 22px;
+        height: 22px;
+        flex: 0 0 22px;
+        color: var(--ec-sidebar-gold);
+    }
+
+    .ec-sidebar-link:hover,
+    .ec-sidebar-link.active {
+        background: rgba(212, 175, 98, .16);
+        color: var(--ec-sidebar-gold);
+    }
+
+    .ec-sidebar-link.active {
+        box-shadow: inset 3px 0 var(--ec-sidebar-gold);
+    }
+
+/* Section heading */
+
+.ec-sidebar-heading {
+    display: block;
+    height: 24px;
+    padding-left: 14px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--ec-sidebar-gold);
+}
+
+/* Bottom section */
+
+.ec-sidebar-bottom {
+    padding: 8px 12px 12px;
+    border-top: 1px solid rgba(255, 255, 255, .12);
+}
+
+    .ec-sidebar-bottom form {
+        margin: 0;
+    }
+
+.ec-sidebar-copyright {
+    padding: 8px 12px;
+    font-size: 11px;
+    opacity: 0;
+}
+
+.ec-sidebar:hover .ec-sidebar-copyright,
+.ec-sidebar:focus-within .ec-sidebar-copyright {
+    opacity: .65;
+}
+
+.ec-mobile-toggle,
+.ec-sidebar-overlay {
+    display: none;
+}
+
+/* Mobile */
+
+@media (max-width: 768px) {
+
+    .ec-main-content {
+        margin-left: 0;
+        width: 100%;
+        padding-top: 60px;
+    }
+
+    .ec-mobile-toggle {
+        position: fixed;
+        top: 10px;
+        left: 12px;
+        z-index: 1200;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        border: 0;
+        border-radius: 50%;
+        background: var(--ec-sidebar-bg);
+        color: var(--ec-sidebar-gold);
+        cursor: pointer;
+    }
+
+    .ec-sidebar {
+        width: var(--ec-sidebar-open);
+        transform: translateX(-100%);
+        transition: transform .25s ease;
+    }
+
+        .ec-sidebar.is-open {
+            transform: translateX(0);
+        }
+
+        .ec-sidebar .ec-sidebar-label {
+            opacity: 1;
+            visibility: visible;
+        }
+
+    .ec-sidebar-overlay.is-open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1050;
+        background: rgba(0, 0, 0, .35);
+    }
+}
+
+/* Company navigation */
+:root {
+    --ec-sidebar-open: 265px;
+    --ec-sidebar-bg: #123524;
+    --ec-sidebar-gold: var(--gold);
+    --ec-sidebar-cream: #e5eee6;
+}
+.ec-sidebar {
+    border-right: 1px solid rgba(229, 238, 230, .16);
+    box-shadow: none;
+    font-family: "Lexend", "Inter", sans-serif;
+}
+.ec-sidebar-brand { padding: 22px 16px; }
+.ec-sidebar-brand .ec-sidebar-link { margin: 0; padding: 0; gap: 12px; }
+.ec-sidebar-logo { width: 48px; height: 48px; flex-basis: 48px; }
+.ec-sidebar-logo .icon { color: #123524; }
+.ec-brand-name { font-size: 22px; font-weight: 700; color: #fff; line-height: 1.2; }
+.ec-brand-name small { margin-top: 4px; color: var(--ec-sidebar-gold); font-size: 10px; }
+.ec-sidebar-nav { order: 1; padding: 18px 14px; scrollbar-color: #456b52 transparent; }
+.ec-sidebar-company { order: 2; padding: 16px 22px 8px; border-top: 1px solid rgba(255,255,255,.14); }
+.ec-sidebar-bottom { order: 3; padding: 6px 14px 12px; border-top: 0; }
+.ec-sidebar-brand { order: 0; }
+.ec-sidebar-heading {
+    height: auto;
+    padding: 8px 13px 12px;
+    color: #a4b9aa;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .14em;
+}
+.ec-sidebar-link {
+    min-height: 50px;
+    padding: 10px 14px;
+    margin: 3px 0;
+    gap: 15px;
+    border-radius: 12px;
+    font-family: "Lexend", "Inter", sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ec-sidebar-cream);
+}
+.ec-sidebar-link .icon { color: #dbe8de; width: 22px; height: 22px; }
+.ec-sidebar-link:hover, .ec-sidebar-link.active {
+    background: #315b41;
+    color: var(--ec-sidebar-gold);
+}
+.ec-sidebar-link.active { box-shadow: inset 3px 0 var(--ec-sidebar-gold); }
+.ec-sidebar-link:hover .icon, .ec-sidebar-link.active .icon { color: var(--ec-sidebar-gold); }
+.ec-sidebar-brand .ec-sidebar-link:hover { background: transparent; }
+.ec-sidebar-brand .ec-sidebar-logo .icon { color: #123524; }
+.ec-company-avatar { background: var(--ec-sidebar-gold); color: #123524; width: 42px; height: 42px; flex-basis: 42px; }
+.ec-sidebar-company strong { color: #fff; font-size: 15px; }
+.ec-sidebar-company small { color: #a4b9aa; }
+
+.ec-sidebar-brand .ec-sidebar-logo {
+    background: var(--gold);
+    color: var(--forest);
+}
+.ec-sidebar-brand .ec-sidebar-logo .icon { color: var(--forest); }
+.ec-sidebar-brand .ec-brand-name {
+    color: var(--cream);
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: .025em;
+}
+.ec-sidebar-brand .ec-brand-name b { color: var(--gold-2); font-weight: inherit; }
+.ec-sidebar-brand .ec-brand-name small {
+    color: rgba(242, 237, 223, .5);
+    font-size: 11px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+}
+
+@media (min-width: 769px) {
+    .ec-sidebar:not(:hover):not(:focus-within) .ec-sidebar-link {
+        justify-content: center;
+        gap: 0;
+        padding-inline: 0;
+    }
+    .ec-sidebar:not(:hover):not(:focus-within) .ec-sidebar-label {
+        display: none;
+    }
+    .ec-sidebar:not(:hover):not(:focus-within) .ec-sidebar-brand,
+    .ec-sidebar:not(:hover):not(:focus-within) .ec-sidebar-company {
+        padding-inline: 0;
+    }
+    .ec-sidebar:not(:hover):not(:focus-within) .ec-sidebar-company {
+        justify-content: center;
+    }
+    .ec-sidebar:not(:hover):not(:focus-within) .ec-sidebar-nav {
+        padding-inline: 14px;
+    }
+}

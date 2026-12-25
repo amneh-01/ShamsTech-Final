@@ -1,0 +1,684 @@
+﻿/* =====================================================
+   SHAMSTECH JO - CUSTOMER HOME
+   Independent Customer Dashboard Styles
+   ===================================================== */
+
+.customer-home {
+    --ch-forest: #0c241a;
+    --ch-green: #123524;
+    --ch-green-2: #1b4332;
+    --ch-cream: #f2eddf;
+    --ch-cream-light: #faf7ee;
+    --ch-gold: #c9a227;
+    --ch-gold-light: #e3c766;
+    --ch-ink: #16211b;
+    --ch-muted: #657168;
+    --ch-border: #dedbd2;
+    width: 100%;
+    min-width: 0;
+    color: var(--ch-ink);
+    font-family: Inter, system-ui, sans-serif;
+}
+
+    .customer-home *,
+    .customer-home *::before,
+    .customer-home *::after {
+        box-sizing: border-box;
+    }
+
+    .customer-home .ch-main {
+        width: 100%;
+        max-width: 1600px;
+        margin: 0 auto;
+        padding: 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 34px;
+    }
+
+    .customer-home h1,
+    .customer-home h2,
+    .customer-home h3,
+    .customer-home p {
+        margin: 0;
+    }
+
+    .customer-home h1,
+    .customer-home h2,
+    .customer-home h3 {
+        font-family: Lexend, Inter, system-ui, sans-serif;
+    }
+
+    .customer-home a {
+        text-decoration: none;
+    }
+
+    .customer-home .ch-icon {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    /* =========================
+   Welcome Banner
+   ========================= */
+
+    .customer-home .ch-welcome {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+        padding: 38px 34px;
+        border-radius: 26px;
+        background: linear-gradient( 120deg, var(--ch-forest) 0%, var(--ch-green) 55%, var(--ch-green-2) 100% );
+        color: var(--ch-cream-light);
+    }
+
+    .customer-home .ch-welcome-decoration {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background: radial-gradient( circle at 90% 15%, rgba(227, 199, 102, .24), transparent 32% ), repeating-conic-gradient( from 0deg at 92% 20%, rgba(227, 199, 102, .06) 0deg 9deg, transparent 9deg 22deg );
+    }
+
+    .customer-home .ch-welcome-content {
+        position: relative;
+        max-width: 780px;
+    }
+
+    .customer-home .ch-welcome-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 13px;
+        border-radius: 999px;
+        border: 1px solid rgba(227, 199, 102, .3);
+        background: rgba(227, 199, 102, .08);
+        color: var(--ch-gold-light);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: .08em;
+    }
+
+        .customer-home .ch-welcome-label .ch-icon {
+            width: 16px;
+            height: 16px;
+        }
+
+    .customer-home .ch-welcome h1 {
+        margin-top: 18px;
+        font-size: clamp(28px, 3vw, 42px);
+        line-height: 1.25;
+        font-weight: 600;
+        letter-spacing: -.035em;
+        color: var(--ch-cream-light);
+    }
+
+        .customer-home .ch-welcome h1 span {
+            color: var(--ch-gold-light);
+        }
+
+    .customer-home .ch-welcome p {
+        margin-top: 12px;
+        max-width: 620px;
+        font-size: 15px;
+        line-height: 1.7;
+        color: rgba(250, 247, 238, .85);
+    }
+
+    .customer-home .ch-welcome-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-top: 23px;
+    }
+
+    /* =========================
+   Buttons
+   ========================= */
+
+    .customer-home .ch-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-height: 44px;
+        padding: 11px 18px;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+        transition: transform .2s ease, background .2s ease;
+    }
+
+        .customer-home .ch-btn .ch-icon {
+            width: 17px;
+            height: 17px;
+        }
+
+    .customer-home .ch-btn-gold {
+        background: linear-gradient( 135deg, var(--ch-gold-light), var(--ch-gold) );
+        color: var(--ch-forest);
+        border: 1px solid transparent;
+    }
+
+    .customer-home .ch-btn-light {
+        color: var(--ch-cream-light);
+        background: rgba(255, 255, 255, .05);
+        border: 1px solid rgba(250, 247, 238, .35);
+    }
+
+    .customer-home .ch-btn:hover {
+        transform: translateY(-2px);
+    }
+
+    /* =========================
+   Section Headers
+   ========================= */
+
+    .customer-home .ch-section {
+        min-width: 0;
+    }
+
+    .customer-home .ch-section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .customer-home .ch-eyebrow {
+        color: var(--ch-muted);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: .13em;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+    }
+
+    .customer-home .ch-section-header h2,
+    .customer-home .ch-weather h2 {
+        font-size: clamp(21px, 2vw, 28px);
+        font-weight: 600;
+        line-height: 1.3;
+        letter-spacing: -.025em;
+        color: var(--ch-green);
+    }
+
+    .customer-home .ch-section-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--ch-green);
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+        .customer-home .ch-section-link .ch-icon,
+        .customer-home .ch-custom-service .ch-icon {
+            width: 17px;
+            height: 17px;
+        }
+
+        .customer-home .ch-section-link:hover,
+        .customer-home .ch-custom-service:hover {
+            color: #947716;
+        }
+
+    /* =========================
+   Quick Services - 3 Columns
+   ========================= */
+
+    .customer-home .ch-services-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .customer-home .ch-service-card {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-width: 0;
+        min-height: 106px;
+        padding: 18px;
+        border: 1px solid var(--ch-border);
+        border-radius: 18px;
+        background: var(--ch-cream-light);
+        color: var(--ch-green);
+        transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+
+    .customer-home .ch-service-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 46px;
+        height: 46px;
+        flex-shrink: 0;
+        border-radius: 14px;
+        background: rgba(27, 67, 50, .09);
+        color: var(--ch-green-2);
+    }
+
+        .customer-home .ch-service-icon .ch-icon {
+            width: 23px;
+            height: 23px;
+        }
+
+    .customer-home .ch-service-text {
+        flex: 1;
+        min-width: 0;
+    }
+
+        .customer-home .ch-service-text h3 {
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.35;
+        }
+
+        .customer-home .ch-service-text p {
+            margin-top: 5px;
+            color: var(--ch-muted);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+    .customer-home .ch-service-arrow {
+        width: 16px;
+        height: 16px;
+        color: var(--ch-muted);
+    }
+
+    .customer-home .ch-service-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--ch-gold);
+        box-shadow: 0 12px 24px -16px rgba(12, 36, 26, .35);
+    }
+
+    .customer-home .ch-custom-service {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        margin-top: 14px;
+        color: var(--ch-green);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    /* =========================
+   Active Requests
+   ========================= */
+
+    .customer-home .ch-requests-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .customer-home .ch-installation {
+        --request-accent: #1f6b4e;
+    }
+
+    .customer-home .ch-maintenance {
+        --request-accent: #b8923a;
+    }
+
+    .customer-home .ch-cleaning {
+        --request-accent: #173f78;
+    }
+
+    .customer-home .ch-other {
+        --request-accent: #7d4a58;
+    }
+
+    .customer-home .ch-request-card {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        padding: 21px;
+        border: 1px solid var(--ch-border);
+        border-left: 6px solid var(--request-accent);
+        border-radius: 18px;
+        background: #f9f9f9;
+        transition: box-shadow .2s ease;
+    }
+
+    .customer-home .ch-request-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .customer-home .ch-request-icon {
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 13px;
+        color: var(--request-accent);
+        background: color-mix( in srgb, var(--request-accent) 10%, var(--ch-cream-light) );
+    }
+
+    .customer-home .ch-request-heading h3 {
+        color: var(--ch-green);
+        font-size: 17px;
+        line-height: 1.4;
+        font-weight: 600;
+    }
+
+    .customer-home .ch-request-meta {
+        margin-top: 5px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--ch-muted);
+    }
+
+    .customer-home .ch-request-status {
+        margin-top: 16px;
+    }
+
+    .customer-home .ch-status {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 11px;
+        border-radius: 999px;
+        background: #e5efe5;
+        color: #24583b;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .customer-home .ch-status-execution {
+        background: #f3e8bf;
+        color: #725817;
+    }
+
+    .customer-home .ch-request-info {
+        margin-top: 12px;
+        font-size: 13px;
+        line-height: 1.6;
+        color: var(--ch-muted);
+    }
+
+    .customer-home .ch-request-footer {
+        margin-top: auto;
+        padding-top: 15px;
+    }
+
+        .customer-home .ch-request-footer::before {
+            content: "";
+            display: block;
+            height: 1px;
+            background: var(--ch-border);
+            margin-bottom: 13px;
+        }
+
+    /* =========================
+   Weather Advisor
+   ========================= */
+
+    .customer-home .ch-weather {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 22px;
+        border: 1px solid #d4ddcc;
+        border-radius: 20px;
+        background: linear-gradient( 120deg, #e7eddf, #f4efdf );
+    }
+
+    .customer-home .ch-weather-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 52px;
+        flex-shrink: 0;
+        border-radius: 16px;
+        background: rgba(201, 162, 39, .17);
+        color: var(--ch-green);
+    }
+
+        .customer-home .ch-weather-icon .ch-icon {
+            width: 28px;
+            height: 28px;
+        }
+
+    .customer-home .ch-weather-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .customer-home .ch-weather h2 {
+        font-size: 20px;
+    }
+
+    .customer-home .ch-weather-content p:not(.ch-eyebrow) {
+        margin-top: 6px;
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--ch-muted);
+    }
+
+    .customer-home .ch-weather-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-top: 10px;
+    }
+
+        .customer-home .ch-weather-tags span {
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .6);
+            color: var(--ch-green);
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+    /* =========================
+   Marketplace - 4 Columns
+   ========================= */
+
+    .customer-home .ch-market-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .customer-home .ch-market-card {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        overflow: hidden;
+        border: 1px solid var(--ch-border);
+        border-radius: 18px;
+        background: var(--ch-cream-light);
+    }
+
+    .customer-home .ch-market-image {
+        width: 100%;
+        height: 180px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background: #f0eee6;
+    }
+
+        .customer-home .ch-market-image img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+    .customer-home .ch-image-placeholder {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        color: var(--ch-muted);
+        font-size: 13px;
+    }
+
+    .customer-home .ch-market-content {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        gap: 8px;
+        padding: 16px;
+    }
+
+        .customer-home .ch-market-content h3 {
+            color: var(--ch-green);
+            font-size: 16px;
+            line-height: 1.4;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .customer-home .ch-market-content p {
+            color: var(--ch-muted);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+    .customer-home .ch-market-price {
+        font-size: 17px;
+        color: var(--ch-green);
+    }
+
+    .customer-home .ch-market-content .ch-section-link {
+        margin-top: auto;
+        padding-top: 7px;
+        font-size: 13px;
+    }
+
+    /* =========================
+   Empty States
+   ========================= */
+
+    .customer-home .ch-empty {
+        padding: 24px;
+        border: 1px dashed var(--ch-border);
+        border-radius: 18px;
+        background: var(--ch-cream-light);
+    }
+
+        .customer-home .ch-empty h3 {
+            color: var(--ch-green);
+            font-size: 18px;
+        }
+
+        .customer-home .ch-empty p {
+            margin-top: 6px;
+            color: var(--ch-muted);
+            font-size: 14px;
+        }
+
+        .customer-home .ch-empty .ch-section-link {
+            margin-top: 12px;
+        }
+
+/* =========================
+   Responsive
+   ========================= */
+
+@media (max-width: 1200px) {
+
+    .customer-home .ch-service-card {
+        padding: 15px;
+        gap: 10px;
+    }
+
+    .customer-home .ch-service-arrow {
+        display: none;
+    }
+
+    .customer-home .ch-market-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 900px) {
+
+    .customer-home .ch-main {
+        padding: 22px;
+        gap: 28px;
+    }
+
+    .customer-home .ch-services-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .customer-home .ch-weather {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 640px) {
+
+    .customer-home .ch-main {
+        padding: 16px;
+        gap: 26px;
+    }
+
+    .customer-home .ch-welcome {
+        padding: 25px 20px;
+        border-radius: 20px;
+    }
+
+    .customer-home .ch-welcome-actions {
+        align-items: stretch;
+    }
+
+    .customer-home .ch-services-grid,
+    .customer-home .ch-requests-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .customer-home .ch-market-grid {
+        gap: 10px;
+    }
+
+    .customer-home .ch-market-image {
+        height: 130px;
+    }
+
+    .customer-home .ch-market-content {
+        padding: 12px;
+    }
+
+    .customer-home .ch-weather {
+        padding: 17px;
+    }
+
+    .customer-home .ch-request-card {
+        padding: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .customer-home .ch-btn,
+    .customer-home .ch-service-card {
+        transition: none;
+    }
+
+        .customer-home .ch-btn:hover,
+        .customer-home .ch-service-card:hover {
+            transform: none;
+        }
+}

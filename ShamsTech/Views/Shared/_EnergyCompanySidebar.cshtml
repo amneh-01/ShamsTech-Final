@@ -1,0 +1,147 @@
+﻿@{
+    string companyName = ViewBag.CompanyName?.ToString()
+        ?? User.Identity?.Name
+        ?? "Company";
+
+    string initial = string.IsNullOrWhiteSpace(companyName)
+        ? "C"
+        : companyName.Substring(0, 1).ToUpper();
+
+    string action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    string controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+
+    bool IsActive(string name) =>
+        controller == "EnergyCompany" && action == name;
+
+    bool requestsActive = controller == "EnergyCompany" &&
+        (action == "Requests" || action == "RequestDetails" || action == "SubmitProposal");
+
+    bool equipmentActive = controller == "UsedListings" && action == "MyEquipment";
+}
+
+<button type="button" class="ec-mobile-toggle" id="ecMobileToggle"
+        aria-label="Toggle sidebar" aria-expanded="false">
+    <svg class="icon"><use href="#i-menu" /></svg>
+</button>
+
+<div class="ec-sidebar-overlay" id="ecSidebarOverlay"></div>
+
+<aside class="ec-sidebar" id="ecSidebar">
+
+    <div class="ec-sidebar-brand">
+        <a asp-controller="EnergyCompany" asp-action="Index"
+           class="ec-sidebar-link" title="Dashboard">
+
+            <span class="ec-sidebar-logo">
+                <svg class="icon"><use href="#i-sun" /></svg>
+            </span>
+
+            <span class="ec-sidebar-label ec-brand-name">
+                SHAMS<b>TECH</b>
+                <small>Jordan · شمس الأردن</small>
+            </span>
+        </a>
+    </div>
+
+    <div class="ec-sidebar-company">
+        <span class="ec-company-avatar">@initial</span>
+
+        <span class="ec-sidebar-label">
+            <strong>@companyName</strong>
+            <small>Energy Company</small>
+        </span>
+    </div>
+
+    <nav class="ec-sidebar-nav" aria-label="Company navigation">
+
+        <div class="ec-sidebar-label ec-sidebar-heading">Workspace</div>
+
+        <a asp-controller="EnergyCompany" asp-action="Index"
+           class="ec-sidebar-link @(IsActive("Index") ? "active" : "")"
+           title="Dashboard">
+            <svg class="icon"><use href="#i-sun" /></svg>
+            <span class="ec-sidebar-label">Dashboard</span>
+        </a>
+
+        <a asp-controller="EnergyCompany" asp-action="Requests"
+           class="ec-sidebar-link @(requestsActive ? "active" : "")"
+           title="Service Requests">
+            <svg class="icon"><use href="#i-file-text" /></svg>
+            <span class="ec-sidebar-label">Service Requests</span>
+        </a>
+
+        <a asp-controller="EnergyCompany" asp-action="Proposals"
+           class="ec-sidebar-link @(IsActive("Proposals") ? "active" : "")"
+           title="My Proposals">
+            <svg class="icon"><use href="#i-file-text" /></svg>
+            <span class="ec-sidebar-label">My Proposals</span>
+        </a>
+
+        <a asp-controller="EnergyCompany" asp-action="UsedMarket"
+           class="ec-sidebar-link @(IsActive("UsedMarket") ? "active" : "")"
+           title="Used Market">
+            <svg class="icon"><use href="#i-box" /></svg>
+            <span class="ec-sidebar-label">Used Market</span>
+        </a>
+
+        <a asp-controller="UsedListings" asp-action="MyEquipment"
+           class="ec-sidebar-link @(equipmentActive ? "active" : "")"
+           title="My Equipment">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3" />
+                <path d="m19 13.5 2-1.5-2-1.5-.7-1.7.4-2.5-2.5-.4-1.7-.7L12 3l-1.5 2.2-1.7.7-2.5.4-.4 2.5-.7 1.7L3 12l2.2 1.5.7 1.7.4 2.5 2.5.4 1.7.7L12 21l1.5-2.2 1.7-.7 2.5-.4.4-2.5z" />
+            </svg>
+            <span class="ec-sidebar-label">My Equipment</span>
+        </a>
+
+        <a asp-controller="EnergyCompany" asp-action="EquipmentCatalog"
+           class="ec-sidebar-link @(IsActive("EquipmentCatalog") ? "active" : "")"
+           title="Equipment Catalog">
+            <svg class="icon"><use href="#i-wrench" /></svg>
+            <span class="ec-sidebar-label">Equipment Catalog</span>
+        </a>
+
+        <a asp-controller="EnergyCompany" asp-action="Jobs"
+           class="ec-sidebar-link @(IsActive("Jobs") ? "active" : "")"
+           title="Job Opportunities">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="7" width="18" height="14" rx="2" />
+                <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2" />
+            </svg>
+            <span class="ec-sidebar-label">Job Opportunities</span>
+        </a>
+
+        <a asp-controller="EnergyCompany" asp-action="Profile"
+           class="ec-sidebar-link @(IsActive("Profile") ? "active" : "")"
+           title="Company Profile">
+            <svg class="icon"><use href="#i-user" /></svg>
+            <span class="ec-sidebar-label">Company Profile</span>
+        </a>
+
+    </nav>
+
+    <div class="ec-sidebar-bottom">
+
+        <a href="mailto:hello@shamstech.jo"
+           class="ec-sidebar-link" title="Contact us">
+            <svg class="icon"><use href="#i-mail" /></svg>
+            <span class="ec-sidebar-label">Contact us</span>
+        </a>
+
+        <form asp-controller="Account" asp-action="Logout" method="post">
+            @Html.AntiForgeryToken()
+
+            <button type="submit" class="ec-sidebar-link ec-logout"
+                    title="Logout">
+                <svg class="icon"><use href="#i-log-out" /></svg>
+                <span class="ec-sidebar-label">Logout</span>
+            </button>
+        </form>
+
+        <div class="ec-sidebar-label ec-sidebar-copyright">
+            © @DateTime.Now.Year ShamsTech Jo.
+        </div>
+
+    </div>
+
+</aside>

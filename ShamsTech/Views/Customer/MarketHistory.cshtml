@@ -1,0 +1,87 @@
+@{
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    ViewData["Title"] = "Marketplace History";
+}
+
+@section Styles {
+    <link asp-append-version="true" href="~/css/my_requests.css" rel="stylesheet"/>
+}
+
+
+
+
+<div class="req-wrapper">
+<main class="requests-main">
+<div class="container">
+<div style="max-width:58rem;margin:0 auto 1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
+<a class="btn-req-outline display" href="/Customer/MyRequests" style="border-radius:999px;">
+<svg class="icon" style="width:1rem;height:1rem;color:var(--gold);"><use href="#i-arrow-left"></use></svg>
+<span>Back to Active Requests</span>
+</a>
+<a class="btn-req-outline display" href="/Customer/UsedMarket" style="border-radius:999px;">
+<svg class="icon" style="width:1rem;height:1rem;color:var(--gold);"><use href="#i-box"></use></svg>
+<span>Go to Used Marketplace</span>
+</a>
+</div>
+<div class="requests-frame-card">
+<div class="requests-header">
+<h1 class="display">History &amp; Archives</h1>
+<p>Unified archive of <strong id="hist-user-name">your</strong>’s past service requests, completed solar projects, and second-life equipment sales &amp; listings.</p>
+</div>
+<div aria-label="History &amp; Archives Tabs" class="history-main-switcher" role="tablist">
+<button class="history-main-tab display active" id="main-tab-requests" role="tab" type="button">
+<svg class="icon"><use href="#i-zap"></use></svg>
+<span>Requests History</span>
+<span class="history-tab-count" id="count-badge-requests">0</span>
+</button>
+<button class="history-main-tab display" id="main-tab-sales" role="tab" type="button">
+<svg class="icon"><use href="#i-box"></use></svg>
+<span>Sales History</span>
+<span class="history-tab-count" id="count-badge-sales">0</span>
+</button>
+</div>
+<div class="req-toast display" id="history-toast"></div>
+<div id="panel-requests-history" role="tabpanel">
+<div class="requests-filter-bar" style="margin-top:0.5rem;">
+<div class="requests-tabs">
+<button class="req-filter-tab display active" data-req-subfilter="all" id="tab-rh-all" type="button">All Requests (0)</button>
+<button class="req-filter-tab display" data-req-subfilter="COMPLETED" id="tab-rh-completed" type="button">Completed Services (0)</button>
+<button class="req-filter-tab display" data-req-subfilter="CANCELLED" id="tab-rh-cancelled" type="button">Cancelled / Deleted (0)</button>
+</div>
+</div>
+<div class="submitted-requests-list" id="requests-history-list"><div class="customer-empty-state"><h3>No archived requests</h3><p>Completed or cancelled requests will appear here.</p></div></div>
+</div>
+<div id="panel-sales-history" role="tabpanel" style="display:none;">
+<div class="requests-filter-bar" style="margin-top:0.5rem;">
+<div class="requests-tabs">
+<button class="req-filter-tab display active" data-sales-subfilter="all" id="tab-mk-all" type="button">All Sales &amp; Listings (0)</button>
+<button class="req-filter-tab display" data-sales-subfilter="SOLD" id="tab-mk-sold" type="button">Sold Items (0)</button>
+<button class="req-filter-tab display" data-sales-subfilter="DELETED" id="tab-mk-deleted" type="button">Deleted Listings (0)</button>
+</div>
+</div>
+<div class="submitted-requests-list" id="market-history-list"><div class="customer-empty-state"><h3>No marketplace history</h3><p>Your sold or removed listings will appear here.</p></div></div>
+</div>
+<p class="requests-footnote">
+          💡 Completed requests, cancelled orders, sold items, and deleted listings are permanently archived here. You can delete any record from your history at any time.
+        </p>
+</div>
+</div>
+</main>
+<div aria-hidden="true" class="req-modal-backdrop" id="hist-delete-modal-backdrop">
+<div aria-labelledby="hist-delete-title" aria-modal="true" class="req-modal-card confirm-card" role="dialog">
+<div class="confirm-icon-circle">🗑</div>
+<h2 class="display" id="hist-delete-title" style="font-size:1.35rem;font-weight:700;color:var(--forest);">Delete from History?</h2>
+<p style="margin-top:0.45rem;font-size:13.5px;color:rgba(22,33,27,0.68);line-height:1.55;">
+        Are you sure you want to permanently remove <strong id="hist-delete-item-name" style="color:var(--forest);">this record</strong> from your History &amp; Archives?
+      </p>
+<div class="confirm-modal-actions">
+<button class="btn-danger-solid display" id="hist-confirm-delete-btn" type="button">
+<span>Yes, Delete</span>
+</button>
+<button class="btn-req-outline display" id="hist-cancel-delete-btn" style="justify-content:center;" type="button">
+<span>No, Cancel</span>
+</button>
+</div>
+</div>
+</div>
+</div>

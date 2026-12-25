@@ -1,0 +1,451 @@
+ @model IEnumerable<ShamsTech.Models.ServiceRequest>
+
+@{ 
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    ViewData["Title"] = "History &amp; Archives";
+
+    //sales History
+    var sales = ViewBag.Sales as List<ShamsTech.Models.UsedListing>
+            ?? new List<ShamsTech.Models.UsedListing>();
+}
+
+@section Styles {
+    <link asp-append-version="true" href="~/css/my_requests.css" rel="stylesheet"/>
+}
+
+
+
+
+<div class="req-wrapper">
+<main class="requests-main">
+<div class="container">
+<div style="max-width:58rem;margin:0 auto 1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
+<a class="btn-req-outline display" href="/Customer/MyRequests" style="border-radius:999px;">
+<svg class="icon" style="width:1rem;height:1rem;color:var(--gold);"><use href="#i-arrow-left"></use></svg>
+<span>Back to Active Requests</span>
+</a>
+<a class="btn-req-outline display" href="/Customer/UsedMarket" style="border-radius:999px;">
+<svg class="icon" style="width:1rem;height:1rem;color:var(--gold);"><use href="#i-box"></use></svg>
+<span>Go to Used Marketplace</span>
+</a>
+</div>
+<div class="requests-frame-card">
+<div class="requests-header">
+<h1 class="display">History &amp; Archives</h1>
+<p>Unified archive of <strong id="hist-user-name">your</strong>’s past service requests, completed solar projects, and second-life equipment sales &amp; listings.</p>
+</div>
+<div aria-label="History &amp; Archives Tabs" class="history-main-switcher" role="tablist">
+<button class="history-main-tab display active" id="main-tab-requests" role="tab" type="button">
+<svg class="icon"><use href="#i-zap"></use></svg>
+<span>Requests History</span>
+<span class="history-tab-count" id="count-badge-requests">
+    @(Model?.Count() ?? 0)
+</span>
+</button>
+<button class="history-main-tab display" id="main-tab-sales" role="tab" type="button">
+<svg class="icon"><use href="#i-box"></use></svg>
+<span>Sales History</span>
+ <span class="history-tab-count" id="count-badge-sales"> @sales.Count  </span>
+</button>
+</div>
+<div class="req-toast display" id="history-toast"></div>
+<div id="panel-requests-history" role="tabpanel">
+<div class="requests-filter-bar" style="margin-top:0.5rem;">
+<div class="requests-tabs">
+    @*  ازرار الفلتره بالهستوري*@
+                            <button class="req-filter-tab display"
+                                    data-sales-subfilter="all"
+                                    id="tab-mk-all"
+                                    type="button">
+                                All Sales &amp; Listings (@sales.Count)
+                            </button>
+
+                            <button class="req-filter-tab display"
+                                    data-sales-subfilter="SOLD"
+                                    id="tab-mk-sold"
+                                    type="button">
+                                Sold Items (@sales.Count(x => x.StatusId == 4))
+                            </button>
+
+                            <button class="req-filter-tab display"
+                                    data-sales-subfilter="DELETED"
+                                    id="tab-mk-deleted"
+                                    type="button">
+                                Deleted Listings (@sales.Count(x => x.StatusId == 5))
+                            </button>
+</div>
+</div>
+@* لنلف ع الطلبات ونعرض الي حالته كنسل وكومبليت*@
+<div class="submitted-requests-list" id="requests-history-list">
+
+    @if (Model != null && Model.Any())
+    {
+       
+@foreach (var item in Model)
+{
+    var isCompleted = item.StatusId == 5;
+    var statusText = isCompleted ? "Completed" : "Cancelled";
+    var offerCount = item.Offers?.Count ?? 0;
+
+    var title = item.RequestTypeId switch
+    {
+        1 => "Solar System Installation Request",
+        2 => "Solar Maintenance & Repair Request",
+        3 => "Solar Panel Cleaning Request",
+        4 => (item.Attachment?.Category ?? "Custom Solar Service") + " Request",
+        _ => (item.RequestType?.Name ?? "Service") + " Request"
+    };
+
+    var serviceAccentClass = item.RequestTypeId switch
+    {
+        1 => "service-installation",
+        2 => "service-maintenance",
+        3 => "service-cleaning",
+        4 => "service-other",
+        _ => "service-default"
+    };
+
+    var iconName = item.RequestTypeId switch
+    {
+        1 => "#i-zap",
+        2 => "#i-wrench",
+        3 => "#i-sun",
+        _ => "#i-settings"
+    };
+
+    var metric1Label = item.RequestTypeId switch
+    {
+        1 => "SYSTEM TYPE",
+        2 => "ISSUE REPORTED",
+        3 => "NUMBER OF PANELS",
+        _ => "SERVICE CATEGORY"
+    };
+
+    var metric1Value = item.RequestTypeId switch
+    {
+        1 => item.Attachment?.SystemType ?? "—",
+        2 => string.IsNullOrWhiteSpace(item.Attachment?.FaultDescription)
+            ? (item.Description ?? "Maintenance issue")
+            : item.Attachment!.FaultDescription!,
+        3 => item.Attachment?.NumberOfPanels?.ToString() ?? "—",
+        _ => item.Attachment?.Category ?? "Custom service"
+    };
+
+    var metric2Label = item.RequestTypeId switch
+    {
+        1 => "ROOF & PROPERTY",
+        2 => "PREFERRED VISIT",
+        3 => "PANEL CAPACITY",
+        _ => "REQUEST DETAILS"
+    };
+
+    var metric2Value = item.RequestTypeId switch
+    {
+        1 => item.Attachment?.RoofType ?? "—",
+        2 => item.Attachment?.Details ?? "Not specified",
+        3 => item.Attachment?.PanelCapacity.HasValue == true
+            ? item.Attachment.PanelCapacity.Value.ToString("0.##") + " W per panel"
+            : "—",
+        _ => string.IsNullOrWhiteSpace(item.Attachment?.Details)
+            ? (item.Description ?? "—")
+            : item.Attachment!.Details!
+    };
+
+    var acceptedOffer = item.Offers?.FirstOrDefault(o => o.StatusId == 2);
+
+    <article class="submitted-req-card @serviceAccentClass"
+             data-status="@(isCompleted ? "COMPLETED" : "CANCELLED")">
+
+        <div class="sub-req-top">
+            <div class="sub-req-title-group">
+
+                <span class="sub-req-icon">
+                    <svg class="icon">
+                        <use href="@iconName"></use>
+                    </svg>
+                </span>
+
+                <div>
+                    <h2 class="display">@title</h2>
+
+                    <p class="sub-req-meta">
+                        ID: #REQ-@item.CreatedAt.ToString("yyyy")-@item.Id.ToString("D4")
+                        • Location: @item.Governorate
+                        • Submitted: @item.CreatedAt.ToString("dd MMM yyyy")
+                    </p>
+                </div>
+            </div>
+
+            @if (isCompleted)
+            {
+                <span class="sub-req-badge offers-ready display">
+                    ● Completed
+                </span>
+            }
+            else
+            {
+                <span class="sub-req-badge cancelled-badge display">
+                    ● Cancelled
+                </span>
+            }
+        </div>
+
+        <div class="sub-req-metrics">
+
+            <div class="metric-item">
+                <span>@metric1Label</span>
+                <strong class="display">@metric1Value</strong>
+            </div>
+
+            <div class="metric-item">
+                <span>@metric2Label</span>
+                <strong class="display">@metric2Value</strong>
+            </div>
+
+            <div class="metric-item">
+                <span>CONTACT PHONE</span>
+                <strong class="display">@item.ContactPhone</strong>
+            </div>
+
+        </div>
+
+        <div class="sub-req-status-box">
+
+            @if (isCompleted)
+            {
+                <p>
+                    ✓ <strong>Status:</strong>
+                    This service request has been completed successfully.
+                </p>
+
+                @if (acceptedOffer?.Company?.Company?.CompanyName != null)
+                {
+                    <p class="rec-highlight">
+                        ★ Assigned company: @acceptedOffer.Company.Company.CompanyName
+                    </p>
+                }
+            }
+            else
+            {
+                <p>
+                    ✕ <strong>Status:</strong>
+                    This service request has been cancelled.
+                </p>
+            }
+
+        </div>
+
+        <div class="sub-req-actions">
+
+            
+
+            <form asp-controller="Customer"
+                  asp-action="HideRequestFromHistory"
+                  method="post"
+                  class="cancel-request-form">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" name="id" value="@item.Id" />
+
+                <button type="submit"
+                        class="btn-req-outline display cancel-request-btn"
+                        onclick="return confirm('Are you sure you want to remove this request from your history?');">
+                    Delete
+                </button>
+
+            </form>
+
+        </div>
+
+    </article>
+}
+
+    }
+    else
+    {
+        <div class="customer-empty-state">
+            <h3>No archived requests</h3>
+            <p>Completed or cancelled requests will appear here.</p>
+        </div>
+    }
+
+</div>
+
+</div>
+<div id="panel-sales-history" role="tabpanel" style="display:none;">
+<div class="requests-filter-bar" style="margin-top:0.5rem;">
+<div class="requests-tabs">
+<button class="req-filter-tab display active" data-sales-subfilter="all" id="tab-mk-all" type="button">All Sales &amp; Listings (0)</button>
+<button class="req-filter-tab display" data-sales-subfilter="SOLD" id="tab-mk-sold" type="button">Sold Items (0)</button>
+<button class="req-filter-tab display" data-sales-subfilter="DELETED" id="tab-mk-deleted" type="button">Deleted Listings (0)</button>
+</div>
+</div>
+                    <div class="submitted-requests-list" id="market-history-list">
+
+                        @if (sales.Any())
+                        {
+                            foreach (var item in sales)
+                            {
+                                var isSold = item.StatusId == 4;
+
+                                <article class="submitted-req-card"
+                                         data-status="@(isSold ? "SOLD" : "DELETED")">
+
+                                    <div class="sub-req-top">
+                                        <div class="sub-req-title-group">
+
+                                            @if (item.Images.Any())
+                                            {
+                                                <img src="@item.Images.First().ImagePath"
+                                                     alt="@item.ItemName"
+                                                     style="width:100px;height:100px;object-fit:cover;border-radius:12px;" />
+                                            }
+
+                                            <div>
+                                                <h2 class="display">@item.ItemName</h2>
+
+                                                <p class="sub-req-meta">
+                                                    Location: @item.Governorate
+                                                    • Date: @item.CreatedAt.ToString("dd MMM yyyy")
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <span class="sub-req-badge @(isSold ? "offers-ready" : "cancelled-badge") display">
+                                            ● @(isSold ? "Sold" : "Deleted")
+                                        </span>
+                                    </div>
+
+                                    <div class="sub-req-metrics">
+
+                                        <div class="metric-item">
+                                            <span>PRICE</span>
+                                            <strong>@item.Price JOD</strong>
+                                        </div>
+
+                                        <div class="metric-item">
+                                            <span>CONDITION</span>
+                                            <strong>@item.ItemCondition.Name</strong>
+                                        </div>
+
+                                        <div class="metric-item">
+                                            <span>CONTACT PHONE</span>
+                                            <strong>@item.ContactPhone</strong>
+                                        </div>
+
+                                    </div>
+
+                                </article>
+                            }
+                        }
+                        else
+                        {
+                            <div class="customer-empty-state">
+                                <h3>No marketplace history</h3>
+                                <p>Your sold or removed listings will appear here.</p>
+                            </div>
+                        }
+
+                    </div>
+</div>
+<p class="requests-footnote">
+          💡 Completed requests, cancelled orders, sold items, and deleted listings are permanently archived here. You can delete any record from your history at any time.
+        </p>
+</div>
+</div>
+</main>
+<div aria-hidden="true" class="req-modal-backdrop" id="hist-delete-modal-backdrop">
+<div aria-labelledby="hist-delete-title" aria-modal="true" class="req-modal-card confirm-card" role="dialog">
+<div class="confirm-icon-circle">🗑</div>
+<h2 class="display" id="hist-delete-title" style="font-size:1.35rem;font-weight:700;color:var(--forest);">Delete from History?</h2>
+<p style="margin-top:0.45rem;font-size:13.5px;color:rgba(22,33,27,0.68);line-height:1.55;">
+        Are you sure you want to permanently remove <strong id="hist-delete-item-name" style="color:var(--forest);">this record</strong> from your History &amp; Archives?
+      </p>
+<div class="confirm-modal-actions">
+<button class="btn-danger-solid display" id="hist-confirm-delete-btn" type="button">
+<span>Yes, Delete</span>
+</button>
+<button class="btn-req-outline display" id="hist-cancel-delete-btn" style="justify-content:center;" type="button">
+<span>No, Cancel</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+
+@section Scripts {
+    <script>
+      
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // Main tabs
+            const requestsTab = document.getElementById("main-tab-requests");
+            const salesTab = document.getElementById("main-tab-sales");
+
+            const requestsPanel = document.getElementById("panel-requests-history");
+            const salesPanel = document.getElementById("panel-sales-history");
+
+            // Check that all main elements exist
+            if (requestsTab && salesTab && requestsPanel && salesPanel) {
+
+                requestsTab.addEventListener("click", function () {
+                    requestsTab.classList.add("active");
+                    salesTab.classList.remove("active");
+
+                    requestsPanel.style.display = "block";
+                    salesPanel.style.display = "none";
+                });
+
+                salesTab.addEventListener("click", function () {
+                    salesTab.classList.add("active");
+                    requestsTab.classList.remove("active");
+
+                    salesPanel.style.display = "block";
+                    requestsPanel.style.display = "none";
+                });
+            }
+
+            // Requests filters
+            const requestFilters = document.querySelectorAll<HTMLElement>("[data-req-subfilter]");
+            const requestCards = document.querySelectorAll<HTMLElement>(
+                "#requests-history-list .submitted-req-card"
+            );
+
+            requestFilters.forEach(button => {
+                button.addEventListener("click", function () {
+
+                    requestFilters.forEach(btn => btn.classList.remove("active"));
+                    button.classList.add("active");
+
+                    const filter = button.dataset.reqSubfilter;
+
+                    requestCards.forEach(card => {
+                        const status = card.dataset.status;
+
+                        if (filter === "all" || filter === status) {
+                            card.style.display = "";
+                        } else {
+                            card.style.display = "none";
+                        }
+                    });
+                });
+            });
+
+            // Sales filters
+            const salesFilters = document.querySelectorAll("[data-sales-subfilter]");
+
+            salesFilters.forEach(button => {
+                button.addEventListener("click", function () {
+
+                    salesFilters.forEach(btn => btn.classList.remove("active"));
+                    button.classList.add("active");
+
+                    // Sales data is not connected to the database yet.
+                });
+            });
+
+        });
+
+    </script>
+}

@@ -1,0 +1,260 @@
+/* ShamsTech Energy Company MVC pages
+   Complements the original green/gold company-home design while styling
+   the database-backed Razor views (Requests, Proposals, Jobs, Market, etc.). */
+
+.ec-page { color: var(--ink, #16211b); }
+.ec-page .ec-container {
+  width: min(100% - 2.5rem, 78rem);
+  margin: 0 auto;
+  padding: 1.25rem 0 3.5rem;
+}
+
+/* Page heading */
+.ec-page-heading {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 0 0 1.75rem;
+  padding: clamp(1.7rem, 4vw, 2.8rem);
+  border: 1px solid rgba(227, 199, 102, .22);
+  border-radius: 1.8rem;
+  color: var(--cream, #f2eddf);
+  background:
+    radial-gradient(circle at 88% 8%, rgba(201, 162, 39, .22), transparent 27rem),
+    linear-gradient(125deg, #0c241a 0%, #123524 65%, #1b4332 100%);
+  box-shadow: 0 22px 48px -32px rgba(12, 36, 26, .65);
+}
+.ec-page-heading::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 19rem;
+  height: 19rem;
+  right: -8rem;
+  bottom: -13rem;
+  border: 1px solid rgba(227, 199, 102, .2);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2rem rgba(227,199,102,.035), 0 0 0 4rem rgba(227,199,102,.025);
+}
+.ec-page-heading .ec-eyebrow,
+.ec-page-heading .eyebrow {
+  margin: 0 0 .65rem;
+  color: var(--gold-2, #e3c766);
+  font: 600 .72rem/1.4 Inter, sans-serif;
+  letter-spacing: .19em;
+  text-transform: uppercase;
+}
+.ec-page-heading h1 {
+  margin: 0;
+  color: var(--cream, #f2eddf);
+  font: 600 clamp(1.8rem, 4vw, 2.65rem)/1.15 Lexend, Inter, sans-serif;
+  letter-spacing: -.035em;
+}
+.ec-page-heading h1 span { color: var(--gold-2, #e3c766); }
+.ec-page-heading > p:last-child {
+  max-width: 48rem;
+  margin: .8rem 0 0;
+  color: rgba(242,237,223,.76);
+  font-size: .96rem;
+  line-height: 1.75;
+}
+
+/* Cards, lists and section headings */
+.ec-list-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+  align-items: stretch;
+}
+.ec-form-card,
+.ec-empty-state,
+.ec-filter-panel {
+  min-width: 0;
+  padding: clamp(1.15rem, 2.5vw, 1.65rem);
+  border: 1px solid rgba(12,36,26,.09);
+  border-radius: 1.35rem;
+  background: #fffefa;
+  box-shadow: 0 14px 34px -28px rgba(12,36,26,.42);
+}
+.ec-form-card { display: flex; flex-direction: column; gap: 1rem; }
+.ec-form-card > h2,
+.ec-section-heading h2,
+.ec-form-card h3 {
+  color: var(--forest, #0c241a);
+  font: 600 1.18rem/1.35 Lexend, Inter, sans-serif;
+}
+.ec-form-card p { color: #59665e; line-height: 1.7; overflow-wrap: anywhere; }
+.ec-form-card p strong { color: #26392e; font-weight: 650; }
+.ec-form-card small { color: #748078; }
+.ec-section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: .9rem;
+  border-bottom: 1px solid rgba(12,36,26,.09);
+}
+.ec-section-heading h2 { margin-top: .15rem; }
+.ec-section-heading .ec-eyebrow,
+.ec-eyebrow {
+  margin: 0 0 .35rem;
+  color: #9b7a18;
+  font: 700 .68rem/1.4 Inter, sans-serif;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+.ec-status-pill {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 1.8rem;
+  padding: .28rem .75rem;
+  border: 1px solid rgba(201,162,39,.3);
+  border-radius: 999px;
+  background: #fbf5df;
+  color: #765c12;
+  font-size: .75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Buttons and links */
+.ec-button {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  margin-top: .35rem;
+  padding: .72rem 1.15rem;
+  border: 1px solid var(--gold, #c9a227);
+  border-radius: 999px;
+  background: var(--gold, #c9a227);
+  color: var(--forest, #0c241a) !important;
+  font: 650 .88rem/1.2 Inter, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
+}
+.ec-button:hover {
+  transform: translateY(-2px);
+  background: var(--gold-2, #e3c766);
+  box-shadow: 0 10px 22px -14px rgba(12,36,26,.5);
+}
+.ec-button-secondary {
+  border-color: rgba(12,36,26,.2);
+  background: transparent;
+  color: var(--forest, #0c241a) !important;
+}
+.ec-button-secondary:hover { background: #f3f0e6; }
+.ec-profile-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: .5rem; }
+
+/* Forms */
+.ec-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: .5rem 0 1rem;
+}
+.ec-field { display: flex; min-width: 0; flex-direction: column; gap: .45rem; color: #34463b; font-size: .86rem; font-weight: 650; }
+.ec-field-wide { grid-column: 1 / -1; }
+.ec-field input,
+.ec-field select,
+.ec-field textarea {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: .72rem .85rem;
+  border: 1px solid #d9ded7;
+  border-radius: .8rem;
+  outline: none;
+  background: #fff;
+  color: #1b2d22;
+  font: 400 .92rem/1.5 Inter, sans-serif;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.ec-field textarea { min-height: 7rem; resize: vertical; }
+.ec-field input:focus,
+.ec-field select:focus,
+.ec-field textarea:focus {
+  border-color: var(--gold, #c9a227);
+  box-shadow: 0 0 0 3px rgba(201,162,39,.15);
+}
+.ec-field input:disabled,
+.ec-field select:disabled,
+.ec-field textarea:disabled { background: #f4f4ef; color: #788078; }
+.ec-field small { color: #778078; font-size: .76rem; font-weight: 400; }
+
+/* Empty states and feedback */
+.ec-empty-state {
+  display: flex;
+  min-height: 15rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: linear-gradient(145deg, #fffefa, #f8f6ed);
+}
+.ec-empty-state-small { min-height: 11rem; margin-top: 1.2rem; }
+.ec-empty-icon {
+  display: grid;
+  width: 3.25rem;
+  height: 3.25rem;
+  margin-bottom: .9rem;
+  place-items: center;
+  border-radius: 1.1rem;
+  background: #f6edcf;
+  color: #806516;
+  font-size: 1.55rem;
+}
+.ec-empty-state h2 { color: var(--forest, #0c241a); font: 600 1.15rem Lexend, sans-serif; }
+.ec-empty-state p { max-width: 35rem; margin: .45rem 0 .8rem; color: #69746c; line-height: 1.65; }
+.ec-notice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem .8rem;
+  align-items: center;
+  margin: 0 0 1rem;
+  padding: .9rem 1.1rem;
+  border: 1px solid #b8d8c1;
+  border-radius: .9rem;
+  background: #edf7ef;
+  color: #245b35;
+}
+.ec-notice-error { border-color: #e8c1bb; background: #fff1ee; color: #8b3026; }
+.ec-notice strong { font-weight: 750; }
+
+/* Used market image */
+.ec-market-image {
+  display: block;
+  width: 100%;
+  height: 13rem;
+  margin: -.2rem 0 .25rem;
+  border-radius: 1rem;
+  background: #f0eee5;
+  object-fit: cover;
+}
+.ec-license-link { color: #72570e; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Request details */
+.ec-form-card hr { width: 100%; border: 0; border-top: 1px solid rgba(12,36,26,.12); }
+.ec-form-card h3 { margin: .25rem 0 0; }
+.ec-form-card .pf-hint { color: #788078; font-size: .8rem; line-height: 1.6; }
+
+@media (max-width: 760px) {
+  .ec-page .ec-container { width: min(100% - 1.25rem, 78rem); padding-top: .8rem; }
+  .ec-page-heading { border-radius: 1.25rem; }
+  .ec-list-grid { grid-template-columns: 1fr; }
+  .ec-form-grid { grid-template-columns: 1fr; }
+  .ec-field-wide { grid-column: auto; }
+  .ec-section-heading { flex-direction: column; }
+  .ec-status-pill { align-self: flex-start; }
+  .ec-profile-actions { align-items: stretch; }
+  .ec-profile-actions .ec-button { flex: 1 1 auto; }
+}
+@media (max-width: 420px) {
+  .ec-page .ec-container { width: min(100% - 1rem, 78rem); }
+  .ec-form-card, .ec-empty-state { padding: 1rem; border-radius: 1rem; }
+  .ec-button { width: 100%; }
+}

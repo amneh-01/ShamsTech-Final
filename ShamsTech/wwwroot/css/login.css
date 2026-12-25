@@ -149,3 +149,50 @@
 }
 
 .role-switcher{grid-template-columns:repeat(3,minmax(0,1fr))}.role-btn{padding:.75rem .55rem;font-size:clamp(11px,1vw,14px)}
+
+
+/* Password visibility toggle */
+.password-input-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+    .password-input-wrapper input {
+        width: 100%;
+        padding-right: 48px;
+        box-sizing: border-box;
+    }
+
+.password-toggle {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    border: none;
+    background: transparent;
+    color: #718078;
+    cursor: pointer;
+}
+
+    .password-toggle .icon {
+        width: 21px;
+        height: 21px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .password-toggle:hover {
+        color: #b89445;
+    }
+
+    .password-toggle:focus-visible {
+        outline: 2px solid #b89445;
+        border-radius: 4px;
+    }

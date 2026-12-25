@@ -1,0 +1,502 @@
+﻿@model IEnumerable<ShamsTech.Models.TenderLink>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Manage Tenders";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/admin_tenders.css"
+          asp-append-version="true" />
+}
+
+<header class="admin-topbar">
+    <div>
+        <p class="admin-eyebrow">Tender management</p>
+        <h1>Manage Tenders</h1>
+        <p>Manage tender opportunities for energy companies.</p>
+    </div>
+
+    <button type="button"
+            class="admin-btn admin-btn-primary tenders-add-btn"
+            data-bs-toggle="modal"
+            data-bs-target="#tenderModal"
+            id="addTenderBtn">
+        + Add Tender
+    </button>
+</header>
+
+<div class="admin-content">
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <section class="admin-panel">
+
+        <div class="admin-panel-head">
+            <div>
+                <h2>Tender Opportunities</h2>
+                <p>Review and manage published and inactive tenders.</p>
+            </div>
+        </div>
+
+        <div class="admin-table-wrap">
+
+            <table class="admin-table">
+
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Type</th>
+                        <th>Closing Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="admin-empty">
+                                No tenders added yet.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var t in Model)
+                        {
+                            <tr>
+
+                                <td class="primary-cell">
+                                    @t.Title
+                                </td>
+
+                                <td>
+                                    @(t.TenderType ?? "—")
+                                </td>
+
+                                <td>
+                                    @(t.ClosingDate?.ToString("dd MMM yyyy")
+                                        ?? "Not specified")
+                                </td>
+
+                                <td>
+                                    <span class="admin-badge @(t.IsActive ? "good" : "warn")">
+                                        @(t.IsActive ? "Active" : "Inactive")
+                                    </span>
+                                </td>
+
+                                <td>
+
+                                    <div class="admin-actions">
+
+                                        <button type="button"
+                                                class="admin-btn edit-tender"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#tenderModal"
+                                                data-id="@t.Id"
+                                                data-title="@t.Title"
+                                                data-description="@t.Description"
+                                                data-type="@t.TenderType"
+                                                data-url="@t.ExternalURL"
+                                                data-date="@(t.ClosingDate?.ToString("yyyy-MM-dd"))">
+                                            Edit
+                                        </button>
+
+                                        @if (t.IsActive)
+                                        {
+                                            <button type="button"
+                                                    class="admin-btn admin-btn-danger"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#statusConfirmModal"
+                                                    data-id="@t.Id"
+                                                    data-title="@t.Title"
+                                                    data-active="true">
+                                                Deactivate
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="button"
+                                                    class="admin-btn admin-btn-primary"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#statusConfirmModal"
+                                                    data-id="@t.Id"
+                                                    data-title="@t.Title"
+                                                    data-active="false">
+                                                Publish
+                                            </button>
+                                        }
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- =========================
+     Create / Edit Tender Modal
+     ========================= -->
+
+<div class="modal fade tender-modal"
+     id="tenderModal"
+     tabindex="-1"
+     aria-labelledby="tenderModalTitle"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h2 class="modal-title" id="tenderModalTitle">
+                    Add Tender
+                </h2>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                </button>
+
+            </div>
+
+            <form id="tenderForm"
+                  asp-controller="Admin"
+                  asp-action="CreateTender"
+                  method="post">
+
+                <div class="modal-body">
+
+                    <input type="hidden"
+                           name="id"
+                           id="tenderId" />
+
+                    <div class="tender-form-grid">
+
+                        <div>
+                            <label for="tenderTitle" class="form-label">
+                                Tender Title
+                            </label>
+
+                            <input type="text"
+                                   name="title"
+                                   id="tenderTitle"
+                                   class="form-control"
+                                   placeholder="Enter tender title"
+                                   required />
+                        </div>
+
+                        <div>
+                            <label for="tenderType" class="form-label">
+                                Tender Type
+                            </label>
+
+                            <select name="tenderType"
+                                    id="tenderType"
+                                    class="form-select"
+                                    required>
+
+                                <option value="" disabled selected>
+                                    Select Tender Type
+                                </option>
+
+                                <option value="Solar System Installation">
+                                    Installation
+                                </option>
+
+                                <option value="Solar Panel Cleaning">
+                                    Cleaning
+                                </option>
+
+                                <option value="Solar System Maintenance">
+                                    Maintenance
+                                </option>
+
+                                <option value="Other">
+                                    Other
+                                </option>
+
+                            </select>
+                        </div>
+
+                        <div class="tender-form-full">
+                            <label for="tenderDescription" class="form-label">
+                                Description
+                            </label>
+
+                            <textarea name="description"
+                                      id="tenderDescription"
+                                      class="form-control"
+                                      rows="4"
+                                      placeholder="Enter tender description"></textarea>
+                        </div>
+
+                        <div class="tender-form-full">
+                            <label for="tenderURL" class="form-label">
+                                External URL
+                            </label>
+
+                            <input type="url"
+                                   name="externalURL"
+                                   id="tenderURL"
+                                   class="form-control"
+                                   placeholder="https://"
+                                   required />
+                        </div>
+
+                        <div>
+                            <label for="tenderDate" class="form-label">
+                                Closing Date
+                            </label>
+
+                            <input type="date"
+                                   name="closingDate"
+                                   id="tenderDate"
+                                   class="form-control" />
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="tender-cancel-btn"
+                            data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="submit"
+                            class="tender-save-btn"
+                            id="saveTenderBtn">
+                        Add Tender
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================
+     Status Confirmation Modal
+     ========================= -->
+
+<div class="modal fade tender-status-modal"
+     id="statusConfirmModal"
+     tabindex="-1"
+     aria-labelledby="statusConfirmTitle"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <form asp-controller="Admin"
+                  asp-action="SetTenderStatus"
+                  method="post">
+
+                <input type="hidden"
+                       name="id"
+                       id="statusTenderId" />
+
+                <input type="hidden"
+                       name="isActive"
+                       id="statusNewValue" />
+
+                <div class="status-confirm-body">
+
+                    <button type="button"
+                            class="btn-close status-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
+
+                    <div class="status-confirm-icon">
+                        ?
+                    </div>
+
+                    <h2 id="statusConfirmTitle">
+                        Change Tender Status
+                    </h2>
+
+                    <p id="statusConfirmMessage"></p>
+
+                    <div class="status-confirm-actions">
+
+                        <button type="button"
+                                class="status-cancel-btn"
+                                data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+
+                        <button type="submit"
+                                class="status-confirm-btn">
+                            Yes, change status
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+
+    <script>
+
+        const tenderForm = document.getElementById("tenderForm");
+
+        const createUrl = '@Url.Action("CreateTender", "Admin")';
+        const editUrl = '@Url.Action("EditTender", "Admin")';
+
+        // ==============================
+        // Add Tender
+        // ==============================
+
+        document.getElementById("addTenderBtn")
+            .addEventListener("click", function () {
+
+                tenderForm.reset();
+                tenderForm.action = createUrl;
+
+                document.getElementById("tenderId").value = "";
+
+                document.getElementById("tenderModalTitle")
+                    .textContent = "Add Tender";
+
+                document.getElementById("saveTenderBtn")
+                    .textContent = "Add Tender";
+            });
+
+
+        // ==============================
+        // Edit Tender
+        // ==============================
+
+        document.querySelectorAll(".edit-tender")
+            .forEach(button => {
+
+                button.addEventListener("click", function () {
+
+                    tenderForm.action = editUrl;
+
+                    document.getElementById("tenderId").value =
+                        this.dataset.id;
+
+                    document.getElementById("tenderTitle").value =
+                        this.dataset.title ?? "";
+
+                    document.getElementById("tenderType").value =
+                        this.dataset.type ?? "";
+
+                    document.getElementById("tenderDescription").value =
+                        this.dataset.description ?? "";
+
+                    document.getElementById("tenderURL").value =
+                        this.dataset.url ?? "";
+
+                    document.getElementById("tenderDate").value =
+                        this.dataset.date ?? "";
+
+                    document.getElementById("tenderModalTitle")
+                        .textContent = "Edit Tender";
+
+                    document.getElementById("saveTenderBtn")
+                        .textContent = "Save Changes";
+                });
+            });
+
+
+        // ==============================
+        // Tender Status Confirmation
+        // ==============================
+
+        const statusModal =
+            document.getElementById("statusConfirmModal");
+
+        if (statusModal) {
+
+            statusModal.addEventListener(
+                "show.bs.modal",
+                function (event) {
+
+                    const button = event.relatedTarget;
+
+                    if (!button) return;
+
+                    const id = button.dataset.id;
+
+                    const title = button.dataset.title;
+
+                    const isActive =
+                        button.dataset.active === "true";
+
+                    const action =
+                        isActive ? "Deactivate" : "Publish";
+
+                    document.getElementById("statusTenderId").value =
+                        id;
+
+                    document.getElementById("statusNewValue").value =
+                        (!isActive).toString();
+
+                    document.getElementById("statusConfirmTitle")
+                        .textContent =
+                        `${action} Tender`;
+
+                    document.getElementById("statusConfirmMessage")
+                        .textContent =
+                        `Are you sure you want to ${action.toLowerCase()} "${title}"?`;
+
+                    statusModal.querySelector(".status-confirm-btn")
+                        .textContent = `Yes, ${action}`;
+                });
+        }
+
+    </script>
+
+}

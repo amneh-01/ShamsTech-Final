@@ -1,0 +1,149 @@
+﻿
+@model IEnumerable<ShamsTech.Models.JobPost>
+
+@{
+    Layout = null;
+    ViewData["Title"] = "Job Opportunities";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Job Opportunities - ShamsTech</title>
+
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/job_opportunities.css" asp-append-version="true">
+</head>
+<body>
+    
+    <!-- Navbar -->
+    <header class="navbar" id="navbar" >
+        <div class="container">
+            <a asp-controller="Home" asp-action="Index" class="brand">
+                <span class="brand-icon">
+                    <svg class="icon"><use href="#i-sun"/></svg>
+                </span>
+                <span>
+                    <span class="brand-name display">SHAMS<b>TECH</b></span>
+                    <span class="brand-sub">JORDAN · شمس الأردن</span>
+                </span>
+            </a>
+
+            <nav class="nav-links">
+                <a asp-controller="Home" asp-action="Index" asp-fragment="about">About</a>
+                <a asp-controller="Home" asp-action="Index" asp-fragment="how">How it works</a>
+                <a asp-controller="Home" asp-action="Index" asp-fragment="services">Services</a>
+                <a asp-controller="Home" asp-action="Index" asp-fragment="marketplace">Marketplace</a>
+                <a asp-controller="Home" asp-action="JobOpportunities">JOB</a>
+                <a asp-controller="Home" asp-action="Index" asp-fragment="footer">Contact us</a>
+            </nav>
+
+            <div class="nav-actions">
+                <a asp-controller="Account" asp-action="Login" class="nav-login">Log In</a>
+                <a asp-controller="Account" asp-action="Register" class="nav-cta">Sign Up</a>
+            </div>
+
+            <button class="menu-btn" id="menu-btn" aria-label="Menu">
+                <svg class="icon i-open"><use href="#i-menu" /></svg>
+                <svg class="icon i-close"><use href="#i-x" /></svg>
+            </button>
+        </div>
+
+        <div class="mobile-menu" id="mobile-menu">
+            <a asp-controller="Home" asp-action="Index">Home</a>
+            <a asp-controller="Home" asp-action="Index" asp-fragment="services">Services</a>
+            <a asp-controller="Home" asp-action="Index" asp-fragment="how">How it works</a>
+            <a asp-controller="Home" asp-action="Index" asp-fragment="marketplace">Marketplace</a>
+            <a asp-controller="Home" asp-action="JobOpportunities">JOB</a>
+            <a asp-controller="Account" asp-action="Login">Log In</a>
+            <a asp-controller="Account" asp-action="Register" class="nav-cta">Sign Up</a>
+        </div>
+    </header>
+
+
+
+<main class="jobs-public-main">
+    <div class="container">
+
+        <section class="jobs-page-heading public-jobs-heading">
+            <p class="eyebrow">Careers in clean energy</p>
+            <h1 class="display">Job Opportunities</h1>
+            <p>Explore roles posted by solar and renewable energy companies in Jordan.</p>
+        </section>
+
+        <div class="job-cards public-job-cards">
+
+            @foreach (var job in Model)
+            {
+                <div class="job-card">
+                    <h2>@job.Title</h2>
+                    <p>@job.Department</p>
+                    <p>@job.JobType?.Name</p>
+                    <p>@job.Governorate</p>
+                    <p>@(job.Salary.HasValue ? job.Salary.Value.ToString("N2") + " JOD" : "Not specified")</p>
+                    <p>@job.Description</p>
+                    <p>@job.Requirements</p>
+                    <a href="mailto:@job.ContactEmail">Apply Now</a>
+                </div>
+            }
+
+        </div>
+
+        @if (Model == null || !Model.Any())
+        {
+            <div class="jobs-empty public-empty">
+                <span class="empty-mark">✦</span>
+                <h2 class="display">No opportunities yet</h2>
+                <p>New company openings will appear here as they are posted.</p>
+            </div>
+        }
+
+    </div>
+</main>
+
+                    
+<!-- Footer -->
+ <footer class="footer grain" id="footer">
+        <div class="blob blob-c"></div>
+        <div class="container footer-inner">
+            <div class="footer-grid">
+                <div>
+                    <a href="#home" class="brand"><span class="brand-icon"><svg class="icon "><use href="#i-sun" /></svg></span><span class="brand-name display">SHAMS<b>TECH</b></span></a>
+                    <p class="footer-about">Jordan’s marketplace connecting homes and businesses with certified solar companies — for installation, maintenance, cleaning and second-life parts.</p>
+                </div>
+                <div>
+                    <h4>Services</h4>
+                    <ul>
+                        <li><a href="#services">Installation</a></li>
+                        <li><a href="#services">Maintenance</a></li>
+                        <li><a href="#services">Cleaning</a></li>
+                        <li><a href="#" data-pending-page="تصفح المعدات">View Equipment List</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Platform</h4>
+                    <ul>
+                        <li><a href="#about">About us</a></li>
+                        <li><a href="#how">How it works</a></li>
+                        <li><a href="#" data-pending-page="تسجيل شركة">For energy companies</a></li>
+                        <li><a asp-controller="Account" asp-action="Login">Company Log In</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Company Connect</h4>
+                    <ul class="company-connect-list">
+                        <li><a href="tel:+96265000000" class="footer-contact-link"><svg class="icon"><use href="#i-phone" /></svg><span>+962 6 500 0000</span></a></li>
+                        <li><a href="mailto:hello@@shamstech.jo" class="footer-contact-link"><svg class="icon"><use href="#i-mail" /></svg><span>hello@@shamstech.jo</span></a></li>
+                        <li><a href="https://www.google.com/maps/search/?api=1&amp;query=Amman,+Jordan" target="_blank" rel="noopener noreferrer" class="footer-contact-link"><svg class="icon"><use href="#i-map-pin" /></svg><span>Amman, Jordan (Google Maps)</span></a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom"><p>© 2026 ShamsTech Jo. All rights reserved.</p><p>POWERED BY THE SUN · شمس الأردن</p></div>
+        </div>
+    </footer>
+               <script src="~/js/home.js" asp-append-version="true"></script>
+</body>
+</html>

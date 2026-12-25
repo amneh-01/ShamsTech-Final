@@ -1,0 +1,111 @@
+﻿@model ShamsTech.Models.TenderLink
+
+@{
+    ViewData["Title"] = "Add Tender";
+}
+
+<div class="container py-4">
+
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+
+            <h2 class="fw-bold mb-2">Add New Tender</h2>
+
+            <p class="text-muted mb-4">
+                Publish a tender for energy companies.
+            </p>
+
+            <form asp-controller="Admin"
+                  asp-action="CreateTender"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Title"
+                           class="form-label">
+                        Tender Title
+                    </label>
+
+                    <input asp-for="Title"
+                           class="form-control"
+                           placeholder="Enter tender title"
+                           required />
+
+                    <span asp-validation-for="Title"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="TenderType"
+                           class="form-label">
+                        Tender Type
+                    </label>
+
+                    <input asp-for="TenderType"
+                           class="form-control"
+                           placeholder="e.g. Solar Installation" />
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description"
+                           class="form-label">
+                        Description
+                    </label>
+
+                    <textarea asp-for="Description"
+                              class="form-control"
+                              rows="4"
+                              placeholder="Enter tender details">
+                    </textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ExternalURL"
+                           class="form-label">
+                        Tender URL
+                    </label>
+
+                    <input asp-for="ExternalURL"
+                           type="url"
+                           class="form-control"
+                           placeholder="https://example.com"
+                           required />
+
+                    <span asp-validation-for="ExternalURL"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="ClosingDate"
+                           class="form-label">
+                        Closing Date
+                    </label>
+
+                    <input asp-for="ClosingDate"
+                           type="date"
+                           class="form-control" />
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit"
+                            class="btn btn-success px-4">
+                        Publish Tender
+                    </button>
+
+                    <a asp-controller="Admin"
+                       asp-action="Tenders"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>

@@ -439,3 +439,43 @@
 /* Client nav: keep the home-style underline on hover only, even when scroll spy marks a section active. */
 .client-navbar .nav-links a.active:not(:hover)::after { width: 0; }
 
+
+
+/* Fix Weather Card Text Width */
+.weather-cta-box .cta-row {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 45px;
+    width: 100%;
+}
+
+    .weather-cta-box .cta-row > div {
+        width: 100%;
+        max-width: none !important;
+        min-width: 0;
+    }
+
+    .weather-cta-box .cta-row h2,
+    .weather-cta-box .cta-row p {
+        width: 100%;
+        max-width: none !important;
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: unset !important;
+    }
+
+    .weather-cta-box .cta-row .btn {
+        justify-self: end;
+        align-self: center;
+    }
+
+@media (max-width: 768px) {
+    .weather-cta-box .cta-row {
+        grid-template-columns: 1fr;
+    }
+
+        .weather-cta-box .cta-row .btn {
+            justify-self: start;
+        }
+}

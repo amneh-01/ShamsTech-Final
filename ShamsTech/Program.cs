@@ -2,19 +2,37 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ShamsTech.Data;
 using ShamsTech.Models;
+using Microsoft.AspNetCore.Identity.UI.Services;
+using ShamsTech.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Weather and AI Services
+builder.Services.AddHttpClient<OllamaService>(client =>
+{
+    client.BaseAddress = new Uri("http://localhost:11434/");
+});
+
+// Daily Weather Background Service
+builder.Services.AddHostedService<WeatherBackgroundService>();
+
+builder.Services.AddHttpClient<WeatherService>();
+builder.Services.AddTransient<IEmailSender, SmtpEmailSender>();
 // Add services to the container.
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = true)
+builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = false)
+    .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
-builder.Services.AddControllersWithViews();
 
+
+// MVC
+builder.Services.AddControllersWithViews();
+builder.Services.AddHttpClient<PayPalService>();
+builder.Services.AddHostedService<TenderExpirationService>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -44,5 +62,7 @@ app.MapControllerRoute(
 
 app.MapRazorPages()
    .WithStaticAssets();
+
+await RoleSeeder.SeedIdentityAsync(app.Services);
 
 app.Run();

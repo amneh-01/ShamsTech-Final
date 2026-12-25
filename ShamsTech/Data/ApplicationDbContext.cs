@@ -421,11 +421,12 @@ public class ApplicationDbContext(
             new ItemCondition { Id = 2, Name = "LikeNew" },
             new ItemCondition { Id = 3, Name = "Excellent" }
         );
-
         b.Entity<ListingStatus>().HasData(
             new ListingStatus { Id = 1, Name = "PendingPayment" },
             new ListingStatus { Id = 2, Name = "Published" },
-            new ListingStatus { Id = 3, Name = "Rejected" }
+            new ListingStatus { Id = 3, Name = "Rejected" },
+            new ListingStatus { Id = 4, Name = "Sold" },
+            new ListingStatus { Id = 5, Name = "Deleted" }
         );
 
         b.Entity<PaymentStatus>().HasData(
