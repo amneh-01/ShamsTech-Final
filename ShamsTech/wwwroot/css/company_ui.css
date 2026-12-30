@@ -175,3 +175,46 @@
 .proposal-status-pill.completed, .bid-status-pill.completed { background: var(--forest); color: var(--cream); border: 1px solid var(--forest); }
 .proposal-status-pill.lost, .bid-status-pill.lost { background: transparent; color: rgba(22,33,27,.5); border: 1px dashed rgba(12,36,26,.3); }
 .bid-status-pill.accepted, .bid-status-pill.progress { background: transparent; color: var(--forest); border: 1.5px solid var(--forest); }
+
+.company-pending-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin: 24px 0;
+    padding: 20px 24px;
+    background: #fff8e7;
+    border: 1px solid #e8cf91;
+    border-left: 4px solid #c69228;
+    border-radius: 14px;
+    color: #705016;
+}
+
+.company-pending-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #f6e6bb;
+    color: #946b19;
+}
+
+.company-pending-alert h3 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.company-pending-alert p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.pending-disabled {
+    opacity: .6;
+    cursor: not-allowed;
+    pointer-events: none;
+}

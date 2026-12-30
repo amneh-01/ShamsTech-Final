@@ -8,7 +8,7 @@ public class CompanySubscription
     public DateTime StartDate { get; set; }
     public DateTime EndDate { get; set; }
     public int StatusId { get; set; } = 1;
-    public EnergyCompanyProfile Company { get; set; } = null!;
+    public Company Company { get; set; } = null!;
     public SubscriptionPlan Plan { get; set; } = null!;
     public SubscriptionStatus Status { get; set; } = null!;
     public ICollection<SubscriptionPayment> Payments { get; set; } = new List<SubscriptionPayment>();

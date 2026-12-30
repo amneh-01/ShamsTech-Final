@@ -25,11 +25,32 @@ namespace ShamsTech.Controllers
 
         }
 
-
-        public IActionResult Index()
+        ///////////// Index ////////////
+        public async Task<IActionResult> Index()
         {
+            var today = DateTime.Now;
+
+            var partnerCompanies = await _context.Companies
+                .AsNoTracking()
+                .Where(c =>
+                    c.StatusId == 2 &&
+                    c.EnergyCompanyProfile != null &&
+                    c.CompanySubscriptions.Any(s =>
+                        s.StatusId == 2 &&
+                        s.Plan.DurationMonths == 12 &&
+                        s.StartDate <= today &&
+                        s.EndDate >= today &&
+                        s.Payments.Any(p => p.PaymentStatusId == 2)
+                    )
+                )
+                .OrderBy(c => c.CompanyName)
+                .ToListAsync();
+
+            ViewBag.PartnerCompanies = partnerCompanies;
+
             return View();
         }
+
 
         public IActionResult Privacy()
         {
@@ -53,5 +74,12 @@ namespace ShamsTech.Controllers
         {
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
+
+
+        public IActionResult About()
+        {
+            return View();
+        }
+
     }
 }

@@ -7,10 +7,6 @@
     var proposals = (ViewBag.Proposals as IEnumerable<ServiceOffer>
         ?? Enumerable.Empty<ServiceOffer>()).ToList();
 
-    var stepNames = ViewBag.TrackingStepNames
-        as Dictionary<int, string[]>
-        ?? new Dictionary<int, string[]>();
-
     var reviewCount = proposals.Count(o => o.StatusId == 1);
 
     var acceptedCount = proposals.Count(o =>
@@ -47,6 +43,7 @@
         <h1 class="title display">
             All your <em class="gold-text">bids &amp; offers</em>
         </h1>
+
 
         <p>
             Review your submitted proposals, customer decisions
@@ -398,10 +395,6 @@
             {
                 customerImages.Add(("Panels Image", attachment?.PanelsImage));
             }
-
-            var names = stepNames.ContainsKey(offer.Id)
-                ? stepNames[offer.Id]
-                : Array.Empty<string>();
 
             var trackingSteps = offer.TrackingSteps
                 .OrderBy(t => t.StepOrder)
@@ -839,11 +832,8 @@
 
                                     @foreach (var step in trackingSteps)
                                     {
-                                        var stepName =
-                                            step.StepOrder > 0 &&
-                                            step.StepOrder <= names.Length
-                                                ? names[step.StepOrder - 1]
-                                                : $"Stage {step.StepOrder}";
+                                        var stepName = step.TrackingStep?.StepName
+                                            ?? $"Stage {step.StepOrder}";
 
                                         var stepClass = step.StatusId == 3
                                             ? "done"
@@ -866,9 +856,11 @@
                                                 <small>
                                                     @(step.StatusId == 3
                                                         ? "Completed"
-                                                        : nextStep?.Id == step.Id
-                                                            ? "Current stage"
-                                                            : "Pending")
+                                                        : step.StatusId == 2
+                                                            ? "In Progress"
+                                                            : nextStep?.Id == step.Id
+                                                                ? "Current stage"
+                                                                : "Pending")
                                                 </small>
 
                                                 @if (step.CompletedAt.HasValue)
@@ -879,24 +871,40 @@
                                                     </small>
                                                 }
 
-                                                @if (requestStatus == 4 &&
-                                                     nextStep?.Id == step.Id)
+                                                @if (requestStatus == 4 && nextStep?.Id == step.Id)
                                                 {
-                                                    <form asp-action="CompleteTrackingStep"
-                                                          method="post">
+                                                    if (step.StatusId == 1)
+                                                    {
+                                                        <form asp-action="UpdateTracking" method="post">
+                                                            @Html.AntiForgeryToken()
+                                                            <input type="hidden" name="trackingId" value="@step.Id" />
+                                                            <input type="hidden" name="statusId" value="2" />
+                                                            <button type="submit" class="btn-prop-primary">Start Step</button>
+                                                        </form>
+                                                    }
+                                                    else if (step.StatusId == 2)
+                                                    {
+                                                        <form asp-action="UpdateTracking" method="post">
+                                                            @Html.AntiForgeryToken()
+                                                            <input type="hidden" name="trackingId" value="@step.Id" />
+                                                            <input type="hidden" name="statusId" value="3" />
+                                                            <button type="submit" class="btn-prop-primary">Complete Step</button>
+                                                        </form>
+                                                    }
+                                                }
 
-                                                        @Html.AntiForgeryToken()
-
-                                                        <input type="hidden"
-                                                               name="trackingId"
-                                                               value="@step.Id" />
-
-                                                        <button type="submit"
-                                                                class="btn-prop-primary">
-                                                            Complete Step
-                                                        </button>
-
-                                                    </form>
+                                                <small>
+                                                    Last updated: @step.UpdatedAt.ToString("dd MMM yyyy, hh:mm tt")
+                                                </small>
+                                                @if (step.History.Any())
+                                                {
+                                                    <details class="tracking-history-details">
+                                                        <summary>Update history (@step.History.Count)</summary>
+                                                        @foreach (var history in step.History.OrderByDescending(x => x.UpdatedAt))
+                                                        {
+                                                            <small>@(history.NewStatus?.Name ?? "Updated") · @history.UpdatedAt.ToString("dd MMM yyyy, hh:mm tt")</small>
+                                                        }
+                                                    </details>
                                                 }
 
                                             </div>

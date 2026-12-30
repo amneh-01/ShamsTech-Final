@@ -255,3 +255,44 @@
 .req-main > .container { width: 100%; max-width: 96rem; margin-left: auto; margin-right: auto; }
 .req-card { width: 100%; max-width: 100%; }
 
+.ai-diagnosis-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    width: 100%;
+    margin-top: 0.5rem;
+    padding: 1rem 1.75rem;
+    border: 1px solid rgba(227, 199, 102, 0.4);
+    border-radius: 1.15rem;
+    background: linear-gradient(135deg, #1f5c3e, #143d29);
+    color: #fff8e7;
+    font-family: Lexend, Inter, sans-serif;
+    font-size: 15.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.25s ease, transform 0.25s ease;
+}
+
+    .ai-diagnosis-btn:hover {
+        background: linear-gradient(135deg, #28704c, #1b4d35);
+        color: #fff8e7;
+        transform: translateY(-2px);
+    }
+
+    .ai-diagnosis-btn #ai-btn-text {
+        color: inherit;
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .ai-diagnosis-btn .icon {
+        width: 1.2rem;
+        height: 1.2rem;
+        color: inherit;
+    }
+
+    .ai-diagnosis-btn:focus-visible {
+        outline: 2px solid #c9a227;
+        outline-offset: 3px;
+    }

@@ -249,309 +249,171 @@
 </section>
 
 
-
-@* section Order  *@
-<section class="client-section" id="active-orders">
-<div class="head-row">
-<div>
-<p class="eyebrow">Order tracking</p>
-<h2 class="title display">My Active Orders &amp; Tracking</h2>
-<p style="margin-top:0.5rem;font-size:15px;color:rgba(22,33,27,.6);">Follow the status of your submitted installation, maintenance, cleaning, and custom service requests.</p>
-</div>
-<div>
-<a class="btn btn-gold display" href="/Customer/MyRequests">
-<span class="btn-label">
-<span>View All Submitted Requests</span>
-<span aria-hidden="true">View All Submitted Requests</span>
-</span>
-<svg class="icon"><use href="#i-arrow-up-right"></use></svg>
-</a>
-</div>
-</div>
-
-
-<div class="orders-grid" id="home-orders">
-
-    @if (latestActiveRequests.Any())
-    {
-        @foreach (var item in latestActiveRequests)
-        {
-            var offerCount = item.Offers?.Count ?? 0;
-            var inExecution = item.StatusId == 3 || item.StatusId == 4;
-
-            var title = item.RequestTypeId switch
-            {
-                1 => "Solar System Installation Request",
-                2 => "Solar Maintenance & Repair Request",
-                3 => "Solar Panel Cleaning Request",
-                4 => (item.Attachment?.Category ?? "Custom Solar Service") + " Request",
-                _ => (item.RequestType?.Name ?? "Service") + " Request"
-            };
-
-            var serviceAccentClass = item.RequestTypeId switch
-            {
-                1 => "service-installation",
-                2 => "service-maintenance",
-                3 => "service-cleaning",
-                4 => "service-other",
-                _ => "service-default"
-            };
-
-            var metric1Label = item.RequestTypeId switch
-            {
-                1 => "SYSTEM TYPE",
-                2 => "ISSUE REPORTED",
-                3 => "NUMBER OF PANELS",
-                _ => "SERVICE CATEGORY"
-            };
-
-            var metric1Value = item.RequestTypeId switch
-            {
-                1 => item.Attachment?.SystemType ?? "—",
-                2 => string.IsNullOrWhiteSpace(item.Attachment?.FaultDescription)
-                    ? (item.Description ?? "Maintenance issue")
-                    : item.Attachment!.FaultDescription!,
-                3 => item.Attachment?.NumberOfPanels?.ToString() ?? "—",
-                _ => item.Attachment?.Category ?? "Custom service"
-            };
-
-            var metric2Label = item.RequestTypeId switch
-            {
-                1 => "ROOF & PROPERTY",
-                2 => "PREFERRED VISIT",
-                3 => "PANEL CAPACITY",
-                _ => "REQUEST DETAILS"
-            };
-
-            var metric2Value = item.RequestTypeId switch
-            {
-                1 => item.Attachment?.RoofType ?? "—",
-                2 => item.Attachment?.Details ?? "Not specified",
-                3 => item.Attachment?.PanelCapacity.HasValue == true
-                    ? item.Attachment.PanelCapacity.Value.ToString("0.##") + " W per panel"
-                    : "—",
-                _ => item.Attachment?.Details ?? item.Description ?? "—"
-            };
-
-            var acceptedOffer = item.Offers?.FirstOrDefault(o => o.StatusId == 2);
-
-            <article class="submitted-req-card customer-home-request @serviceAccentClass">
-
-                <div class="sub-req-top">
-
-                    <div class="sub-req-title-group">
-
-                        <span class="sub-req-icon">
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                                @if (item.RequestTypeId == 3)
-                                {
-                                    <path d="M12 2.5C9.5 6.1 5.5 10.4 5.5 15a6.5 6.5 0 0 0 13 0c0-4.6-4-8.9-6.5-12.5Z" fill="none" stroke="currentColor" stroke-width="1.8" />
-                                }
-                                else if (item.RequestTypeId == 4)
-                                {
-                                    <circle cx="5" cy="12" r="1.7" fill="currentColor" />
-                                    <circle cx="12" cy="12" r="1.7" fill="currentColor" />
-                                    <circle cx="19" cy="12" r="1.7" fill="currentColor" />
-                                }
-                                else
-                                {
-                                    <use href="@(item.RequestTypeId == 1 ? "#i-zap" : item.RequestTypeId == 2 ? "#i-wrench" : "#i-settings")"></use>
-                                }
-                            </svg>
-                        </span>
-
-                        <div>
-                            <h2 class="display">@title</h2>
-
-                            <p class="sub-req-meta">
-                                Location: @item.Governorate
-                                • Submitted: @item.CreatedAt.ToString("dd MMM yyyy")
-                            </p>
-                        </div>
-
-                    </div>
-
-                    @if (inExecution)
-                    {
-                        <span class="sub-req-badge in-execution display">
-                            ● @item.Status?.Name
-                        </span>
-                    }
-                    else if (offerCount > 0)
-                    {
-                        <span class="sub-req-badge offers-ready display">
-                            ● @offerCount Offer(s) Received
-                        </span>
-                    }
-                    else
-                    {
-                        <span class="sub-req-badge offers-ready display">
-                            ● Open for Proposals
-                        </span>
-                    }
-
-                </div>
-
-                <div class="sub-req-metrics">
-
-                    <div class="metric-item">
-                        <span>@metric1Label</span>
-                        <strong class="display">@metric1Value</strong>
-                    </div>
-
-                    <div class="metric-item">
-                        <span>@metric2Label</span>
-                        <strong class="display">@metric2Value</strong>
-                    </div>
-
-                    <div class="metric-item">
-                        <span>CONTACT PHONE</span>
-                        <strong class="display">@item.ContactPhone</strong>
-                    </div>
-
-                </div>
-
-                <div class="sub-req-status-box">
-
-                    @if (inExecution)
-                    {
-                        <p>
-                            ✓ <strong>Status:</strong>
-                            Your offer has been accepted. The request is now in the service process.
-                        </p>
-
-                        @if (acceptedOffer?.Company?.Company?.CompanyName != null)
-                        {
-                            <p class="rec-highlight">
-                                ★ Assigned company: @acceptedOffer.Company.Company.CompanyName
-                            </p>
-                        }
-                    }
-                    else if (offerCount > 0)
-                    {
-                        <p>
-                            ⚡ <strong>Status:</strong>
-                            @offerCount offer(s) received from certified companies. Review and select.
-                        </p>
-                    }
-                    else
-                    {
-                        <p>
-                            ⌛ <strong>Status:</strong>
-                            Your request is waiting for certified companies to send their proposals.
-                        </p>
-                    }
-
-                </div>
-
-                <div class="sub-req-actions">
-
-                    @if (inExecution)
-                    {
-                        <a class="btn-track-work display"
-                           asp-controller="Customer"
-                           asp-action="RequestOffers"
-                           asp-route-id="@item.Id">
-                            <span>View Tracking</span>
-                        </a>
-                    }
-                    else
-                    {
-                        <a class="btn-compare-offers display"
-                           asp-controller="Customer"
-                           asp-action="RequestOffers"
-                           asp-route-id="@item.Id">
-                            <span>View Request</span>
-                            <svg class="icon">
-                                <use href="#i-arrow-right"></use>
-                            </svg>
-                        </a>
-                    }
-
-                </div>
-
-            </article>
-        }
-    }
-    else
-    {
-        <div class="customer-empty-state">
-            <h3>No active requests yet</h3>
-            <p>Your submitted service requests will appear here.</p>
-            <a href="/Customer/RequestSolar">Create a request</a>
-        </div>
-    }
-
-</div>
-
-</section>
-
-            @* section Marketplace *@
-            <section class="client-section market" id="used-marketplace">
+            @* section Order *@
+            <section class="client-section req-wrapper" id="active-orders">
 
                 <div class="head-row">
                     <div>
-                        <p class="eyebrow">Second-life solar</p>
-                        <h2 class="title display">Marketplace Listings</h2>
-                        <p style="margin-top:0.5rem;font-size:15px;color:rgba(22,33,27,.6);">
-                            Inspected second-hand solar parts from verified community members.
+                        <p class="eyebrow">Order tracking</p>
+
+                        <h2 class="title display">
+                            My Active Orders &amp; Tracking
+                        </h2>
+
+                        <p style="margin-top:8px; font-size:15px; color:rgba(22,33,27,.6);">
+                            Follow the status of your active service requests.
                         </p>
                     </div>
 
-                    <div>
-                        <a class="btn btn-gold display" href="/Customer/UsedMarket">
-                            <span class="btn-label">
-                                <span>View All Marketplace Items</span>
-                                <span aria-hidden="true">View All Marketplace Items</span>
-                            </span>
-                            <svg class="icon">
-                                <use href="#i-arrow-up-right"></use>
-                            </svg>
-                        </a>
-                    </div>
+                    <a class="btn btn-gold display"
+                       asp-controller="Customer"
+                       asp-action="MyRequests">
+                        <span class="btn-label">
+                            <span>View All Requests</span>
+                            <span aria-hidden="true">View All Requests</span>
+                        </span>
+                        <svg class="icon">
+                            <use href="#i-arrow-up-right"></use>
+                        </svg>
+                    </a>
                 </div>
 
-                <div class="track" id="client-track" style="padding-left:0;padding-right:0;">
+                <div class="submitted-requests-list home-active-requests"
+                     id="home-orders">
 
-                    @if (Model.LatestMarketplaceListings != null &&
-                         Model.LatestMarketplaceListings.Any())
+                    @if (latestActiveRequests.Any())
                     {
-                        @foreach (var item in Model.LatestMarketplaceListings)
+                        @foreach (var item in latestActiveRequests)
                         {
-                            <article class="mk-item-card">
+                            var offerCount = item.Offers?.Count ?? 0;
+                            var inExecution = item.StatusId == 3 || item.StatusId == 4;
 
-                                <div class="mk-item-img">
-                                    @if (item.Images != null && item.Images.Any())
+                            var acceptedOffer = item.Offers?
+                                .FirstOrDefault(o => o.StatusId == 2);
+
+                            var serviceClass = item.RequestTypeId switch
+                            {
+                                1 => "service-installation",
+                                2 => "service-maintenance",
+                                3 => "service-cleaning",
+                                4 => "service-other",
+                                _ => "service-default"
+                            };
+
+                            var title = item.RequestTypeId switch
+                            {
+                                1 => "Solar System Installation",
+                                2 => "Solar Maintenance & Repair",
+                                3 => "Solar Panel Cleaning",
+                                4 => item.Attachment?.Category ?? "Custom Service",
+                                _ => item.RequestType?.Name ?? "Solar Service"
+                            };
+
+                            <article class="submitted-req-card @serviceClass">
+
+                                <div class="sub-req-top">
+                                    <div class="sub-req-title-group">
+
+                                        <span class="sub-req-icon">
+                                            <svg class="icon">
+                                                <use href="@(item.RequestTypeId == 1
+                                                     ? "#i-zap"
+                                                     : item.RequestTypeId == 2
+                                                        ? "#i-wrench"
+                                                        : item.RequestTypeId == 3
+                                                            ? "#i-sun"
+                                                            : "#i-settings")">
+                                                </use>
+                                            </svg>
+                                        </span>
+
+                                        <div>
+                                            <h2 class="display">@title</h2>
+                                            <p class="sub-req-meta">
+                                                Request #@item.Id
+                                                · @item.CreatedAt.ToString("dd MMM yyyy")
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    @if (inExecution)
                                     {
-                                        <img src="@item.Images.First().ImagePath"
-                                             alt="@item.ItemName" />
+                                        <span class="sub-req-badge in-execution">
+                                            @item.Status?.Name
+                                        </span>
+                                    }
+                                    else if (offerCount > 0)
+                                    {
+                                        <span class="sub-req-badge offers-ready">
+                                            @offerCount Offer(s) Received
+                                        </span>
                                     }
                                     else
                                     {
-                                        <div class="ec-market-image-placeholder">
-                                            Solar Equipment
-                                        </div>
+                                        <span class="sub-req-badge pending-request">
+                                            Open for Proposals
+                                        </span>
                                     }
                                 </div>
 
-                                <h3 class="display">@item.ItemName</h3>
+                                <div class="sub-req-metrics">
+                                    <div class="metric-item">
+                                        <span>Governorate</span>
+                                        <strong>@item.Governorate</strong>
+                                    </div>
 
-                                <p class="mk-item-sub">
-                                    @item.Governorate ·
-                                    @(item.ItemCondition?.Name ?? "Condition not specified")
-                                </p>
+                                    <div class="metric-item">
+                                        <span>Request Type</span>
+                                        <strong>@item.RequestType?.Name</strong>
+                                    </div>
 
-                                <div class="mk-item-foot">
-                                    <strong class="mk-item-price">
-                                        @item.Price.ToString("N2") JOD
-                                    </strong>
+                                    <div class="metric-item">
+                                        <span>Offers Received</span>
+                                        <strong>@offerCount</strong>
+                                    </div>
+                                </div>
 
-                                    <a asp-controller="Customer"
-                                       asp-action="UsedListingDetails"
-                                       asp-route-id="@item.Id"
-                                       class="mk-view-btn">
-                                        View Details
-                                    </a>
+                                @if (inExecution &&
+                                     acceptedOffer?.Company?.Company?.CompanyName != null)
+                                {
+                                    <div class="sub-req-status-box">
+                                        <strong>Assigned Company:</strong>
+                                        @acceptedOffer.Company.Company.CompanyName
+                                    </div>
+                                }
+
+                                <div class="sub-req-actions">
+                                    <div class="sub-req-btn-group">
+
+                                        <a class="btn-req-outline"
+                                           asp-controller="Customer"
+                                           asp-action="MyRequests">
+                                            View Requests
+                                        </a>
+
+                                        @if (inExecution)
+                                        {
+                                            <a class="btn-track-work"
+                                               asp-controller="Customer"
+                                               asp-action="RequestOffers"
+                                               asp-route-id="@item.Id">
+                                                View Tracking
+                                            </a>
+                                        }
+                                        else if (offerCount > 0)
+                                        {
+                                            <a class="btn-compare-offers"
+                                               asp-controller="Customer"
+                                               asp-action="RequestOffers"
+                                               asp-route-id="@item.Id">
+                                                View Offers
+                                                <svg class="icon">
+                                                    <use href="#i-arrow-right"></use>
+                                                </svg>
+                                            </a>
+                                        }
+
+                                    </div>
                                 </div>
 
                             </article>
@@ -560,13 +422,124 @@
                     else
                     {
                         <div class="customer-empty-state">
-                            <p>Marketplace listings will appear here when available.</p>
-                            <a href="/Customer/UsedMarket">Browse marketplace</a>
+                            <h3>No active requests yet</h3>
+                            <p>Your submitted service requests will appear here.</p>
+
+                            <a class="btn-req-outline"
+                               asp-controller="Customer"
+                               asp-action="RequestSolar">
+                                Create a Request
+                            </a>
                         </div>
                     }
 
                 </div>
             </section>
+
+            @* CUSTOMER HOME - MARKETPLACE LISTINGS *@
+
+            <section class="client-section market" id="used-marketplace">
+
+                <div class="head-row">
+
+                    <div>
+                        <p class="eyebrow">Second-life solar</p>
+
+                        <h2 class="title display">Marketplace Listings</h2>
+
+                        <p style="margin-top:8px; font-size:15px; color:rgba(22,33,27,.6);">
+                            Inspected second-hand solar parts from verified community members.
+                        </p>
+                    </div>
+
+                    <a href="/Customer/UsedMarket"
+                       class="btn btn-gold display">
+
+                        
+                        <span>View All Marketplace Items</span>
+
+                        <svg class="icon">
+                            <use href="#i-arrow-up-right"></use>
+                        </svg>
+                    </a>
+
+                </div>
+
+                <div class="client-market-track-home">
+
+                    @if (Model.LatestMarketplaceListings != null &&
+                         Model.LatestMarketplaceListings.Any())
+                    {
+                        @foreach (var item in Model.LatestMarketplaceListings)
+                        {
+                            <a asp-controller="Customer"
+                               asp-action="UsedListingDetails"
+                               asp-route-id="@item.Id"
+                               class="client-market-card-home">
+
+                                <div class="client-market-image-wrapper-home">
+
+                                    @if (item.Images != null &&
+                                         item.Images.Any())
+                                    {
+                                        <img src="@item.Images.First().ImagePath"
+                                             alt="@item.ItemName"
+                                             class="client-market-image-home" />
+                                    }
+                                    else
+                                    {
+                                        <div class="client-market-placeholder-home">
+                                            <i class="bi bi-image"></i>
+                                        </div>
+                                    }
+
+                                    <span class="client-market-price-home">
+                                        @item.Price.ToString("N2") JOD
+                                    </span>
+
+                                </div>
+
+                                <div class="client-market-info-home">
+
+                                    <h3 class="client-market-title-home">
+                                        @item.ItemName
+                                    </h3>
+
+                                    <div class="client-market-meta-home">
+
+                                        <span class="client-market-condition-home">
+                                            <i class="bi bi-patch-check"></i>
+                                            @(item.ItemCondition?.Name ?? "Used")
+                                        </span>
+
+                                        <span class="client-market-location-home">
+                                            <i class="bi bi-geo-alt"></i>
+                                            @item.Governorate
+                                        </span>
+
+                                    </div>
+
+                                </div>
+
+                            </a>
+                        }
+                    }
+                    else
+                    {
+                        <div class="customer-empty-state">
+                            <p>Marketplace listings will appear here when available.</p>
+
+                            <a href="/Customer/UsedMarket">
+                                Browse marketplace
+                            </a>
+                        </div>
+                    }
+
+                </div>
+
+            </section>
+
+
 </div>
 </main>
 </div>

@@ -1,3 +1,195 @@
 @model ShamsTech.ViewModels.AdminDashboardViewModel
-@{ ViewData["Title"] = "Financial Reports"; var listingTotal = Model.ListingPayments.Where(x=>x.PaymentStatusId==2).Sum(x=>x.Amount); var subscriptionTotal = Model.SubscriptionPayments.Where(x=>x.PaymentStatusId==2).Sum(x=>x.Amount); }
-<header class="admin-topbar"><div><p class="admin-eyebrow">Revenue overview</p><h1>Financial Reports</h1><p>Review successful company subscription payments and marketplace listing fees.</p></div><span class="admin-date">@DateTime.Now.ToString("dd MMM yyyy")</span></header><div class="admin-content"><section class="admin-kpis finance-kpis"><article class="admin-kpi"><span class="admin-kpi-label">Total recorded revenue</span><strong class="admin-kpi-value">@((listingTotal+subscriptionTotal).ToString("N2")) JOD</strong><small class="admin-kpi-note">Successful payments only</small></article><article class="admin-kpi"><span class="admin-kpi-label">Company subscriptions</span><strong class="admin-kpi-value">@subscriptionTotal.ToString("N2") JOD</strong><small class="admin-kpi-note">Successful subscription payments</small></article><article class="admin-kpi"><span class="admin-kpi-label">Listing fees</span><strong class="admin-kpi-value">@listingTotal.ToString("N2") JOD</strong><small class="admin-kpi-note">Successful listing payments</small></article></section><section class="admin-panel"><div class="admin-panel-head"><div><h2>Payment ledger</h2><p>Real payment records from ListingPayments and SubscriptionPayments.</p></div></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Date</th><th>Payment type</th><th>Payer / listing</th><th>Reference</th><th>Status</th><th>Amount</th></tr></thead><tbody>@if(!Model.ListingPayments.Any() && !Model.SubscriptionPayments.Any()){<tr><td colspan="6" class="admin-empty">No payment records found.</td></tr>}else{foreach(var p in Model.ListingPayments){<tr><td>@(p.PaymentDate?.ToString("dd MMM yyyy") ?? "—")</td><td>Listing fee</td><td>@p.Listing.ItemName</td><td>@(p.PayPalOrderId ?? "—")</td><td><span class="admin-badge @(p.PaymentStatusId==2?"good":p.PaymentStatusId==3?"bad":"warn")">@p.PaymentStatus.Name</span></td><td>@p.Amount.ToString("N2") JOD</td></tr>}foreach(var p in Model.SubscriptionPayments){<tr><td>@(p.PaymentDate?.ToString("dd MMM yyyy") ?? "—")</td><td>Subscription</td><td>@p.Subscription.Plan.PlanName</td><td>—</td><td><span class="admin-badge @(p.PaymentStatusId==2?"good":p.PaymentStatusId==3?"bad":"warn")">@p.PaymentStatus.Name</span></td><td>@p.Amount.ToString("N2") JOD</td></tr>}}</tbody></table></div></section></div>
+
+@{
+    ViewData["Title"] = "Financial Reports";
+
+    var listingTotal = Model.ListingPayments
+        .Where(x => x.PaymentStatusId == 2)
+        .Sum(x => x.Amount);
+
+    var subscriptionTotal = Model.SubscriptionPayments
+        .Where(x => x.PaymentStatusId == 2)
+        .Sum(x => x.Amount);
+}
+
+<header class="admin-topbar">
+    <div>
+        <p class="admin-eyebrow">Revenue overview</p>
+        <h1>Financial Reports</h1>
+        <p>Review company subscription payments and marketplace listing fees.</p>
+    </div>
+
+    <span class="admin-date">
+        @DateTime.Now.ToString("dd MMM yyyy")
+    </span>
+</header>
+
+<div class="admin-content">
+
+    <section class="admin-kpis finance-kpis">
+
+        <article class="admin-kpi">
+            <span class="admin-kpi-label">Total recorded revenue</span>
+            <strong class="admin-kpi-value">
+                @((listingTotal + subscriptionTotal).ToString("N2")) JOD
+            </strong>
+            <small class="admin-kpi-note">Successful payments only</small>
+        </article>
+
+        <article class="admin-kpi">
+            <span class="admin-kpi-label">Company subscriptions</span>
+            <strong class="admin-kpi-value">
+                @subscriptionTotal.ToString("N2") JOD
+            </strong>
+            <small class="admin-kpi-note">Successful subscription payments</small>
+        </article>
+
+        <article class="admin-kpi">
+            <span class="admin-kpi-label">Listing fees</span>
+            <strong class="admin-kpi-value">
+                @listingTotal.ToString("N2") JOD
+            </strong>
+            <small class="admin-kpi-note">Successful listing payments</small>
+        </article>
+
+    </section>
+
+    <div class="admin-user-tabs" role="tablist" aria-label="Payment reports">
+        <button type="button" id="finance-tab-subscriptions" role="tab" aria-controls="finance-panel-subscriptions" aria-selected="true">
+            Subscription Payments <span>@Model.SubscriptionPayments.Count()</span>
+        </button>
+        <button type="button" id="finance-tab-market" role="tab" aria-controls="finance-panel-market" aria-selected="false">
+            Used Market Payments <span>@Model.ListingPayments.Count()</span>
+        </button>
+    </div>
+    <!-- Subscription Payments -->
+    <section class="admin-panel admin-user-panel" id="finance-panel-subscriptions" role="tabpanel" aria-labelledby="finance-tab-subscriptions">
+        <div class="admin-panel-head">
+            <div>
+                <h2>Subscription Payments</h2>
+                <p>Company subscription payment records.</p>
+            </div>
+        </div>
+
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Company</th>
+                        <th>Plan</th>
+                        <th>PayPal Reference</th>
+                        <th>Status</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (!Model.SubscriptionPayments.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="admin-empty">
+                                No subscription payments found.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var p in Model.SubscriptionPayments)
+                        {
+                            <tr>
+                                <td>@(p.PaymentDate?.ToString("dd MMM yyyy") ?? "—")</td>
+                                <td>@(p.Subscription?.Company?.CompanyName ?? "—")</td>
+                                <td>@(p.Subscription?.Plan?.PlanName ?? "—")</td>
+                                <td>@(p.PayPalOrderId ?? "—")</td>
+                                <td>
+                                    <span class="admin-badge @(p.PaymentStatusId == 2 ? "good" : p.PaymentStatusId == 3 ? "bad" : "warn")">
+                                        @p.PaymentStatus?.Name
+                                    </span>
+                                </td>
+                                <td>@p.Amount.ToString("N2") JOD</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Used Market Payments -->
+    <section class="admin-panel admin-user-panel" id="finance-panel-market" role="tabpanel" aria-labelledby="finance-tab-market" hidden>
+        <div class="admin-panel-head">
+            <div>
+                <h2>Used Market Payments</h2>
+                <p>Marketplace listing fee payment records.</p>
+            </div>
+        </div>
+
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Seller Name</th>
+                        <th>Listing</th>
+                        <th>PayPal Reference</th>
+                        <th>Status</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (!Model.ListingPayments.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="admin-empty">
+                                No listing payments found.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var p in Model.ListingPayments)
+                        {
+                            <tr>
+                                <td>@(p.PaymentDate?.ToString("dd MMM yyyy") ?? "—")</td>
+                                <td>@(p.Listing?.Customer?.FullName ?? p.Listing?.Company?.CompanyName ?? "—")</td>
+                                <td>@(p.Listing?.ItemName ?? "—")</td>
+                                <td>@(p.PayPalOrderId ?? "—")</td>
+                                <td>
+                                    <span class="admin-badge @(p.PaymentStatusId == 2 ? "good" : p.PaymentStatusId == 3 ? "bad" : "warn")">
+                                        @p.PaymentStatus?.Name
+                                    </span>
+                                </td>
+                                <td>@p.Amount.ToString("N2") JOD</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</div>
+<script>
+(function () {
+    const tabs = Array.from(document.querySelectorAll('[id^="finance-tab-"][role="tab"]'));
+    function selectTab(tab) {
+        tabs.forEach(function (item) {
+            const active = item === tab;
+            item.setAttribute('aria-selected', String(active));
+            document.getElementById(item.getAttribute('aria-controls')).hidden = !active;
+        });
+    }
+    tabs.forEach(function (tab, index) {
+        tab.addEventListener('click', function () { selectTab(tab); });
+        tab.addEventListener('keydown', function (event) {
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+            event.preventDefault();
+            const next = tabs[(index + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+            selectTab(next);
+            next.focus();
+        });
+    });
+}());
+</script>

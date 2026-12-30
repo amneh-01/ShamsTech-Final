@@ -5,6 +5,7 @@ using ShamsTech.Data;
 using ShamsTech.Models;
 using ShamsTech.ViewModels;
 using Microsoft.AspNetCore.Identity.UI.Services;
+using ShamsTech.Services;
 
 namespace ShamsTech.Controllers;
 
@@ -15,6 +16,8 @@ public class AccountController : Controller
     private readonly ApplicationDbContext _context;
     private readonly IWebHostEnvironment _environment;
     private readonly IEmailSender _emailSender;
+    private readonly INotificationService _notifications;
+    private readonly ILogger<AccountController> _logger;
 
     private static readonly string[] PublicRoles = { "Customer", "EnergyCompany", "Supplier" };
     private static readonly string[] AllowedLicenseExtensions = { ".pdf", ".jpg", ".jpeg", ".png" };
@@ -24,13 +27,18 @@ public class AccountController : Controller
         UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
         ApplicationDbContext context,
-        IWebHostEnvironment environment, IEmailSender emailSender)
+        IWebHostEnvironment environment,
+        IEmailSender emailSender,
+        INotificationService notifications,
+        ILogger<AccountController> logger)
     {
         _userManager = userManager;
         _signInManager = signInManager;
         _context = context;
         _environment = environment;
         _emailSender = emailSender;
+        _notifications = notifications;
+        _logger = logger;
     }
 
     [HttpGet]
@@ -43,12 +51,10 @@ public class AccountController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(
-    LoginViewModel model, string? returnUrl = null)
+     LoginViewModel model, string? returnUrl = null)
     {
         ViewData["ReturnUrl"] = returnUrl;
 
-        // Role is no longer selected during login
-        
         if (!ModelState.IsValid)
             return View(model);
 
@@ -77,10 +83,17 @@ public class AccountController : Controller
             var role = roles.FirstOrDefault(r =>
                 r == "Admin" || PublicRoles.Contains(r));
 
-            // Admin always goes to the Admin dashboard
+            // Admin
             if (role == "Admin")
                 return RedirectToAction("Dashboard", "Admin");
 
+            // Company accounts
+            if (role == "EnergyCompany" || role == "Supplier")
+            {
+                return RedirectToAction("Index", "CompanyAccess");
+            }
+
+            // Customer
             if (!string.IsNullOrWhiteSpace(returnUrl)
                 && Url.IsLocalUrl(returnUrl))
             {
@@ -232,6 +245,30 @@ public class AccountController : Controller
 
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
+
+            if (model.Role == "Customer" || model.Role == "EnergyCompany")
+            {
+                try
+                {
+                    var isCustomer = model.Role == "Customer";
+                    await _notifications.CreateForRoleAsync(
+                        "Admin",
+                        new NotificationDraft(
+                            isCustomer ? "New Customer Registered" : "New Energy Company Registration",
+                            isCustomer
+                                ? "A new customer account has been registered."
+                                : "A new energy company account is waiting for admin review.",
+                            "Info",
+                            "Accounts",
+                            RelatedEntityType: isCustomer ? "CustomerProfile" : "Company",
+                            ActionUrl: Url.Action("Users", "Admin"),
+                            EventKey: $"registration:{model.Role}:{user.Id}"));
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Account {UserId} was created, but the admin notification could not be saved.", user.Id);
+                }
+            }
 
             TempData["AccountMessage"] = model.Role == "Customer"
                 ? "Your account was created successfully. You can now log in."

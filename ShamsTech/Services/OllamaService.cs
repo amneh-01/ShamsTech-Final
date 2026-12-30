@@ -1,6 +1,6 @@
-﻿
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.AspNetCore.Http;
 
 namespace ShamsTech.Services
 {
@@ -13,17 +13,45 @@ namespace ShamsTech.Services
             _httpClient = httpClient;
         }
 
-        // General AI response 	للأسئلة العامة للذكاء الاصطناعي
+        public async Task<float[]?> EmbedAsync(string text, CancellationToken cancellationToken = default)
+        {
+            using var response = await _httpClient.PostAsJsonAsync("api/embed",
+                new { model = "bge-m3", input = text, keep_alive = "5m" }, cancellationToken);
+            response.EnsureSuccessStatusCode();
+            var result = await response.Content.ReadFromJsonAsync<EmbeddingResponse>(cancellationToken: cancellationToken);
+            return result?.Embeddings?.FirstOrDefault();
+        }
+
+        public async Task<float[][]> EmbedBatchAsync(string[] texts, CancellationToken token)
+        {
+            using var response = await _httpClient.PostAsJsonAsync("api/embed",
+                new { model = "bge-m3", input = texts, keep_alive = "5m" }, token);
+            response.EnsureSuccessStatusCode();
+            var result = await response.Content.ReadFromJsonAsync<EmbeddingResponse>(cancellationToken: token);
+            return result?.Embeddings ?? Array.Empty<float[]>();
+        }
+        private class EmbeddingResponse
+        {
+            public float[][]? Embeddings { get; set; }
+        }
+        // General AI response
         public async Task<string> GenerateResponseAsync(string prompt)
         {
             var request = new
             {
-                model = "qwen2.5:7b",
+                model = "gemma3:4b",
                 prompt = prompt,
-                stream = false
+                stream = false,
+                keep_alive = "15m",
+                options = new
+                {
+                    temperature = 0,
+                    num_predict = 200,
+                    num_ctx = 4096
+                }
             };
 
-            var response = await _httpClient.PostAsJsonAsync(
+            using var response = await _httpClient.PostAsJsonAsync(
                 "api/generate",
                 request
             );
@@ -36,7 +64,7 @@ namespace ShamsTech.Services
             return result?.Response ?? "No response received from AI.";
         }
 
-        // Analyze weather and generate solar maintenance advice   	لتحليل بيانات الطقس والغبار وإعطاء نصائح الطاقة الشمسية
+        // Analyze weather and generate solar maintenance advice
         public async Task<string> AnalyzeWeatherAsync(object weatherData)
         {
             var weatherJson = JsonSerializer.Serialize(weatherData);
@@ -96,9 +124,6 @@ Weather and air quality data:
 {{weatherJson}}
 """;
 
-
-
-
             var request = new
             {
                 model = "qwen2.5:7b",
@@ -107,7 +132,7 @@ Weather and air quality data:
                 stream = false
             };
 
-            var response = await _httpClient.PostAsJsonAsync(
+            using var response = await _httpClient.PostAsJsonAsync(
                 "api/generate",
                 request
             );
@@ -125,5 +150,113 @@ Weather and air quality data:
         {
             public string Response { get; set; } = string.Empty;
         }
+
+        // Analyze inverter photo using Ollama Vision
+        public async Task<InverterImageResult?> AnalyzeInverterImageAsync(
+            IFormFile photo)
+        {
+            using var memoryStream = new MemoryStream();
+
+            await photo.CopyToAsync(memoryStream);
+
+            string base64Image = Convert.ToBase64String(
+                memoryStream.ToArray());
+
+            var prompt = @"
+Analyze the uploaded image for ShamsTech.
+
+First, verify whether the image shows a solar inverter.
+
+The image must show enough of the actual inverter
+device to identify it as a solar inverter.
+
+A close-up of the error display alone is NOT acceptable.
+A screenshot, unrelated object, or blurry image is
+NOT acceptable.
+
+Choose exactly one imageStatus:
+
+- Valid: A solar inverter is clearly visible.
+- Blurry: The image is too blurry or unclear.
+- DisplayOnly: Only the display is visible, without
+  enough of the inverter device.
+- Unrelated: The image is not related to a solar inverter.
+- Uncertain: You cannot confidently identify the device.
+
+Only if imageStatus is Valid:
+Extract the visible brand, model and error code.
+
+Do not invent or guess any information.
+If a field is unreadable, return Unknown.
+An unfamiliar brand or model does not automatically
+make the image invalid.
+
+If imageStatus is not Valid, return Unknown
+for brand, model and errorCode.
+
+Return ONLY a valid JSON object:
+{
+    ""imageStatus"": ""Valid"",
+    ""brand"": ""Unknown"",
+    ""model"": ""Unknown"",
+    ""errorCode"": ""Unknown""
+}
+";
+
+            var request = new
+            {
+                model = "gemma3:4b",
+                prompt = prompt,
+                images = new[] { base64Image },
+                format = "json",
+                stream = false,
+                keep_alive = "15m",
+                options = new
+                {
+                    temperature = 0,
+                    num_predict = 100,
+                    num_ctx = 4096
+                }
+            };
+
+            using var response = await _httpClient.PostAsJsonAsync(
+                "api/generate",
+                request
+            );
+
+            if (!response.IsSuccessStatusCode)
+            {
+                string errorBody = await response.Content.ReadAsStringAsync();
+
+                throw new HttpRequestException(
+                    $"Ollama Error ({(int)response.StatusCode}): {errorBody}");
+            }
+
+            var result = await response.Content
+                .ReadFromJsonAsync<OllamaResponse>();
+
+            if (string.IsNullOrWhiteSpace(result?.Response))
+                return null;
+
+            return JsonSerializer.Deserialize<InverterImageResult>(
+                result.Response,
+                new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true
+                });
+        }
+
+        public class InverterImageResult
+        {
+            public string ImageStatus { get; set; } = "Uncertain";
+
+            public string? Brand { get; set; } = "Unknown";
+
+            public string? Model { get; set; } = "Unknown";
+
+            public string? ErrorCode { get; set; } = "Unknown";
+        }
     }
 }
+
+

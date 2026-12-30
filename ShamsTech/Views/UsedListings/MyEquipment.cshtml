@@ -89,18 +89,6 @@
                     </div>
                     <div class="market-head-actions">
                         <button class="add-item-trigger display" id="open-add-item-modal" type="button"><span aria-hidden="true">＋</span> Add Item</button>
-                        @if (User.IsInRole("Customer"))
-                        {
-                            <a class="btn btn-gold display" href="/Customer/HistoryArchives">
-                                History & Archives (Sales History)
-                            </a>
-                        }
-                        else if (User.IsInRole("EnergyCompany"))
-                        {
-                            <a class="btn btn-gold display" href="/EnergyCompany/HistoryArchives">
-                                History & Archives (Sales History)
-                            </a>
-                        }
                     </div>
                 </div>
                 <div class="req-toast display" id="market-action-toast" style="margin-bottom:1.25rem;"></div>

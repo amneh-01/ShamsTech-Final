@@ -67,12 +67,12 @@
 
                         @if (TempData["ProfileSuccess"] != null)
                         {
-                            <p class="pf-msg">@TempData["ProfileSuccess"]</p>
+                            <p class="pf-msg" data-customer-toast="success">@TempData["ProfileSuccess"]</p>
                         }
 
                         @if (TempData["ProfileError"] != null)
                         {
-                            <p class="pf-msg">@TempData["ProfileError"]</p>
+                            <p class="pf-msg" data-customer-toast="error">@TempData["ProfileError"]</p>
                         }
 
                         <div class="pf-grid">

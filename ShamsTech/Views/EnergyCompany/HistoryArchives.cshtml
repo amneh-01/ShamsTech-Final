@@ -8,283 +8,417 @@
                 ?? new List<ShamsTech.Models.UsedListing>();
 
     int companyId = ViewBag.CompanyId;
+
+    var evaluations = ViewBag.Evaluations as
+        Dictionary<int, ShamsTech.Models.CompanyEvaluation>
+        ?? new Dictionary<int, ShamsTech.Models.CompanyEvaluation>();
+
+    var requests = Model?.ToList()
+                   ?? new List<ShamsTech.Models.ServiceRequest>();
 }
 
 @section Styles {
     <link asp-append-version="true" href="~/css/my_requests.css" rel="stylesheet" />
+
+    <style>
+        .history-main-switcher {
+            display: flex;
+            width: 100%;
+            gap: 14px;
+            margin: 20px 0;
+        }
+
+        .history-main-tab {
+            flex: 1;
+            min-width: 0;
+            min-height: 50px;
+            justify-content: center;
+            padding: 10px 20px;
+            white-space: nowrap;
+            font-size: 14px;
+        }
+
+        .company-history-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 20px;
+            border-radius: 14px;
+        }
+
+        .company-history-table {
+            width: 100%;
+            min-width: 1050px;
+            border-collapse: collapse;
+            background: #fff;
+        }
+
+            .company-history-table th {
+                padding: 16px 14px;
+                text-align: left;
+                white-space: nowrap;
+                color: var(--forest);
+                font-size: 12px;
+                font-weight: 700;
+                letter-spacing: .04em;
+                background: #f5f5ef;
+                border-bottom: 1px solid #e8e8df;
+            }
+
+            .company-history-table td {
+                padding: 16px 14px;
+                color: #39463d;
+                font-size: 13px;
+                vertical-align: middle;
+                border-bottom: 1px solid #eeeeea;
+            }
+
+            .company-history-table tbody tr:hover {
+                background: #fafbf8;
+            }
+
+        .history-customer-name {
+            color: var(--forest);
+            font-weight: 700;
+        }
+
+        .history-service-type {
+            font-weight: 600;
+            color: var(--forest);
+        }
+
+        .history-rating {
+            color: #d49a24;
+            white-space: nowrap;
+            font-size: 20px;
+            letter-spacing: 2px;
+            line-height: 1.4;
+        }
+
+        .history-rating-number {
+            display: block;
+            color: #6b756d;
+            font-size: 11px;
+            letter-spacing: 0;
+            margin-top: 3px;
+        }
+
+        .history-review {
+            max-width: 240px;
+            min-width: 150px;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            line-height: 1.5;
+        }
+
+        .history-pdf-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 13px;
+            border-radius: 9px;
+            background: #f5f1e7;
+            color: var(--forest);
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+            .history-pdf-link:hover {
+                background: #eee5d1;
+                color: var(--forest);
+            }
+
+        .history-no-data {
+            color: #929991;
+            font-size: 12px;
+        }
+
+        .history-delete-btn {
+            white-space: nowrap;
+        }
+
+        @@media (max-width: 700px) {
+            .history-main-switcher {
+                gap: 8px;
+            }
+
+            .history-main-tab {
+                padding: 12px 8px;
+                font-size: 12px;
+            }
+        }
+    </style>
 }
-
-
-
 
 <div class="req-wrapper">
     <main class="requests-main">
         <div class="container">
+
             <div style="max-width:58rem;margin:0 auto 1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
                 <a class="btn-req-outline display"
                    href="/EnergyCompany/Proposals"
                    style="border-radius:999px;">
-                    <svg class="icon" style="width:1rem;height:1rem;color:var(--gold);"><use href="#i-arrow-left"></use></svg>
+                    <svg class="icon" style="width:1rem;height:1rem;color:var(--gold);">
+                        <use href="#i-arrow-left"></use>
+                    </svg>
                     <span>Back to Active Requests</span>
                 </a>
-                <a class="btn-req-outline display" href="/Customer/UsedMarket" style="border-radius:999px;">
-                    <svg class="icon" style="width:1rem;height:1rem;color:var(--gold);"><use href="#i-box"></use></svg>
+
+                <a class="btn-req-outline display"
+                   href="/Customer/UsedMarket"
+                   style="border-radius:999px;">
+                    <svg class="icon" style="width:1rem;height:1rem;color:var(--gold);">
+                        <use href="#i-box"></use>
+                    </svg>
                     <span>Go to Used Marketplace</span>
                 </a>
             </div>
+
             <div class="requests-frame-card">
+
                 <div class="requests-header">
                     <h1 class="display">History &amp; Archives</h1>
-                    <p>Unified archive of <strong id="hist-user-name">your</strong>’s past service requests, completed solar projects, and second-life equipment sales &amp; listings.</p>
+                    <p>
+                        Unified archive of <strong id="hist-user-name">your</strong>’s
+                        past service requests, completed solar projects, and
+                        second-life equipment sales &amp; listings.
+                    </p>
                 </div>
-                <div aria-label="History &amp; Archives Tabs" class="history-main-switcher" role="tablist">
-                    <button class="history-main-tab display active" id="main-tab-requests" role="tab" type="button">
-                        <svg class="icon"><use href="#i-zap"></use></svg>
+
+                <div aria-label="History &amp; Archives Tabs"
+                     class="history-main-switcher"
+                     role="tablist">
+
+                    <button class="history-main-tab display active"
+                            id="main-tab-requests"
+                            role="tab"
+                            type="button">
+
+                        <svg class="icon">
+                            <use href="#i-zap"></use>
+                        </svg>
+
                         <span>Requests History</span>
+
                         <span class="history-tab-count" id="count-badge-requests">
-                            @(Model?.Count() ?? 0)
+                            @requests.Count
                         </span>
                     </button>
-                    <button class="history-main-tab display" id="main-tab-sales" role="tab" type="button">
-                        <svg class="icon"><use href="#i-box"></use></svg>
+
+                    <button class="history-main-tab display"
+                            id="main-tab-sales"
+                            role="tab"
+                            type="button">
+
+                        <svg class="icon">
+                            <use href="#i-box"></use>
+                        </svg>
+
                         <span>Sales History</span>
-                        <span class="history-tab-count" id="count-badge-sales"> @sales.Count  </span>
+
+                        <span class="history-tab-count" id="count-badge-sales">
+                            @sales.Count
+                        </span>
                     </button>
                 </div>
+
                 <div class="req-toast display" id="history-toast"></div>
+
+                <!-- Requests History -->
                 <div id="panel-requests-history" role="tabpanel">
+
+                    <div class="company-history-table-wrap">
+
+                        @if (requests.Any())
+                        {
+                            <table class="company-history-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Customer</th>
+                                        <th>Service Type</th>
+                                        <th>Request Date</th>
+                                        <th>Customer Rating</th>
+                                        <th>Customer Review</th>
+                                        <th>Company Proposal</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    @foreach (var item in requests)
+                                    {
+                                        var companyOffer = item.Offers?
+                                            .FirstOrDefault(o =>
+                                                o.CompanyId == companyId &&
+                                                o.StatusId == 1001 &&
+                                                !o.IsHiddenFromCompanyHistory);
+
+                                        evaluations.TryGetValue(item.Id, out var evaluation);
+
+                                        var serviceName = item.RequestType?.Name;
+
+                                        if (string.IsNullOrWhiteSpace(serviceName))
+                                        {
+                                            serviceName = item.RequestTypeId switch
+                                            {
+                                                1 => "Installation",
+                                                2 => "Maintenance",
+                                                3 => "Cleaning",
+                                                4 => "Other Service",
+                                                _ => "Service"
+                                            };
+                                        }
+
+                                        <tr>
+                                            <td>
+                                                <span class="history-customer-name">
+                                                    @(item.Customer?.FullName ?? "Customer")
+                                                </span>
+                                            </td>
+
+                                            <td>
+                                                <span class="history-service-type">
+                                                    @serviceName
+                                                </span>
+                                            </td>
+
+                                            <td>
+                                                @item.CreatedAt.ToString("dd MMM yyyy")
+                                            </td>
+
+                                            <td>
+                                                @if (evaluation != null)
+                                                {
+                                                    <div class="history-rating"
+                                                         title="@evaluation.Rating out of 5">
+
+                                                        @for (int star = 1; star <= 5; star++)
+                                                        {
+                                                            if (star <= evaluation.Rating)
+                                                            {
+                                                                <span>★</span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span style="color:#deded8;">★</span>
+                                                            }
+                                                        }
+                                                    </div>
+
+                                                    <span class="history-rating-number">
+                                                        @evaluation.Rating / 5
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="history-no-data">
+                                                        Not rated
+                                                    </span>
+                                                }
+                                            </td>
+
+                                            <td>
+                                                @if (evaluation != null &&
+                                                     !string.IsNullOrWhiteSpace(evaluation.Comment))
+                                                {
+                                                    <div class="history-review">
+                                                        @evaluation.Comment
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <span class="history-no-data">
+                                                        No review
+                                                    </span>
+                                                }
+                                            </td>
+
+                                            <td>
+                                                @if (companyOffer != null &&
+                                                     !string.IsNullOrWhiteSpace(companyOffer.FileOffer))
+                                                {
+                                                    <a class="history-pdf-link"
+                                                       asp-controller="EnergyCompany"
+                                                       asp-action="DownloadProposal"
+                                                       asp-route-id="@companyOffer.Id"
+                                                       target="_blank"
+                                                       rel="noopener">
+
+                                                        <span>View PDF</span>
+                                                    </a>
+                                                }
+                                                else
+                                                {
+                                                    <span class="history-no-data">
+                                                        No file
+                                                    </span>
+                                                }
+                                            </td>
+
+                                            <td>
+                                                <form asp-controller="EnergyCompany"
+                                                      asp-action="HideRequestFromHistory"
+                                                      method="post"
+                                                      class="cancel-request-form">
+
+                                                    @Html.AntiForgeryToken()
+
+                                                    <input type="hidden"
+                                                           name="id"
+                                                           value="@item.Id" />
+
+                                                    <button type="submit"
+                                                            class="btn-req-outline display cancel-request-btn history-delete-btn"
+                                                            onclick="return confirm('Are you sure you want to remove this request from your history?');">
+                                                        Delete
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+
+                            </table>
+                        }
+                        else
+                        {
+                            <div class="customer-empty-state">
+                                <h3>No archived requests</h3>
+                                <p>Completed requests will appear here.</p>
+                            </div>
+                        }
+
+                    </div>
+                </div>
+
+                <!-- Sales History -->
+                <div id="panel-sales-history" role="tabpanel" style="display:none;">
+
                     <div class="requests-filter-bar" style="margin-top:0.5rem;">
                         <div class="requests-tabs">
-                            @*  ازرار الفلتره بالهستوري*@
-                            <button class="req-filter-tab display"
+
+                            <button class="req-filter-tab display active"
                                     data-sales-subfilter="all"
-                                    id="tab-mk-all"
                                     type="button">
                                 All Sales &amp; Listings (@sales.Count)
                             </button>
 
                             <button class="req-filter-tab display"
                                     data-sales-subfilter="SOLD"
-                                    id="tab-mk-sold"
                                     type="button">
                                 Sold Items (@sales.Count(x => x.StatusId == 4))
                             </button>
 
                             <button class="req-filter-tab display"
                                     data-sales-subfilter="DELETED"
-                                    id="tab-mk-deleted"
                                     type="button">
                                 Deleted Listings (@sales.Count(x => x.StatusId == 5))
                             </button>
+
                         </div>
                     </div>
-                    @* لنلف ع الطلبات ونعرض الي حالته كنسل وكومبليت*@
-                    <div class="submitted-requests-list" id="requests-history-list">
 
-                        @if (Model != null && Model.Any())
-                        {
-       
-                            @foreach (var item in Model)
-                            {
-                                var isCompleted = true;
-
-                                var offerCount = item.Offers?.Count ?? 0;
-
-                                var title = item.RequestTypeId switch
-                                {
-                                    1 => "Solar System Installation Request",
-                                    2 => "Solar Maintenance & Repair Request",
-                                    3 => "Solar Panel Cleaning Request",
-                                    4 => (item.Attachment?.Category ?? "Custom Solar Service") + " Request",
-                                    _ => (item.RequestType?.Name ?? "Service") + " Request"
-                                };
-
-                                var serviceAccentClass = item.RequestTypeId switch
-                                {
-                                    1 => "service-installation",
-                                    2 => "service-maintenance",
-                                    3 => "service-cleaning",
-                                    4 => "service-other",
-                                    _ => "service-default"
-                                };
-
-                                var iconName = item.RequestTypeId switch
-                                {
-                                    1 => "#i-zap",
-                                    2 => "#i-wrench",
-                                    3 => "#i-sun",
-                                    _ => "#i-settings"
-                                };
-
-                                var metric1Label = item.RequestTypeId switch
-                                {
-                                    1 => "SYSTEM TYPE",
-                                    2 => "ISSUE REPORTED",
-                                    3 => "NUMBER OF PANELS",
-                                    _ => "SERVICE CATEGORY"
-                                };
-
-                                var metric1Value = item.RequestTypeId switch
-                                {
-                                    1 => item.Attachment?.SystemType ?? "—",
-                                    2 => string.IsNullOrWhiteSpace(item.Attachment?.FaultDescription)
-                                        ? (item.Description ?? "Maintenance issue")
-                                        : item.Attachment!.FaultDescription!,
-                                    3 => item.Attachment?.NumberOfPanels?.ToString() ?? "—",
-                                    _ => item.Attachment?.Category ?? "Custom service"
-                                };
-
-                                var metric2Label = item.RequestTypeId switch
-                                {
-                                    1 => "ROOF & PROPERTY",
-                                    2 => "PREFERRED VISIT",
-                                    3 => "PANEL CAPACITY",
-                                    _ => "REQUEST DETAILS"
-                                };
-
-                                var metric2Value = item.RequestTypeId switch
-                                {
-                                    1 => item.Attachment?.RoofType ?? "—",
-                                    2 => item.Attachment?.Details ?? "Not specified",
-                                    3 => item.Attachment?.PanelCapacity.HasValue == true
-                                        ? item.Attachment.PanelCapacity.Value.ToString("0.##") + " W per panel"
-                                        : "—",
-                                    _ => string.IsNullOrWhiteSpace(item.Attachment?.Details)
-                                        ? (item.Description ?? "—")
-                                        : item.Attachment!.Details!
-                                };
-
-                                var acceptedOffer = item.Offers?
-                               .FirstOrDefault(o =>
-                                o.StatusId == 2 &&
-                                o.CompanyId == companyId);
-
-                                <article class="submitted-req-card @serviceAccentClass"
-                                         data-status="@(isCompleted ? "COMPLETED" : "CANCELLED")">
-
-                                    <div class="sub-req-top">
-                                        <div class="sub-req-title-group">
-
-                                            <span class="sub-req-icon">
-                                                <svg class="icon">
-                                                    <use href="@iconName"></use>
-                                                </svg>
-                                            </span>
-
-                                            <div>
-                                                <h2 class="display">@title</h2>
-
-                                                <p class="sub-req-meta">
-                                                    ID: #REQ-@item.CreatedAt.ToString("yyyy")-@item.Id.ToString("D4")
-                                                    • Location: @item.Governorate
-                                                    • Submitted: @item.CreatedAt.ToString("dd MMM yyyy")
-                                                </p>
-                                            </div>
-                                        </div>
-
-                                        @if (isCompleted)
-                                        {
-                                            <span class="sub-req-badge offers-ready display">
-                                                ● Completed
-                                            </span>
-                                        }
-                                        else
-                                        {
-                                            <span class="sub-req-badge cancelled-badge display">
-                                                ● Cancelled
-                                            </span>
-                                        }
-                                    </div>
-
-                                    <div class="sub-req-metrics">
-
-                                        <div class="metric-item">
-                                            <span>@metric1Label</span>
-                                            <strong class="display">@metric1Value</strong>
-                                        </div>
-
-                                        <div class="metric-item">
-                                            <span>@metric2Label</span>
-                                            <strong class="display">@metric2Value</strong>
-                                        </div>
-
-                                        <div class="metric-item">
-                                            <span>CONTACT PHONE</span>
-                                            <strong class="display">@item.ContactPhone</strong>
-                                        </div>
-
-                                    </div>
-
-                                    <div class="sub-req-status-box">
-
-                                        @if (isCompleted)
-                                        {
-                                            <p>
-                                                ✓ <strong>Status:</strong>
-                                                This service request has been completed successfully.
-                                            </p>
-
-                                            @if (acceptedOffer?.Company?.Company?.CompanyName != null)
-                                            {
-                                                <p class="rec-highlight">
-                                                    ★ Assigned company: @acceptedOffer.Company.Company.CompanyName
-                                                </p>
-                                            }
-                                        }
-                                        else
-                                        {
-                                            <p>
-                                                ✕ <strong>Status:</strong>
-                                                This service request has been cancelled.
-                                            </p>
-                                        }
-
-                                    </div>
-
-                                    <div class="sub-req-actions">
-
-            
-                                        <form asp-controller="EnergyCompany"
-                                              asp-action="HideRequestFromHistory"
-                                              method="post"
-                                              class="cancel-request-form">
-
-                                            @Html.AntiForgeryToken()
-
-                                            <input type="hidden" name="id" value="@item.Id" />
-
-                                            <button type="submit"
-                                                    class="btn-req-outline display cancel-request-btn"
-                                                    onclick="return confirm('Are you sure you want to remove this request from your history?');">
-                                                Delete
-                                            </button>
-                                        </form>
-
-                                    </div>
-
-                                </article>
-                            }
-
-                        }
-                        else
-                        {
-                            <div class="customer-empty-state">
-                                <h3>No archived requests</h3>
-                                <p>Completed or cancelled requests will appear here.</p>
-                            </div>
-                        }
-
-                    </div>
-
-                </div>
-                <div id="panel-sales-history" role="tabpanel" style="display:none;">
-                    <div class="requests-filter-bar" style="margin-top:0.5rem;">
-                        <div class="requests-tabs">
-                            <button class="req-filter-tab display active" data-sales-subfilter="all" id="tab-mk-all" type="button">All Sales &amp; Listings (0)</button>
-                            <button class="req-filter-tab display" data-sales-subfilter="SOLD" id="tab-mk-sold" type="button">Sold Items (0)</button>
-                            <button class="req-filter-tab display" data-sales-subfilter="DELETED" id="tab-mk-deleted" type="button">Deleted Listings (0)</button>
-                        </div>
-                    </div>
                     <div class="submitted-requests-list" id="market-history-list">
 
                         @if (sales.Any())
@@ -349,7 +483,9 @@
 
                                             @Html.AntiForgeryToken()
 
-                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <input type="hidden"
+                                                   name="id"
+                                                   value="@item.Id" />
 
                                             <button type="submit"
                                                     class="btn-req-outline display cancel-request-btn"
@@ -374,34 +510,21 @@
 
                     </div>
                 </div>
+
                 <p class="requests-footnote">
-                    💡 Completed requests, cancelled orders, sold items, and deleted listings are permanently archived here. You can delete any record from your history at any time.
+                    💡 Completed requests, sold items, and deleted listings are
+                    permanently archived here. You can delete any record from
+                    your history at any time.
                 </p>
+
             </div>
         </div>
     </main>
-    <div aria-hidden="true" class="req-modal-backdrop" id="hist-delete-modal-backdrop">
-        <div aria-labelledby="hist-delete-title" aria-modal="true" class="req-modal-card confirm-card" role="dialog">
-            <div class="confirm-icon-circle">🗑</div>
-            <h2 class="display" id="hist-delete-title" style="font-size:1.35rem;font-weight:700;color:var(--forest);">Delete from History?</h2>
-            <p style="margin-top:0.45rem;font-size:13.5px;color:rgba(22,33,27,0.68);line-height:1.55;">
-                Are you sure you want to permanently remove <strong id="hist-delete-item-name" style="color:var(--forest);">this record</strong> from your History &amp; Archives?
-            </p>
-            <div class="confirm-modal-actions">
-                <button class="btn-danger-solid display" id="hist-confirm-delete-btn" type="button">
-                    <span>Yes, Delete</span>
-                </button>
-                <button class="btn-req-outline display" id="hist-cancel-delete-btn" style="justify-content:center;" type="button">
-                    <span>No, Cancel</span>
-                </button>
-            </div>
-        </div>
-    </div>
+
 </div>
 
 @section Scripts {
     <script>
-      
         document.addEventListener("DOMContentLoaded", function () {
 
             // Main tabs
@@ -411,7 +534,6 @@
             const requestsPanel = document.getElementById("panel-requests-history");
             const salesPanel = document.getElementById("panel-sales-history");
 
-            // Check that all main elements exist
             if (requestsTab && salesTab && requestsPanel && salesPanel) {
 
                 requestsTab.addEventListener("click", function () {
@@ -429,51 +551,36 @@
                     salesPanel.style.display = "block";
                     requestsPanel.style.display = "none";
                 });
+
                 requestsTab.click();
             }
-        
-                    
-
-            // Requests filters
-            const requestFilters = document.querySelectorAll<HTMLElement>("[data-req-subfilter]");
-            const requestCards = document.querySelectorAll<HTMLElement>(
-                "#requests-history-list .submitted-req-card"
-            );
-
-            requestFilters.forEach(button => {
-                button.addEventListener("click", function () {
-
-                    requestFilters.forEach(btn => btn.classList.remove("active"));
-                    button.classList.add("active");
-
-                    const filter = button.dataset.reqSubfilter;
-
-                    requestCards.forEach(card => {
-                        const status = card.dataset.status;
-
-                        if (filter === "all" || filter === status) {
-                            card.style.display = "";
-                        } else {
-                            card.style.display = "none";
-                        }
-                    });
-                });
-            });
 
             // Sales filters
-            const salesFilters = document.querySelectorAll("[data-sales-subfilter]");
+            const salesPanelElement = document.getElementById("panel-sales-history");
 
-            salesFilters.forEach(button => {
-                button.addEventListener("click", function () {
+            if (salesPanelElement) {
+                const salesFilters = salesPanelElement.querySelectorAll("[data-sales-subfilter]");
+                const salesCards = salesPanelElement.querySelectorAll(
+                    "#market-history-list .submitted-req-card"
+                );
 
-                    salesFilters.forEach(btn => btn.classList.remove("active"));
-                    button.classList.add("active");
+                salesFilters.forEach(button => {
+                    button.addEventListener("click", function () {
 
-                    // Sales data is not connected to the database yet.
+                        salesFilters.forEach(btn => btn.classList.remove("active"));
+                        button.classList.add("active");
+
+                        const filter = button.dataset.salesSubfilter;
+
+                        salesCards.forEach(card => {
+                            const status = card.dataset.status;
+
+                            card.style.display =
+                                filter === "all" || filter === status ? "" : "none";
+                        });
+                    });
                 });
-            });
-
+            }
         });
-
     </script>
 }

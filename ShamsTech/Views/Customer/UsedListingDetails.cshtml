@@ -2,163 +2,165 @@
 
 @{
     Layout = "~/Views/Shared/_CustomerLayout.cshtml";
-    ViewData["Title"] = "Equipment Details";
+    ViewData["Title"] = Model.ItemName;
 
-    var phone = (Model.ContactPhone ?? "").Trim();
-    var whatsappNumber = new string(phone.Where(char.IsDigit).ToArray());
-
-    if (whatsappNumber.StartsWith("0"))
-    {
-        whatsappNumber = "962" + whatsappNumber.Substring(1);
-    }
+    var images = Model.Images?.ToList();
+    var mainImage = images?.FirstOrDefault()?.ImagePath;
 
     var sellerName = Model.Customer?.FullName
         ?? Model.Company?.CompanyName
         ?? "Seller";
 
-    var sellerType = Model.Company != null
+    var sellerType = Model.CompanyId != null
         ? "Company Seller"
         : "Individual Seller";
 
-    var images = Model.Images?.ToList();
+    var phone = (Model.ContactPhone ?? "").Trim();
+
+    var whatsappNumber =
+        System.Text.RegularExpressions.Regex.Replace(phone, @"\D", "");
+
+    if (whatsappNumber.StartsWith("00"))
+    {
+        whatsappNumber = whatsappNumber.Substring(2);
+    }
+
+    if (whatsappNumber.StartsWith("07"))
+    {
+        whatsappNumber = "962" + whatsappNumber.Substring(1);
+    }
 }
 
 @section Styles {
-    <link rel="stylesheet" href="~/css/market_item.css" />
+    <link rel="stylesheet"
+          href="~/css/market_item.css"
+          asp-append-version="true" />
 }
 
-<main class="item-page-main">
-    <div class="container">
+<div class="product-details-page">
 
-        <div class="item-breadcrumb-row">
-            <a asp-controller="Customer"
-               asp-action="UsedMarket"
-               class="back-market-link">
-                ← Back to Used Market
-            </a>
+    <a asp-controller="Customer"
+       asp-action="UsedMarket"
+       class="product-back">
+        <i class="bi bi-arrow-left"></i>
+        Back to Marketplace
+    </a>
 
-        </div>
+    <div class="product-details-layout">
 
-        <div class="equipment-details-layout">
+        <!-- Product Gallery -->
+        <div class="equipment-gallery">
 
-            <!-- Left: Product Images -->
-            <div class="equipment-gallery">
+            <div class="equipment-main-image">
 
-                <div class="equipment-main-image">
-
-                    @if (images != null && images.Count > 0)
-                    {
-                        <img id="mainProductImage"
-                             src="@images[0].ImagePath"
-                             alt="@Model.ItemName" />
-                    }
-                    else
-                    {
-                        <div class="equipment-placeholder">
-                            No image available
-                        </div>
-                    }
-
-                    <span class="equipment-condition">
-                        @(Model.ItemCondition?.Name ?? "Not specified")
-                    </span>
-
-                </div>
-
-                @if (images != null && images.Count > 1)
+                @if (!string.IsNullOrEmpty(mainImage))
                 {
-                    <div class="equipment-thumbnails">
-
-                        @for (int i = 0; i < images.Count; i++)
-                        {
-                            <button type="button"
-                                    class="equipment-thumb @(i == 0 ? "active" : "")"
-                                    data-image="@images[i].ImagePath"
-                                    aria-label="View image @(i + 1)">
-
-                                <img src="@images[i].ImagePath"
-                                     alt="@Model.ItemName" />
-
-                            </button>
-                        }
-
-                    </div>
+                    <img id="mainProductImage"
+                         src="@mainImage"
+                         alt="@Model.ItemName" />
                 }
 
             </div>
 
-            <!-- Right: Equipment Information -->
-            <div class="equipment-info">
+            @if (images != null && images.Any())
+            {
+                <div class="equipment-thumbnails">
 
-                <span class="equipment-category">
-                    USED SOLAR EQUIPMENT
-                </span>
+                    @foreach (var image in images)
+                    {
+                        <button type="button"
+                                class="equipment-thumb"
+                                data-image="@image.ImagePath">
 
-                <h1 class="equipment-title">
-                    @Model.ItemName
-                </h1>
+                            <img src="@image.ImagePath"
+                                 alt="@Model.ItemName" />
 
-                <p class="equipment-location">
-                    <i class="bi bi-geo-alt-fill"></i>
-                    @Model.Governorate
-                </p>
+                        </button>
+                    }
 
-                <div class="equipment-specs">
+                </div>
+            }
 
-                    <h3>Product Details</h3>
+        </div>
 
-                    <div class="equipment-spec-row">
+        <!-- Product Information -->
+        <div class="equipment-info">
+
+            <h1 class="equipment-title">
+                @Model.ItemName
+            </h1>
+
+            <div class="equipment-location">
+                <i class="bi bi-geo-alt-fill"></i>
+                <span>@Model.Governorate, Jordan</span>
+            </div>
+
+            <div class="equipment-price">
+                @Model.Price.ToString("0.##") JOD
+            </div>
+
+            <!-- Specifications -->
+            <div class="equipment-specs">
+
+                <div class="equipment-spec-row">
+                    <i class="bi bi-calendar3"></i>
+
+                    <div>
                         <span>Usage Period</span>
-                        <strong>@(Model.UsagePeriod ?? "Not specified")</strong>
+                        <strong>@Model.UsagePeriod</strong>
                     </div>
+                </div>
 
-                    <div class="equipment-spec-row">
+                <div class="equipment-spec-row">
+                    <i class="bi bi-shield-check"></i>
+
+                    <div>
                         <span>Condition</span>
-                        <strong>@(Model.ItemCondition?.Name ?? "Not specified")</strong>
+                        <strong>@Model.ItemCondition?.Name</strong>
                     </div>
+                </div>
 
-                    <div class="equipment-spec-row">
+                <div class="equipment-spec-row">
+                    <i class="bi bi-patch-check"></i>
+
+                    <div>
                         <span>Warranty</span>
-                        <strong>@(Model.HasWarranty ? "Available" : "Not available")</strong>
+                        <strong>
+                            @(Model.HasWarranty ? "Available" : "No")
+                        </strong>
                     </div>
-
-                    <div class="equipment-description">
-                        <span>Description</span>
-                        <p>@(Model.Description ?? "No description")</p>
-                    </div>
-
                 </div>
 
-                <div class="equipment-price">
-                    <span>Price</span>
-                    <strong>@Model.Price.ToString("N2") JOD</strong>
-                </div>
+            </div>
 
-                <!-- Seller Information Button -->
-                <button type="button"
-                        class="equipment-seller-btn"
-                        id="openSellerModal">
+            <!-- Description -->
+            <div class="equipment-description">
+                <h2>Description</h2>
+                <p>@Model.Description</p>
+            </div>
 
-                    <i class="bi bi-person-circle"></i>
-                    Seller Information
-
+            <!-- Contact Seller -->
+            <div class="equipment-contact">
+                <button type="button" id="openSellerModal">
+                    <i class="bi bi-envelope"></i>
+                    Contact Seller
                 </button>
-
             </div>
 
         </div>
 
     </div>
-</main>
 
-<!-- Seller Popup -->
+</div>
+
+<!-- Seller Modal -->
 <dialog id="sellerModal" class="equipment-seller-modal">
 
     <div class="seller-popup-content">
 
         <button type="button"
-                class="seller-popup-close"
                 id="closeSellerModal"
+                class="seller-popup-close"
                 aria-label="Close">
             <i class="bi bi-x-lg"></i>
         </button>
@@ -177,34 +179,33 @@
             @sellerType
         </span>
 
-        <div class="seller-popup-contact">
-
-            <i class="bi bi-telephone"></i>
-
-            <div>
-                <span>Phone Number</span>
-                <strong dir="ltr">@phone</strong>
-            </div>
-
-        </div>
-
         @if (!string.IsNullOrWhiteSpace(phone))
         {
+            <div class="seller-popup-contact">
+
+                <i class="bi bi-telephone-fill"></i>
+
+                <div>
+                    <span>Phone Number</span>
+                    <strong>@phone</strong>
+                </div>
+
+            </div>
+
             <div class="seller-popup-actions">
 
-                <a href="tel:@phone" class="seller-popup-call">
-                    <i class="bi bi-telephone-fill"></i>
+                <a href="tel:@phone"
+                   class="seller-popup-call">
+                    <i class="bi bi-telephone"></i>
                     Call Seller
                 </a>
 
                 <a href="https://wa.me/@whatsappNumber"
+                   class="seller-popup-whatsapp"
                    target="_blank"
-                   rel="noopener noreferrer"
-                   class="seller-popup-whatsapp">
-
+                   rel="noopener noreferrer">
                     <i class="bi bi-whatsapp"></i>
                     WhatsApp
-
                 </a>
 
             </div>
@@ -214,7 +215,7 @@
 
 </dialog>
 
-
 @section Scripts {
-    <script src="~/js/usedList-customer.js" asp-append-version="true"></script>
+    <script src="~/js/usedList-customer.js"
+            asp-append-version="true"></script>
 }

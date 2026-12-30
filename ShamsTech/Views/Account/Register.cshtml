@@ -242,11 +242,16 @@
               </div>
               <div class="field">
                 <label>Upload EMRC License / Commercial Registry (PDF/Image) <span>*</span></label>
-                <label class="upload-box">
+                <label class="upload-box" id="company-license-upload">
                   <input asp-for="LicenseFile" type="file" id="company-license" accept=".pdf,.jpg,.jpeg,.png" style="display:none">
                   <svg class="icon"><use href="#i-upload"/></svg>
                   <span id="license-label-text" class="display">Click to Upload License File</span>
                 </label>
+                <div class="selected-license-file" id="company-license-selected" aria-live="polite" hidden>
+                  <svg class="icon"><use href="#i-file-text"/></svg>
+                  <span class="selected-license-name" id="company-license-name"></span>
+                  <button type="button" class="remove-license-file" id="company-license-remove" aria-label="Remove selected license">×</button>
+                </div>
                 <span asp-validation-for="LicenseFile" class="field-error"></span>
               </div>
               <div class="auth-form-row">
@@ -318,11 +323,16 @@
               </div>
               <div class="field">
                 <label>Upload Commercial Registration / Supply License (PDF/Image) <span>*</span></label>
-                <label class="upload-box">
+                <label class="upload-box" id="supply-license-upload">
                   <input asp-for="LicenseFile" type="file" id="supply-license" accept=".pdf,.jpg,.jpeg,.png" style="display:none">
                   <svg class="icon"><use href="#i-upload"/></svg>
                   <span id="supply-license-label" class="display">Click to Upload Registration File</span>
                 </label>
+                <div class="selected-license-file" id="supply-license-selected" aria-live="polite" hidden>
+                  <svg class="icon"><use href="#i-file-text"/></svg>
+                  <span class="selected-license-name" id="supply-license-name"></span>
+                  <button type="button" class="remove-license-file" id="supply-license-remove" aria-label="Remove selected registration file">×</button>
+                </div>
                 <span asp-validation-for="LicenseFile" class="field-error"></span>
               </div>
               <div class="auth-form-row">

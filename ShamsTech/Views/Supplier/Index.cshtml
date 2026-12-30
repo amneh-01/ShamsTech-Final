@@ -1,0 +1,22 @@
+@using ShamsTech.Models
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Supplier dashboard";
+    var subscription = ViewBag.ActiveSubscription as CompanySubscription;
+}
+
+<main class="container py-5">
+    <section class="mx-auto rounded-4 border bg-white p-4 p-md-5 shadow-sm" style="max-width: 760px;">
+        <p class="text-uppercase text-secondary fw-semibold mb-2">Supplier workspace</p>
+        <h1 class="mb-3">Welcome, @ViewBag.CompanyName</h1>
+        <p class="text-secondary">Your supplier account is approved and your subscription is active.</p>
+
+        @if (subscription != null)
+        {
+            <div class="border rounded-3 p-3 mt-4">
+                <div><strong>Plan:</strong> @subscription.Plan?.PlanName</div>
+                <div class="mt-2"><strong>Active until:</strong> @subscription.EndDate.ToString("dd MMM yyyy")</div>
+            </div>
+        }
+    </section>
+</main>

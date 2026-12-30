@@ -1,0 +1,77 @@
+@model IEnumerable<ShamsTech.Models.CompanyEvaluation>
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Evaluation Company";
+    var evaluations = Model?.ToList() ?? new List<ShamsTech.Models.CompanyEvaluation>();
+}
+
+<header class="admin-topbar">
+    <div>
+        <p class="admin-eyebrow">Customer feedback</p>
+        <h1>Evaluation Company</h1>
+        <p>Review ratings and comments submitted for completed company services.</p>
+    </div>
+    <span class="admin-date">@DateTime.Now.ToString("dd MMM yyyy")</span>
+</header>
+
+<div class="admin-content">
+    <section class="admin-kpis">
+        <article class="admin-kpi">
+            <span class="admin-kpi-label">Total evaluations</span>
+            <strong class="admin-kpi-value">@evaluations.Count</strong>
+            <small class="admin-kpi-note">Customer-submitted reviews</small>
+        </article>
+        <article class="admin-kpi">
+            <span class="admin-kpi-label">Average rating</span>
+            <strong class="admin-kpi-value">@(evaluations.Count == 0 ? "—" : evaluations.Average(x => x.Rating).ToString("0.0") + "/5")</strong>
+            <small class="admin-kpi-note">Across all evaluations</small>
+        </article>
+    </section>
+
+    <section class="admin-panel">
+        <div class="admin-panel-head">
+            <div>
+                <h2>Company evaluations</h2>
+                <p>Each evaluation is linked to one completed service request.</p>
+            </div>
+        </div>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Energy Company</th>
+                        <th>Service</th>
+                        <th>Rating</th>
+                        <th>Comment</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!evaluations.Any())
+                    {
+                        <tr><td colspan="7" class="admin-empty">No company evaluations have been submitted yet.</td></tr>
+                    }
+                    else
+                    {
+                        foreach (var evaluation in evaluations)
+                        {
+                            <tr>
+                                <td class="primary-cell">@evaluation.Customer.FullName</td>
+                                <td>@evaluation.Company.Company.CompanyName</td>
+                                <td>@evaluation.Request.RequestType.Name</td>
+                                <td><strong class="evaluation-rating">@evaluation.Rating / 5 ★</strong></td>
+                                <td>@(string.IsNullOrWhiteSpace(evaluation.Comment) ? "No comment" : evaluation.Comment)</td>
+                                <td>@evaluation.CreatedAt.ToString("dd MMM yyyy")</td>
+                                <td>
+                                    <a class="admin-btn admin-btn-primary" asp-action="EvaluationDetails" asp-route-id="@evaluation.Id">View</a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>

@@ -1,0 +1,40 @@
+<link rel="stylesheet" href="~/css/site-assistant.css" asp-append-version="true" />
+<div class="sa-widget" id="shams-site-assistant"
+     data-endpoint="@Url.Action("Ask", "SiteAssistant")"
+     data-audience="@(User.IsInRole("Admin") ? "Admin" : User.IsInRole("EnergyCompany") ? "EnergyCompany" : User.IsInRole("Customer") ? "Customer" : "Public")">
+    <div class="sa-nudge" role="status" dir="ltr">Hi! I am Shams, here to help you. ☀️</div>
+    <button class="sa-launch" type="button" aria-label="Open ShamsTech assistant" aria-expanded="false" aria-controls="sa-panel">
+        <span class="sa-sun-eyes" aria-hidden="true"></span>
+
+        
+    </button>
+    <section class="sa-panel" id="sa-panel" aria-label="ShamsTech assistant" hidden>
+        <header class="sa-header">
+            <span class="sa-brand-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>
+            </span>
+            <div><strong>ShamsTech Assistant</strong><small>مساعد شمستك · Website guide</small></div>
+            <button class="sa-close" type="button" aria-label="Close assistant">×</button>
+        </header>
+        <div class="sa-messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+        <form class="sa-form" method="post">
+            @Html.AntiForgeryToken()
+            <label class="sa-sr" for="sa-input">Your question</label>
+            <input id="sa-input" name="message" type="text" maxlength="1000" placeholder="Ask a question… / اسألني" autocomplete="off" required />
+            <button type="submit" class="sa-send" aria-label="Send question">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/></svg>
+            
+    </button>
+        </form>
+        <div class="sa-footer">ShamsTech · Site assistant</div>
+    </section>
+</div>
+<script src="~/js/site-assistant.js" asp-append-version="true" defer></script>
+
+
+
+
+
+
+
+

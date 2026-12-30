@@ -907,3 +907,113 @@
 .request-solar-page .sys-type-btn.active {
     background: linear-gradient(135deg, #1f5c3e, #143d29);
 }
+
+
+.request-image-preview-item {
+    position: relative;
+    width: 110px;
+    height: 110px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #ddd;
+}
+
+.request-image-preview-item {
+    position: relative;
+    width: 110px;
+    height: 110px;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+    .request-image-preview-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+.request-image-remove {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 25px;
+    height: 25px;
+    border: none;
+    border-radius: 50%;
+    background: #b42318;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+#maintenance-add-more-btn,
+#sanad-add-more-btn {
+    width: 45px;
+    height: 45px;
+    border: 2px dashed #1b4332;
+    border-radius: 50%;
+    background: transparent;
+    color: #1b4332;
+    font-size: 28px;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+}
+
+#maintenance-add-more-btn,
+#sanad-add-more-btn {
+    display: none;
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    border: none;
+    border-radius: 50%;
+    background: #1b4332;
+    color: white;
+    font-size: 30px;
+    line-height: 1;
+    align-items: center;
+    justify-content: center;
+    margin: 10px 0 0 auto;
+    padding: 0;
+    cursor: pointer;
+}
+.req-contact-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: start;
+}
+@media (max-width: 640px) {
+    .req-contact-row { grid-template-columns: 1fr; }
+}
+
+/* Slightly narrower request form, centered on larger screens. */
+@media (min-width: 768px) {
+    .request-solar-page .req-main > .container {
+        width: 96%;
+        max-width: 80rem;
+        margin-inline: auto;
+    }
+}
+
+
+/* Match the customer requests page gutters. */
+.request-solar-page .req-main {
+    padding: 32px 28px 48px;
+    min-width: 0;
+}
+.request-solar-page .req-main > .container {
+    width: 100%;
+    max-width: 1440px;
+    padding: 0;
+    margin: 0 auto;
+}
+@media (max-width: 767px) {
+    .request-solar-page .req-main { padding: 20px 14px 32px; }
+}
+
+@media (min-width: 768px) {
+    .request-solar-page .req-main { padding-right: 56px; }
+}

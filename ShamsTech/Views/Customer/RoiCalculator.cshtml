@@ -4,50 +4,136 @@
 }
 
 @section Styles {
-    <link rel="stylesheet" href="~/css/cycle.css" asp-append-version="true" />
+    <link rel="stylesheet"
+          href="~/css/cycle.css"
+          asp-append-version="true" />
 }
 
+<div class="client-body"
+     id="roiCalculator"
+     data-calculate-url="@Url.Action("CalculateRoi", "Customer")">
+    <main class="client-main">
 
+        <section class="client-section">
 
+            <p class="eyebrow">Solar ROI Calculator</p>
 
-<div class="client-body">
+            <h1 class="title display">
+                What will solar save
+                <em class="gold-text">you?</em>
+            </h1>
 
+            <div class="cy-grid">
 
+                <!-- Inputs Card -->
+                <div class="cy-card">
 
+                    <div>
+                        <label class="cy-label" for="in-bill">
+                            Monthly electricity bill (JD)
+                            <b class="display" id="v-bill">150</b>
+                        </label>
 
-<main class="client-main">
+                        <input id="in-bill"
+                               max="600"
+                               min="10"
+                               step="5"
+                               type="range"
+                               value="150" />
+                    </div>
 
-<section class="client-section">
-<p class="eyebrow">Solar ROI Calculator</p>
-<h1 class="title display">What will solar save <em class="gold-text">you?</em></h1>
-<div class="cy-grid">
-<div class="cy-card">
-<label class="cy-label">Monthly electricity bill (JD)<b class="display" id="v-bill">60</b></label>
-<input id="in-bill" max="600" min="10" step="5" type="range" value="60"/>
-<label class="cy-label">Tariff (JD / kWh)<b class="display" id="v-tariff">0.11</b></label>
-<input id="in-tariff" max="0.25" min="0.05" step="0.01" type="range" value="0.11"/>
-<label class="cy-label">Roof type</label>
-<div class="cy-seg" id="seg-roof"><button class="on" data-k="1">Home</button><button data-k="0.93">Farm</button><button data-k="0.88">Factory</button></div>
-<p class="cy-note">Estimates use ~1,650 kWh per kWp per year (Jordan average) and ~650 JD per kWp installed. Real offers will differ.</p>
+                    <div>
+                        <label class="cy-label" for="in-consumption">
+                            Average monthly consumption (kWh)
+                            <b class="display" id="v-consumption">1250</b>
+                        </label>
+
+                        <input id="in-consumption"
+                               type="range"
+                               min="100"
+                               max="3000"
+                               step="50"
+                               value="100" />
+                    </div>
+
+                    <div> </div>
+                    <p class="cy-note">
+                        Note: These results are approximate estimates for on-grid solar systems. Actual results may vary depending on system conditions and installation requirements.
+                    </p>
+
+                </div>
+
+                <!-- Results Card -->
+                <div class="cy-card dark">
+
+                    <div class="cy-kpis">
+
+                        <div>
+                            <small>Recommended system</small>
+                            <strong class="display" id="o-kw">—</strong>
+                        </div>
+
+                        <div>
+                            <small>Roof area needed</small>
+                            <strong class="display" id="o-area">—</strong>
+                        </div>
+
+                        <div>
+                            <small>Estimated cost</small>
+                            <strong class="display" id="o-cost">—</strong>
+                        </div>
+
+                        <div>
+                            <small>Yearly savings</small>
+                            <strong class="display" id="o-save">—</strong>
+                        </div>
+
+                        <div>
+                            <small>Payback period</small>
+                            <strong class="display" id="o-pay">—</strong>
+                        </div>
+
+                        <div class="cy-bars" id="bars" aria-hidden="true">
+                            <i style="height:35%"></i>
+                            <i style="height:55%"></i>
+                            <i style="height:75%"></i>
+                            <i style="height:45%"></i>
+                            <i style="height:90%"></i>
+                            <i style="height:65%"></i>
+                            <i style="height:40%"></i>
+                            <i style="height:80%"></i>
+                            <i style="height:55%"></i>
+                            <i style="height:95%"></i>
+                            <i style="height:60%"></i>
+                            <i style="height:75%"></i>
+                        </div>
+                    </div>
+
+                    <a class="btn btn-gold"
+                       href="/Customer/RequestSolar"
+                       id="go-offers">
+
+                        <span>Get competing offers for this system</span>
+
+                        <svg class="icon">
+                            <use href="#i-arrow-up-right"></use>
+                        </svg>
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
 </div>
-<div class="cy-card dark">
-<div class="cy-kpis">
-<div><small>Recommended system</small><strong class="display" id="o-kw">—</strong></div>
-<div><small>Roof area needed</small><strong class="display" id="o-area">—</strong></div>
-<div><small>Estimated cost</small><strong class="display" id="o-cost">—</strong></div>
-<div><small>Yearly savings</small><strong class="display" id="o-save">—</strong></div>
-<div><small>Payback</small><strong class="display" id="o-pay">—</strong></div>
-<div><small>25-year net gain</small><strong class="display" id="o-gain">—</strong></div>
-</div>
-<div aria-label="Cumulative savings vs cost" class="cy-bars" id="bars"></div>
-<a class="btn btn-gold" href="/Customer/RequestSolar" id="go-offers"><span>Get competing offers for this system</span><svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
-</div>
-</div>
-</section>
-</main>
 
+<!-- Anti-forgery token -->
+<form id="roi-token-form" style="display:none;">
+    @Html.AntiForgeryToken()
+</form>
 
-
-
-
-</div>
+<script src="~/js/roi-calculator.js"
+        asp-append-version="true"></script>

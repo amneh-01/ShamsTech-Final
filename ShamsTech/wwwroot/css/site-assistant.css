@@ -1,0 +1,178 @@
+ .sa-widget, .sa-widget * { box-sizing: border-box; }
+.sa-widget {
+    position: fixed; right: 24px; bottom: 24px; z-index: 1800;
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif; color: #173329;
+    font-size: 14px; line-height: 1.45; text-align: left;
+}
+.sa-widget button, .sa-widget input { font: inherit; }
+.sa-widget button { cursor: pointer; }
+.sa-widget svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sa-launch {
+    display: flex; align-items: center; gap: 10px; margin-left: auto;
+    padding: 13px 19px; border: 1px solid #31553f; border-radius: 999px;
+    background: #133528; color: #f8f2e4; font-weight: 700 !important;
+    box-shadow: 0 7px 22px #17332935;
+}
+.sa-launch svg { color: #edc25c; }
+.sa-launch:hover, .sa-send:hover { background: #20533b; }
+.sa-panel[hidden] { display: none !important; }
+.sa-panel {
+    position: absolute; bottom: 64px; right: 0; display: flex; flex-direction: column;
+    width: min(380px, calc(100vw - 32px)); height: min(530px, calc(100dvh - 110px));
+    overflow: hidden; background: #f8f5ed; border: 1px solid #cfc5a9;
+    border-radius: 20px; box-shadow: 0 14px 45px #162b2040;
+}
+.sa-header {
+    display: flex; align-items: center; gap: 11px; padding: 15px;
+    background: #133528; color: #faf3e6; flex-shrink: 0;
+}
+.sa-header strong, .sa-header small { display: block; }
+.sa-header strong { font-size: 16px; font-weight: 700; }
+.sa-header small { color: #e4d8b9; font-size: 11px; margin-top: 2px; }
+.sa-brand-icon {
+    display: grid; place-items: center; width: 40px; height: 40px;
+    border-radius: 50%; background: #edc25c; color: #133528; flex-shrink: 0;
+}
+.sa-close {
+    margin-left: auto; border: 1px solid #ffffff40; border-radius: 50%;
+    width: 30px; height: 30px; background: transparent; color: #fff; font-size: 21px !important;
+}
+.sa-messages {
+    flex: 1; min-height: 0; overflow-y: auto; padding: 16px;
+    display: flex; flex-direction: column; gap: 10px; overscroll-behavior: contain;
+}
+.sa-bubble {
+    max-width: 90%; padding: 10px 12px; border-radius: 14px;
+    background: #fffdf7; border: 1px solid #e1d9c6; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.sa-bubble--user { align-self: flex-end; background: #dce9df; border-color: #b9d1be; }
+.sa-bubble--bot { align-self: flex-start; }
+.sa-link { display: block; margin-top: 6px; color: #195638; font-weight: 700; text-decoration: underline; }
+.sa-form { display: flex; gap: 7px; padding: 10px 14px; border-top: 1px solid #e1d9c6; }
+.sa-form input:not([type=hidden]) {
+    width: 100%; min-width: 0; border: 1px solid #c9c1ac; border-radius: 12px;
+    background: #fffdf8; padding: 10px; color: #173329;
+}
+.sa-send { display: grid; place-items: center; border: 0; border-radius: 12px; background: #133528; color: #edc25c; flex: 0 0 42px; }
+.sa-send:disabled { opacity: .5; cursor: wait; }
+.sa-footer { text-align: center; color: #667469; font-size: 10px; padding: 0 0 8px; }
+.sa-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.sa-widget :focus-visible { outline: 2px solid #bf8d20; outline-offset: 2px; }
+@media (max-width: 600px) {
+    .sa-widget { right: 12px; bottom: 12px; }
+    .sa-launch { padding: 11px 14px; }
+}
+
+
+.sa-paragraph { margin: 0; line-height: 1.65; white-space: normal; }
+.sa-paragraph + .sa-paragraph { margin-top: 8px; }
+.sa-widget .sa-launch {
+    width: 62px; height: 62px; padding: 0; display: grid; place-items: center;
+    border: 2px solid #f5da8d; border-radius: 50%;
+    background: #edc25c; color: #133528;
+    box-shadow: 0 5px 22px #b88b3a66;
+}
+.sa-widget .sa-launch svg { width: 34px; height: 34px; color: #133528; stroke-width: 1.7; }
+.sa-widget .sa-launch:hover { background: #f6d479; }
+.sa-widget .sa-panel { bottom: 76px; height: min(530px, calc(100dvh - 122px)); }
+
+.sa-widget .sa-launch {
+    position: relative; isolation: isolate; width: 70px; height: 70px;
+    background: transparent; border: 0; box-shadow: none;
+}
+.sa-widget .sa-launch::before {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(145deg, #ffe497, #d69a20);
+    clip-path: polygon(50% 0%,57% 16%,71% 5%,73% 24%,92% 17%,84% 35%,100% 39%,87% 50%,100% 62%,83% 65%,92% 84%,73% 76%,71% 95%,57% 84%,50% 100%,43% 84%,29% 95%,27% 76%,8% 84%,16% 65%,0% 62%,13% 50%,0% 39%,16% 35%,8% 17%,27% 24%,29% 5%,43% 16%);
+    transition: transform .25s ease;
+}
+.sa-widget .sa-launch::after {
+    content: ""; position: absolute; inset: 13px; z-index: -1;
+    border-radius: 50%; background: linear-gradient(145deg, #ffe195, #edb637);
+    box-shadow: inset 0 0 0 1px #f9d87e;
+}
+.sa-widget .sa-launch svg { width: 28px; height: 28px; }
+.sa-widget .sa-launch:hover { background: transparent; }
+.sa-widget .sa-launch:hover::before { transform: rotate(12deg); }
+.sa-nudge {
+    position: absolute; right: 0; bottom: 82px; width: max-content;
+    max-width: calc(100vw - 32px); padding: 10px 15px;
+    background: #fffaf0; color: #173329; border: 1px solid #e2ca8f;
+    border-radius: 14px; box-shadow: 0 6px 20px #17332925;
+    font-weight: 600; direction: rtl; opacity: 0; visibility: hidden;
+    transform: translateY(6px); transition: opacity .2s, transform .2s, visibility .2s;
+    pointer-events: none;
+}
+.sa-nudge::after {
+    content: ""; position: absolute; right: 25px; bottom: -6px;
+    width: 10px; height: 10px; background: #fffaf0;
+    border-right: 1px solid #e2ca8f; border-bottom: 1px solid #e2ca8f;
+    transform: rotate(45deg);
+}
+.sa-widget:not(.sa-open).sa-intro .sa-nudge,
+.sa-widget:not(.sa-open):has(.sa-launch:hover) .sa-nudge,
+.sa-widget:not(.sa-open):has(.sa-launch:focus-visible) .sa-nudge {
+    opacity: 1; visibility: visible; transform: translateY(0);
+}
+.sa-widget .sa-panel { bottom: 82px; }
+@media (prefers-reduced-motion: reduce) {
+    .sa-widget .sa-launch::before, .sa-nudge { transition: none; }
+}
+
+/* Welcome bubble stays above the sun until the chat is opened. */
+.sa-widget:not(.sa-open) .sa-nudge {
+    opacity: 1; visibility: visible; transform: translateY(0);
+    animation: saWelcomeIn .45s ease both;
+}
+.sa-widget.sa-open .sa-nudge { opacity: 0; visibility: hidden; }
+@keyframes saWelcomeIn {
+    from { opacity: 0; transform: translateY(8px) scale(.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .sa-widget:not(.sa-open) .sa-nudge { animation: none; }
+}
+
+.sa-widget .sa-nudge {
+    direction: ltr; opacity: 0; visibility: hidden;
+    animation: saTimedWelcome 5s ease both;
+}
+.sa-widget.sa-open .sa-nudge { display: none; }
+@keyframes saTimedWelcome {
+    0% { opacity: 0; visibility: visible; transform: translateY(6px); }
+    8%, 90% { opacity: 1; visibility: visible; transform: translateY(0); }
+    100% { opacity: 0; visibility: hidden; transform: translateY(6px); }
+}
+
+.sa-sun-eyes {
+    position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%);
+    width: 22px; height: 6px; pointer-events: none;
+    background: radial-gradient(circle at 4px 3px, #133528 0 2.5px, transparent 3px),
+                radial-gradient(circle at 18px 3px, #133528 0 2.5px, transparent 3px);
+}
+
+.sa-sun-eyes {
+    width: 23px; height: 8px; background: none; top: 46%;
+}
+.sa-sun-eyes::before, .sa-sun-eyes::after {
+    content: ""; position: absolute; top: 1px;
+    width: 8px; height: 3px; border-radius: 999px; background: #133528;
+}
+.sa-sun-eyes::before { left: 1px; transform: rotate(-12deg); }
+.sa-sun-eyes::after { right: 1px; transform: rotate(12deg); }
+
+.sa-sun-eyes { width: 25px; height: 9px; top: 45%; }
+.sa-sun-eyes::before, .sa-sun-eyes::after {
+    top: 1px; width: 9px; height: 6px;
+    background: transparent; border: solid #493617;
+    border-width: 2px 2px 0; border-radius: 9px 9px 0 0;
+    box-sizing: border-box; transform: none;
+}
+.sa-sun-eyes::before { left: 1px; }
+.sa-sun-eyes::after { right: 1px; }
+
+.sa-widget .sa-nudge { display: none !important; }
+.sa-widget.sa-show-welcome:not(.sa-open) .sa-nudge {
+    display: block !important;
+    animation: saTimedWelcome 5s ease both;
+}

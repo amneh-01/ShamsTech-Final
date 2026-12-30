@@ -11,6 +11,8 @@ using System.Security.Claims;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using static System.Runtime.InteropServices.JavaScript.JSType;
+using ShamsTech.Helpers;
+
 
 namespace ShamsTech.Controllers;
 // Customer home page
@@ -23,13 +25,23 @@ public class CustomerController : Controller
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IWebHostEnvironment _environment;
     private readonly WeatherService _weatherService;
+    private readonly OllamaService _ollamaService;
+    private readonly InverterManualService _inverterManualService;
+    private readonly RoiCalculatorService _roiCalculatorService;
+    private readonly INotificationService _notifications;
+    private readonly ILogger<CustomerController> _logger;
 
-    public CustomerController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, IWebHostEnvironment environment , WeatherService weatherService)
+    public CustomerController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, IWebHostEnvironment environment , WeatherService weatherService, OllamaService ollamaService, InverterManualService inverterManualService, RoiCalculatorService roiCalculatorService, INotificationService notifications, ILogger<CustomerController> logger )
     {
         _context = context;
         _userManager = userManager;
         _environment = environment;
         _weatherService = weatherService;
+        _ollamaService = ollamaService;
+        _inverterManualService = inverterManualService;
+        _roiCalculatorService = roiCalculatorService;
+        _notifications = notifications;
+        _logger = logger;
 
     }
 
@@ -278,6 +290,22 @@ public class CustomerController : Controller
 
             await _context.SaveChangesAsync();
 
+            try
+            {
+                var today = DateTime.Today;
+                var eligibleCompanyUserIds = await _context.Companies
+                    .Where(c => c.StatusId == 2 && c.EnergyCompanyProfile != null &&
+                        c.CompanySubscriptions.Any(s => s.StatusId == 2 && s.StartDate.Date <= today && s.EndDate.Date >= today &&
+                            s.Payments.Any(p => p.PaymentStatusId == 2)))
+                    .Select(c => c.UserId)
+                    .Distinct()
+                    .ToListAsync();
+                await _notifications.CreateForUsersAsync(eligibleCompanyUserIds, new NotificationDraft(
+                    "New service request", "A new customer service request is available.", "Info", "Requests",
+                    request.Id, "ServiceRequest", "/EnergyCompany/Requests", $"request:{request.Id}:created"));
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "Could not notify energy companies about request {RequestId}.", request.Id); }
+
             TempData["RequestSuccess"] =
                 "Your request has been submitted successfully!";
 
@@ -335,7 +363,7 @@ public class CustomerController : Controller
     }
 
 
-
+    /*
     [HttpGet]
     public async Task<IActionResult> MyRequests()
     {
@@ -346,8 +374,10 @@ public class CustomerController : Controller
         var requests = await _context.ServiceRequests.AsNoTracking().Where(x => x.CustomerId == profile.Id)
             .Include(x => x.RequestType).Include(x => x.Status).Include(x => x.Attachment).Include(x => x.Offers).ThenInclude(x => x.Company).ThenInclude(x => x.Company).OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id).ToListAsync();
         return View(requests);
-    }
+    }*/
 
+
+   
     [HttpGet]
     public async Task<IActionResult> RequestOffers(int id)
     {
@@ -451,6 +481,18 @@ public class CustomerController : Controller
         var otherOffers = await _context.ServiceOffers.Where(x => x.RequestId == offer.RequestId && x.Id != offer.Id && x.StatusId == 1).ToListAsync();
         foreach (var other in otherOffers) other.StatusId = 3;
         await _context.SaveChangesAsync();
+        try
+        {
+            var companyUserId = await _context.Companies
+                .Where(x => x.Id == offer.CompanyId)
+                .Select(x => x.UserId)
+                .FirstOrDefaultAsync();
+            if (!string.IsNullOrWhiteSpace(companyUserId))
+                await _notifications.CreateForUserAsync(companyUserId, new NotificationDraft(
+                    "Offer accepted", "The customer accepted your offer.", "Success", "Offers",
+                    offer.Id, "ServiceOffer", "/EnergyCompany/Proposals", $"offer:{offer.Id}:accepted"));
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "Could not notify the company about accepted offer {OfferId}.", offerId); }
         TempData["RequestSuccess"] = "Offer accepted. The selected company can now view the exact service location.";
         return RedirectToAction(nameof(MyRequests));
     }
@@ -492,11 +534,26 @@ public class CustomerController : Controller
             return RedirectToAction(nameof(MyRequests));
         }
 
+        // Capture companies that already offered before the request is cancelled.
+        var companyUserIds = await _context.ServiceOffers
+            .Where(o => o.RequestId == request.Id)
+            .Select(o => o.Company.Company.UserId)
+            .Distinct()
+            .ToListAsync();
+
         // 6. Change status to Cancelled
         request.StatusId = 6;
 
         // 7. Save changes
         await _context.SaveChangesAsync();
+
+        try
+        {
+            await _notifications.CreateForUsersAsync(companyUserIds, new NotificationDraft(
+                "Request cancelled", "A customer cancelled a request that you submitted an offer for.", "Warning", "Requests",
+                request.Id, "ServiceRequest", "/EnergyCompany/Proposals", $"request:{request.Id}:cancelled"));
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "Could not notify companies about cancelled request {RequestId}.", request.Id); }
 
         TempData["RequestSuccess"] = "Your request has been cancelled successfully!";
 
@@ -512,10 +569,214 @@ public class CustomerController : Controller
         return View();
     }
 
+
+    ///////////////// //  AIDiagnosis //////////////////////
+   
     public IActionResult AIDiagnosis()
     {
         return View();
     }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AIDiagnosis(IFormFile inverterPhoto)
+    {
+        if (inverterPhoto == null || inverterPhoto.Length == 0)
+        {
+            return Json(new
+            {
+                success = false,
+                message = "Please upload an inverter photo."
+            });
+        }
+
+        if (inverterPhoto.Length > 5 * 1024 * 1024)
+        {
+            return Json(new
+            {
+                success = false,
+                message = "Image size must not exceed 5 MB."
+            });
+        }
+
+        var allowedTypes = new[]
+        {
+        "image/jpeg", "image/png", "image/webp"
+    };
+
+        if (!allowedTypes.Contains(inverterPhoto.ContentType))
+        {
+            return Json(new
+            {
+                success = false,
+                message = "Please upload a JPG, PNG or WEBP image."
+            });
+        }
+
+        // 1. Analyze the uploaded image
+        var imageResult = await _ollamaService
+            .AnalyzeInverterImageAsync(inverterPhoto);
+
+        // 2. Check if the AI returned a result
+        if (imageResult == null)
+        {
+            return Json(new
+            {
+                success = false,
+                message = "Image analysis failed. Please try again."
+            });
+        }
+
+        // 3. Validate the image
+        if (!string.Equals(
+            imageResult.ImageStatus?.Trim(),
+            "Valid",
+            StringComparison.OrdinalIgnoreCase))
+        {
+            string message = imageResult.ImageStatus?
+                .Trim()
+                .ToLowerInvariant() switch
+            {
+                "blurry" =>
+                    "The image is blurry. Please upload a clearer photo.",
+
+                "displayonly" =>
+                    "Please upload a photo showing the inverter device, not only its display.",
+
+                "unrelated" =>
+                    "The uploaded image does not appear to show a solar inverter.",
+
+                _ =>
+                    "We could not confidently identify a solar inverter. Please upload a clearer photo of the device."
+            };
+
+            return Json(new
+            {
+                success = false,
+                message
+            });
+        }
+
+        // 4. Check if the error code was detected
+        if (string.IsNullOrWhiteSpace(imageResult.ErrorCode) ||
+            string.Equals(
+                imageResult.ErrorCode?.Trim(),
+                "Unknown",
+                StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(
+                imageResult.ErrorCode?.Trim(),
+                "Not detected",
+                StringComparison.OrdinalIgnoreCase))
+        {
+            return Json(new
+            {
+                success = true,
+                faultIdentified = false,
+                brand = imageResult.Brand ?? "Unknown",
+                model = imageResult.Model ?? "Unknown",
+                errorCode = "Not detected",
+
+                diagnosis =
+                    "Fault Description:\n" +
+                    "We could not read the error code from the uploaded image.\n\n" +
+
+                    "Maintenance Request:\n" +
+                    "Upload a clearer photo or submit a maintenance request " +
+                    "through ShamsTech to receive proposals from certified " +
+                    "energy companies.",
+
+                message = "Image analyzed, but error code not detected."
+            });
+        }
+
+        // 5. Search available inverter manuals
+        var manualText = _inverterManualService
+            .FindManualByErrorCode(
+                imageResult.Brand,
+                imageResult.ErrorCode
+            );
+
+        // 6. No matching manual text found
+        if (string.IsNullOrWhiteSpace(manualText))
+        {
+            return Json(new
+            {
+                success = true,
+                faultIdentified = false,
+                brand = imageResult.Brand ?? "Unknown",
+                model = imageResult.Model ?? "Unknown",
+                errorCode = imageResult.ErrorCode,
+
+                diagnosis =
+                    "Fault Description:\n" +
+                    "We could not identify this fault using " +
+                    "the available inverter manuals.\n\n" +
+
+                    "Maintenance Request:\n" +
+                    "Please submit a maintenance request through " +
+                    "ShamsTech to receive proposals from certified " +
+                    "energy companies.",
+
+                message = "Image analyzed, but fault not identified."
+            });
+        }
+
+        // 7. Send the manual text to Ollama
+        var prompt = $@"
+You are an AI inverter fault diagnosis assistant for ShamsTech.
+
+Brand: {imageResult.Brand}
+Model: {imageResult.Model}
+Error Code: {imageResult.ErrorCode}
+
+Use ONLY the provided inverter manual text to explain the error code.
+
+Return the diagnosis in the following format:
+
+Fault Description:
+Explain what the error code means.
+
+Possible Causes:
+List the possible causes mentioned in the manual.
+
+Recommended Actions:
+Provide only safe, basic user-level actions supported by the manual.
+Do not provide electrical repair instructions.
+Do not instruct the user to open the inverter or touch wiring.
+
+Maintenance Request:
+If the issue persists, submit a maintenance request through
+ShamsTech to receive proposals from certified energy companies.
+
+Important rules:
+- Do not invent fault descriptions or causes.
+- Do not assume the inverter model.
+- If the manual does not clearly explain the error code,
+  state that the fault could not be confirmed.
+- If the model is unknown, do not present the fault as confirmed.
+- Do not recommend contacting external support.
+- Always end with the Maintenance Request section.
+- Keep the response clear and easy to understand.
+
+Manual text:
+{manualText}
+";
+
+        var diagnosis = await _ollamaService
+            .GenerateResponseAsync(prompt);
+
+        // 8. Return the diagnosis
+        return Json(new
+        {
+            success = true,
+            brand = imageResult.Brand ?? "Unknown",
+            model = imageResult.Model ?? "Unknown",
+            errorCode = imageResult.ErrorCode,
+            diagnosis,
+            message = "Diagnosis analysis completed."
+        });
+    }
+
 
     /////////////  History  ///////////////
     public async Task<IActionResult> HistoryArchives()
@@ -594,7 +855,7 @@ public class CustomerController : Controller
 
         await _context.SaveChangesAsync();
 
-        TempData["RequestSuccess"] = "Request removed from your history successfully.";
+        TempData["HistorySuccess"] = "Request removed from your history successfully.";
 
         return RedirectToAction(nameof(HistoryArchives));
     }
@@ -785,8 +1046,221 @@ public class CustomerController : Controller
         return View(jobs);
     }
 
+
+    ////////////// RequestTracking/////////////////
+
+    [HttpGet]
+    public async Task<IActionResult> RequestTracking(int id)
+    {
+        var user = await _userManager.GetUserAsync(User);
+
+        if (user == null)
+            return Challenge();
+
+        var offer = await _context.ServiceOffers
+            .AsNoTracking()
+            .Include(o => o.Request)
+                .ThenInclude(r => r.Customer)
+            .Include(o => o.Request)
+                .ThenInclude(r => r.RequestType)
+            .Include(o => o.Request)
+                .ThenInclude(r => r.Status)
+            .Include(o => o.Company)
+                .ThenInclude(c => c.Company)
+            .Include(o => o.TrackingSteps)
+                .ThenInclude(t => t.Status)
+            .FirstOrDefaultAsync(o =>
+                o.RequestId == id &&
+                o.Request.Customer.UserId == user.Id &&
+                o.StatusId == 2 &&
+                (o.Request.StatusId == 3 ||
+                 o.Request.StatusId == 4 ||
+                 o.Request.StatusId == 5));
+
+        if (offer == null)
+            return NotFound();
+
+        ViewBag.TrackingStepNames =
+            TrackingStepsHelper.GetTrackingSteps(
+                offer.Request.RequestTypeId);
+
+        return PartialView("_TrackingSidebar", offer);
+    }
+
+
+    [HttpGet]
+    public async Task<IActionResult> MyRequests()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return Challenge();
+
+        var profile = await _context.CustomerProfiles
+            .FirstOrDefaultAsync(x => x.UserId == user.Id);
+
+        if (profile == null) return NotFound();
+
+        var requests = await _context.ServiceRequests
+            .AsNoTracking()
+            .Where(x => x.CustomerId == profile.Id)
+            .Include(x => x.RequestType)
+            .Include(x => x.Status)
+            .Include(x => x.Attachment)
+            .Include(x => x.Offers)
+                .ThenInclude(x => x.Company)
+                    .ThenInclude(x => x.Company)
+            .Include(x => x.Offers)
+                .ThenInclude(x => x.Status)
+            .Include(x => x.Offers)
+                .ThenInclude(x => x.TrackingSteps)
+                    .ThenInclude(x => x.Status)
+            .OrderByDescending(x => x.CreatedAt)
+            .ThenByDescending(x => x.Id)
+            .ToListAsync();
+
+        return View(requests);
+    }
     public IActionResult RoiCalculator()
     {
         return View();
     }
+
+
+    ///////////////   EvaluateCompany //////////////////
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EvaluateCompany(
+        int requestId,
+        int rating,
+        string? comment)
+    {
+        // 1. Get logged-in customer
+        var user = await _userManager.GetUserAsync(User);
+
+        if (user == null)
+            return Challenge();
+
+        var customer = await _context.CustomerProfiles
+            .FirstOrDefaultAsync(x => x.UserId == user.Id);
+
+        if (customer == null)
+            return NotFound();
+
+        // 2. Validate rating
+        if (rating < 1 || rating > 5)
+        {
+            TempData["RequestError"] = "Please select a rating between 1 and 5 stars.";
+            return RedirectToAction(nameof(MyRequests));
+        }
+
+        // 3. Get the customer's request
+        var request = await _context.ServiceRequests
+            .FirstOrDefaultAsync(x =>
+                x.Id == requestId &&
+                x.CustomerId == customer.Id);
+
+        if (request == null)
+            return NotFound();
+
+        // 4. Request must be under process
+        if (request.StatusId != 4)
+        {
+            TempData["RequestError"] = "This service is not ready for evaluation.";
+            return RedirectToAction(nameof(MyRequests));
+        }
+
+        // 5. Get the completed offer
+        var completedOffer = await _context.ServiceOffers
+            .FirstOrDefaultAsync(x =>
+                x.RequestId == requestId &&
+                x.StatusId == 1001);
+
+        if (completedOffer == null)
+        {
+            TempData["RequestError"] = "The company has not completed this service yet.";
+            return RedirectToAction(nameof(MyRequests));
+        }
+
+        // 6. Prevent duplicate evaluation
+        var alreadyEvaluated = await _context.CompanyEvaluations
+            .AnyAsync(x => x.RequestId == requestId);
+
+        if (alreadyEvaluated)
+        {
+            TempData["RequestError"] = "You have already evaluated this company.";
+            return RedirectToAction(nameof(MyRequests));
+        }
+
+        // 7. Validate and prepare comment
+        comment = comment?.Trim();
+
+        if (comment?.Length > 2000)
+        {
+            TempData["RequestError"] = "Your comment cannot exceed 2000 characters.";
+            return RedirectToAction(nameof(MyRequests));
+        }
+
+        // 8. Create evaluation
+        var evaluation = new CompanyEvaluation
+        {
+            CustomerId = customer.Id,
+            CompanyId = completedOffer.CompanyId,
+            RequestId = request.Id,
+            Rating = rating,
+            Comment = string.IsNullOrWhiteSpace(comment)
+                ? null
+                : comment,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        _context.CompanyEvaluations.Add(evaluation);
+
+        // 9. Complete the request
+        request.StatusId = 5;
+
+        // Save evaluation and request status together
+        await _context.SaveChangesAsync();
+
+        TempData["EvaluationSuccess"] =
+            "Thank you! Your evaluation has been submitted successfully.";
+
+        return RedirectToAction(nameof(MyRequests));
+    }
+
+
+
+
+
+    //////////////  RoiCalculator  ///////////////
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult CalculateRoi(
+        [FromBody] RoiCalculatorViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(new
+            {
+                success = false,
+                message = "Please enter valid bill and consumption values."
+            });
+        }
+
+        var result = _roiCalculatorService.CalculateRecommendation(model);
+
+        return Json(new
+        {
+            success = true,
+            recommendedSystemKWp = result.RecommendedSystemKWp,
+            roofAreaNeeded = result.RoofAreaNeeded,
+            estimatedCost = result.EstimatedCost,
+            yearlySavings = result.YearlySavings,
+            paybackPeriod = result.PaybackPeriod
+        });
+    }
+
+
+
+
+
 }

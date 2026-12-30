@@ -1,6 +1,11 @@
-﻿@{
+﻿@using ShamsTech.Models
+
+@{
     Layout = null;
     ViewData["Title"] = "ShamsTech Jo";
+    var partnerCompanies =
+    ViewBag.PartnerCompanies as List<Company>
+    ?? new List<Company>();
 }
 
 <!DOCTYPE html>
@@ -49,7 +54,10 @@
                 </span>
             </a>
             <nav class="nav-links">
-                <a href="#about"> About</a>
+                <a asp-controller="Home"
+                   asp-action="About">
+                    About
+                </a>
                 <a href="#how">How it works</a>
                 <a href="#services">Services</a>
                 <a href="#marketplace">Marketplace</a>
@@ -266,67 +274,55 @@
                     </div>
                 </div>
             </div>
-            <div class="partner-track reveal" data-stagger="0.1" id="partner-track" tabindex="0" aria-label="Partner companies, scroll sideways">
-                <article class="partner-card">
-                    <div class="partner-top">
-                        <span class="partner-logo display">AF</span>
-                        <span class="partner-verified"><svg class="icon"><use href="#i-badge-check" /></svg>Verified</span>
-                    </div>
-                    <h3 class="display">Al-Fanar Energy Co.</h3>
-                    <p class="partner-city"><svg class="icon"><use href="#i-map-pin" /></svg>Amman, Jordan</p>
-                    <p class="partner-about">Full-service solar contractor for homes and farms: design, installation and long-term maintenance plans.</p>
-                    <ul class="partner-tags"><li>Installation</li><li>Maintenance</li><li>Storage</li></ul>
-                </article>
-                <article class="partner-card">
-                    <div class="partner-top">
-                        <span class="partner-logo display">PS</span>
-                        <span class="partner-verified"><svg class="icon"><use href="#i-badge-check" /></svg>Verified</span>
-                    </div>
-                    <h3 class="display">Petra Solar Systems</h3>
-                    <p class="partner-city"><svg class="icon"><use href="#i-map-pin" /></svg>Amman, Jordan</p>
-                    <p class="partner-about">Commercial and industrial rooftop systems, with the net-metering approvals handled from start to finish.</p>
-                    <ul class="partner-tags"><li>Installation</li><li>Commercial</li><li>Net metering</li></ul>
-                </article>
-                <article class="partner-card">
-                    <div class="partner-top">
-                        <span class="partner-logo display">AS</span>
-                        <span class="partner-verified"><svg class="icon"><use href="#i-badge-check" /></svg>Verified</span>
-                    </div>
-                    <h3 class="display">Aqaba Sun Energy</h3>
-                    <p class="partner-city"><svg class="icon"><use href="#i-map-pin" /></svg>Aqaba, Jordan</p>
-                    <p class="partner-about">Hybrid and battery-backed systems built for the hot south, with local after-sales support.</p>
-                    <ul class="partner-tags"><li>Installation</li><li>Hybrid systems</li><li>Storage</li></ul>
-                </article>
-                <article class="partner-card">
-                    <div class="partner-top">
-                        <span class="partner-logo display">JS</span>
-                        <span class="partner-verified"><svg class="icon"><use href="#i-badge-check" /></svg>Verified</span>
-                    </div>
-                    <h3 class="display">Jordan SunWash Ltd.</h3>
-                    <p class="partner-city"><svg class="icon"><use href="#i-map-pin" /></svg>Zarqa, Jordan</p>
-                    <p class="partner-about">Specialists in deionized-water panel cleaning and performance checks across Zarqa and Amman.</p>
-                    <ul class="partner-tags"><li>Panel cleaning</li><li>Maintenance</li></ul>
-                </article>
-                <article class="partner-card">
-                    <div class="partner-top">
-                        <span class="partner-logo display">IP</span>
-                        <span class="partner-verified"><svg class="icon"><use href="#i-badge-check" /></svg>Verified</span>
-                    </div>
-                    <h3 class="display">Irbid Power Solutions</h3>
-                    <p class="partner-city"><svg class="icon"><use href="#i-map-pin" /></svg>Irbid, Jordan</p>
-                    <p class="partner-about">Residential and off-grid solar for the north, with fast response and clear fixed-price quotes.</p>
-                    <ul class="partner-tags"><li>Installation</li><li>Maintenance</li><li>Off-grid</li></ul>
-                </article>
-                <article class="partner-card">
-                    <div class="partner-top">
-                        <span class="partner-logo display">AG</span>
-                        <span class="partner-verified"><svg class="icon"><use href="#i-badge-check" /></svg>Verified</span>
-                    </div>
-                    <h3 class="display">Amman Green Power</h3>
-                    <p class="partner-city"><svg class="icon"><use href="#i-map-pin" /></svg>Amman, Jordan</p>
-                    <p class="partner-about">Inverter repair, monitoring and fault diagnosis for existing systems of any brand.</p>
-                    <ul class="partner-tags"><li>Inverters</li><li>Monitoring</li><li>Repairs</li></ul>
-                </article>
+
+
+            @* Partner companies track *@
+            <div class="partner-track reveal"
+                 data-stagger="0.1"
+                 id="partner-track"
+                 tabindex="0"
+                 aria-label="Partner companies, scroll sideways">
+
+                @foreach (var company in partnerCompanies)
+                {
+                    var name = company.CompanyName ?? "";
+                    var initials = name.Length >= 2
+                        ? name.Substring(0, 2).ToUpper()
+                        : name.ToUpper();
+
+                    <article class="partner-card">
+
+                        <div class="partner-top">
+
+                            <span class="partner-logo display">
+                                @initials
+                            </span>
+
+                            <span class="partner-verified">
+                                <svg class="icon">
+                                    <use href="#i-badge-check" />
+                                </svg>
+                                Verified
+                            </span>
+
+                        </div>
+
+                        <h3 class="display">
+                            @company.CompanyName
+                        </h3>
+
+                        <p class="partner-about">
+                            @company.Description
+                        </p>
+
+                    </article>
+                }
+
+                @if (!partnerCompanies.Any())
+                {
+                    <p>No partner companies to display yet.</p>
+                }
+
             </div>
             <!-- [SAMPLE-DATA END] -->
             <p class="partner-note reveal">Are you an energy company? <a href="#" data-pending-page="تسجيل شركة">Join the platform</a> and get listed here.</p>
@@ -480,7 +476,17 @@
                         <p class="eyebrow light">For companies &amp; technicians</p><h2 class="display">Grow your solar business with us</h2>
                         <p>Join Jordan’s solar marketplace: receive qualified project requests, win maintenance contracts, and reach buyers for certified used parts.</p>
                     </div>
-                    <a href="#" data-pending-page="تسجيل شركة" class="btn btn-gold "><span class="btn-label"><span>Become a partner</span><span aria-hidden="true">Become a partner</span></span><svg class="icon "><use href="#i-arrow-up-right" /></svg></a>
+                    <a asp-controller="Account"
+                       asp-action="Register"
+                       class="btn btn-gold">
+                        <span class="btn-label">
+                            <span>Become a partner</span>
+                            <span aria-hidden="true">Become a partner</span>
+                        </span>
+                        <svg class="icon">
+                            <use href="#i-arrow-up-right" />
+                        </svg>
+                    </a>
                 </div>
             </div>
         </div>
@@ -539,5 +545,6 @@
     <script src="~/js/home.js" asp-append-version="true"></script>
     <!-- Carousel behavior is included in js/home.js. -->
 
+    @await Html.PartialAsync("_SiteAssistant")
 </body>
 </html>

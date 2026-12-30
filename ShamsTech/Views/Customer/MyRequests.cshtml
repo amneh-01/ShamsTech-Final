@@ -1,87 +1,496 @@
+
 @model IEnumerable<ShamsTech.Models.ServiceRequest>
+
 @{
     Layout = "~/Views/Shared/_CustomerLayout.cshtml";
     ViewData["Title"] = "My Requests";
-    var requests = Model?.ToList() ?? new List<ShamsTech.Models.ServiceRequest>();
-    var activeRequests = requests.Where(x => x.StatusId != 5 && x.StatusId != 6).ToList();
-    var proposalsRequests = activeRequests.Where(x => x.StatusId == 1 || x.StatusId == 2).ToList();
-    var executionRequests = activeRequests.Where(x => x.StatusId == 3 || x.StatusId == 4).ToList();
+
+    var requests = Model?.ToList()
+        ?? new List<ShamsTech.Models.ServiceRequest>();
+
+    var activeRequests = requests
+        .Where(x => x.StatusId != 5 && x.StatusId != 6)
+        .OrderByDescending(x => x.CreatedAt)
+        .ToList();
+
+    var proposalsRequests = activeRequests
+        .Where(x => x.StatusId == 1 || x.StatusId == 2)
+        .ToList();
+
+    var executionRequests = activeRequests
+        .Where(x => x.StatusId == 3 || x.StatusId == 4)
+        .ToList();
+
+    var totalOffers = activeRequests
+        .Sum(x => x.Offers?.Count ?? 0);
 }
 
 @section Styles {
-    <link rel="stylesheet" href="~/css/my_requests.css" asp-append-version="true" />
+    <link rel="stylesheet"
+          href="~/css/my_requests.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/css/tracking.css"
+          asp-append-version="true" />
+
+    <style>
+        .req-wrapper .requests-header--with-action {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .req-wrapper .add-service-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: .45rem;
+            min-height: 44px;
+            padding: .65rem 1.1rem;
+            border: 1px solid rgba(12, 36, 26, .12);
+            border-radius: 999px;
+            background: var(--forest, #102b20);
+            color: var(--cream, #f5f0e5);
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 10px 22px -16px rgba(12, 36, 26, .65);
+        }
+
+            .req-wrapper .add-service-btn:hover {
+                background: #16442f;
+            }
+
+            .req-wrapper .add-service-btn span {
+                color: #e9bc65;
+                font-size: 1.35rem;
+                line-height: 1;
+            }
+
+        /* ==============================
+                   Company Evaluation Popup
+                ============================== */
+
+        .req-wrapper .evaluation-dialog {
+            width: min(540px, calc(100% - 32px));
+            max-width: 540px;
+            max-height: 90vh;
+            padding: 0;
+            border: none;
+            border-radius: 22px;
+            background: #fffdf8;
+            color: #183426;
+            overflow: auto;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, .22);
+        }
+
+            .req-wrapper .evaluation-dialog::backdrop {
+                background: rgba(8, 22, 15, .62);
+                backdrop-filter: blur(4px);
+            }
+
+        .req-wrapper .evaluation-modal {
+            padding: 32px;
+        }
+
+        .req-wrapper .evaluation-header {
+            position: relative;
+            text-align: center;
+            padding-bottom: 22px;
+            border-bottom: 1px solid #eee9df;
+        }
+
+            .req-wrapper .evaluation-header h2 {
+                margin: 0;
+                color: #123524;
+                font-size: 25px;
+                font-weight: 800;
+            }
+
+        .req-wrapper .evaluation-company-name {
+            margin: 9px 0 0;
+            color: #8a806e;
+            font-size: 14px;
+        }
+
+        .req-wrapper .evaluation-close {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            border-radius: 50%;
+            background: #f1eee7;
+            color: #344b3c;
+            font-size: 24px;
+            cursor: pointer;
+            transition: background .2s ease;
+        }
+
+            .req-wrapper .evaluation-close:hover {
+                background: #e9bc65;
+            }
+
+        .req-wrapper .evaluation-rating-section {
+            padding: 26px 0 22px;
+            text-align: center;
+        }
+
+        .req-wrapper .evaluation-rating-title {
+            display: block;
+            margin-bottom: 15px;
+            color: #183426;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .req-wrapper .evaluation-stars {
+            display: flex;
+            flex-direction: row-reverse;
+            justify-content: center;
+            align-items: center;
+            gap: 9px;
+            direction: ltr;
+        }
+
+            .req-wrapper .evaluation-stars label {
+                position: relative;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                color: #d8d5ce;
+                font-size: 49px;
+                line-height: 1;
+                transition: color .18s ease, transform .18s ease;
+                user-select: none;
+            }
+
+                .req-wrapper .evaluation-stars label:hover {
+                    transform: scale(1.12);
+                }
+
+                    .req-wrapper .evaluation-stars label:has(input:checked),
+                    .req-wrapper .evaluation-stars label:has(input:checked) ~ label,
+                    .req-wrapper .evaluation-stars label:hover,
+                    .req-wrapper .evaluation-stars label:hover ~ label {
+                        color: #e9b844;
+                    }
+
+            .req-wrapper .evaluation-stars input {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                opacity: 0;
+                pointer-events: none;
+            }
+
+            .req-wrapper .evaluation-stars label:focus-within {
+                outline: 2px solid #d5a94f;
+                outline-offset: 4px;
+                border-radius: 4px;
+            }
+
+        .req-wrapper .evaluation-rating-hint {
+            margin: 12px 0 0;
+            color: #8a806e;
+            font-size: 13px;
+        }
+
+        .req-wrapper .evaluation-comment-section {
+            margin-top: 8px;
+        }
+
+            .req-wrapper .evaluation-comment-section label {
+                display: block;
+                margin-bottom: 10px;
+                color: #183426;
+                font-size: 15px;
+                font-weight: 700;
+            }
+
+        .req-wrapper .evaluation-comment {
+            display: block;
+            width: 100%;
+            min-height: 125px;
+            padding: 14px 16px;
+            border: 1px solid #dedbd2;
+            border-radius: 12px;
+            background: #fff;
+            color: #263b2e;
+            font-family: inherit;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: vertical;
+            outline: none;
+            transition: border-color .2s ease, box-shadow .2s ease;
+            box-sizing: border-box;
+        }
+
+            .req-wrapper .evaluation-comment:focus {
+                border-color: #c9a34e;
+                box-shadow: 0 0 0 3px rgba(201, 163, 78, .14);
+            }
+
+            .req-wrapper .evaluation-comment::placeholder {
+                color: #aaa69c;
+            }
+
+        .req-wrapper .evaluation-footer {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 12px;
+            margin-top: 24px;
+            padding-top: 18px;
+            border-top: 1px solid #eee9df;
+        }
+
+            .req-wrapper .evaluation-footer button {
+                min-height: 43px;
+                padding: 10px 20px;
+                border-radius: 9px;
+                font-family: inherit;
+                font-size: 13px;
+                font-weight: 700;
+                cursor: pointer;
+                transition: background .2s ease, transform .2s ease;
+            }
+
+        .req-wrapper .evaluation-cancel {
+            border: 1px solid #dcd8ce;
+            background: #fff;
+            color: #536256;
+        }
+
+            .req-wrapper .evaluation-cancel:hover {
+                background: #f3f0e9;
+            }
+
+        .req-wrapper .evaluation-submit {
+            border: 1px solid #123524;
+            background: #123524;
+            color: #fffdf8;
+        }
+
+            .req-wrapper .evaluation-submit:hover {
+                background: #1b4933;
+                transform: translateY(-1px);
+            }
+
+        @@media (max-width: 480px) {
+            .req-wrapper .evaluation-modal {
+                padding: 25px 20px;
+            }
+
+            .req-wrapper .evaluation-stars {
+                gap: 5px;
+            }
+
+                .req-wrapper .evaluation-stars label {
+                    font-size: 42px;
+                }
+
+            .req-wrapper .evaluation-footer {
+                flex-direction: column-reverse;
+            }
+
+                .req-wrapper .evaluation-footer button {
+                    width: 100%;
+                }
+        }
+    </style>
 }
 
 <div class="req-wrapper">
     <main class="requests-main">
         <div class="container">
             <div class="requests-frame-card">
-                <div class="requests-header">
-                    <h1 class="display">Active Requests</h1>
-                    <p>Follow up on your submitted solar requests, compare company offer </p>
+
+                <!-- Page Header -->
+                <div class="requests-header requests-header--with-action">
+                    <div>
+                        <h1 class="display">
+                            My <span style="color: var(--gold)">Services</span>
+                        </h1>
+
+                        <p>
+                            Manage your solar service,
+                            compare company offers, and follow your service progress.
+                        </p>
+                    </div>
+
+                    <a class="add-service-btn display"
+                       asp-controller="Customer"
+                       asp-action="RequestSolar">
+                        <span aria-hidden="true">＋</span> Add Service
+                    </a>
                 </div>
 
-              @if (TempData["RequestSuccess"] != null)
-{  
-               <div class="request-success-alert">
-                    @TempData["RequestSuccess"]
-               </div>
-}
-                <div class="requests-filter-bar">
-                    <div class="requests-tabs" role="tablist" aria-label="Filter service requests">
-                        <button class="req-filter-tab display active" data-filter="all" id="tab-req-all" type="button">All Active Requests (@activeRequests.Count)</button>
-                        <button class="req-filter-tab display" data-filter="bids" id="tab-req-bids" type="button">Open for Offer (@proposalsRequests.Count)</button>
-                        <button class="req-filter-tab display" data-filter="execution" id="tab-req-exec" type="button">Under Process (@executionRequests.Count)</button>
+                <!-- Success Message -->
+                @if (TempData["RequestSuccess"] != null)
+                {
+                    <div class="request-success-alert">
+                        @TempData["RequestSuccess"]
                     </div>
-                    <a class="archive-history-btn display" asp-action="HistoryArchives" id="toggle-archive-btn"><span>⏱ History</span></a>
+                }
+
+                @if (TempData["EvaluationSuccess"] != null)
+                {
+                    <div class="request-success-alert">
+                        @TempData["EvaluationSuccess"]
+                    </div>
+                }
+
+                <!-- Request Statistics -->
+                <div class="requests-summary">
+
+                    <div class="request-summary-item">
+                        <span>Active Services</span>
+                        <strong>@activeRequests.Count</strong>
+                    </div>
+
+                    <div class="request-summary-item">
+                        <span>Offers Received</span>
+                        <strong>@totalOffers</strong>
+                    </div>
+
+                    <div class="request-summary-item">
+                        <span>In Execution</span>
+                        <strong>@executionRequests.Count</strong>
+                    </div>
+
+                </div>
+
+                <!-- Filters & History -->
+                <div class="requests-filter-bar">
+
+                    <div class="requests-tabs">
+
+                        <button type="button"
+                                class="req-filter-tab display active"
+                                data-filter="all">
+                            All Active (@activeRequests.Count)
+                        </button>
+
+                        <button type="button"
+                                class="req-filter-tab display"
+                                data-filter="bids">
+                            Open for Offers (@proposalsRequests.Count)
+                        </button>
+
+                        <button type="button"
+                                class="req-filter-tab display"
+                                data-filter="execution">
+                            In Execution (@executionRequests.Count)
+                        </button>
+
+                    </div>
+
+                    <a class="archive-history-btn display"
+                       asp-action="HistoryArchives">
+                        <span>History & Archives</span>
+                    </a>
+
                 </div>
 
                 @if (!activeRequests.Any())
                 {
-                    <div class="submitted-requests-list">
-                        <div class="submitted-req-card">
-                            <div class="sub-req-top">
-                                <div class="sub-req-title-group">
-                                    <span class="sub-req-icon"><svg class="icon"><use href="#i-zap"></use></svg></span>
-                                    <div>
-                                        <h2 class="display">No active requests yet</h2>
-                                        <p class="sub-req-meta">Your submitted service requests will appear here.</p>
-                                    </div>
+                    <!-- Empty State -->
+                    <div class="submitted-req-card">
+
+                        <div class="sub-req-top">
+                            <div class="sub-req-title-group">
+
+                                <span class="sub-req-icon">
+                                    <svg class="icon">
+                                        <use href="#i-zap"></use>
+                                    </svg>
+                                </span>
+
+                                <div>
+                                    <h2 class="display">
+                                        No active requests yet
+                                    </h2>
+
+                                    <p class="sub-req-meta">
+                                        Your submitted service requests
+                                        will appear here.
+                                    </p>
                                 </div>
-                            </div>
-                            <div class="sub-req-actions">
-                                <div class="sub-req-btn-group">
-                                    <a class="btn-compare-offers display" asp-action="RequestSolar"><span>Create a Request</span><svg class="icon"><use href="#i-arrow-right"></use></svg></a>
-                                </div>
+
                             </div>
                         </div>
+
+                        <div class="sub-req-actions">
+                            <a class="btn-compare-offers display"
+                               asp-action="RequestSolar">
+                                Create a Request
+                            </a>
+                        </div>
+
                     </div>
                 }
                 else
                 {
-                    <div class="submitted-requests-list" id="submitted-requests-list">
+                    <div class="submitted-requests-list"
+                         id="submitted-requests-list">
+
                         @foreach (var item in activeRequests)
                         {
                             var offerCount = item.Offers?.Count ?? 0;
-                            var inExecution = item.StatusId == 3 || item.StatusId == 4;
-                            var category = inExecution ? "execution" : "bids";
-                            var typeName = item.RequestType?.Name ?? "Service";
+
+                            var acceptedOffer = item.Offers?
+                                .FirstOrDefault(o => o.StatusId == 2);
+
+                            var completedOffer = item.Offers?
+                                .FirstOrDefault(o => o.StatusId == 1001);
+
+                            var companyOffer = completedOffer ?? acceptedOffer;
+
+                            var inExecution =
+                                item.StatusId == 3 ||
+                                item.StatusId == 4;
+
+                            var category = inExecution
+                                ? "execution"
+                                : "bids";
+
+                            var canCancel =
+                                item.StatusId == 1 &&
+                                offerCount == 0;
+
+                            var typeName =
+                                item.RequestType?.Name ?? "Service";
+
                             var title = item.RequestTypeId switch
                             {
-                                1 => "Solar System Installation Request",
-                                2 => "Solar Maintenance & Repair Request",
-                                3 => "Solar Panel Cleaning Request",
-                                4 => (item.Attachment?.Category ?? "Custom Solar Service") + " Request",
-                                _ => typeName + " Request"
+                                1 => "Solar System Installation",
+                                2 => "Solar Maintenance & Repair",
+                                3 => "Solar Panel Cleaning",
+                                4 => item.Attachment?.Category
+                                     ?? "Custom Solar Service",
+                                _ => typeName
                             };
-                            var statusText = item.StatusId switch
-                            {
-                                1 => "Open for Offer",
-                                2 => "Offers Received",
-                                3 => "Accepted Offer",
-                                4 => "Under Process",
-                                _ => item.Status?.Name ?? "Pending"
-                            };
+
+                            var statusText = completedOffer != null
+                                ? "Service Completed - Awaiting Evaluation"
+                                : item.StatusId switch
+                                {
+                                    1 => "Open for Offers",
+                                    2 => "Offers Received",
+                                    3 => "Accepted Offer",
+                                    4 => "Under Process",
+                                    _ => item.Status?.Name ?? "Pending"
+                                };
+
                             var serviceAccentClass = item.RequestTypeId switch
                             {
                                 1 => "service-installation",
@@ -90,188 +499,634 @@
                                 4 => "service-other",
                                 _ => "service-default"
                             };
-                            var iconName = item.RequestTypeId switch
-                            {
-                                1 => "#i-zap",
-                                2 => "#i-wrench",
-                                3 => "#i-sun",
-                                _ => "#i-settings"
-                            };
+
+                            var requestNumber =
+                                $"#REQ-{item.CreatedAt:yyyy}-{item.Id:D4}";
+
                             var metric1Label = item.RequestTypeId switch
                             {
-                                1 => "SYSTEM TYPE",
-                                2 => "ISSUE REPORTED",
-                                3 => "NUMBER OF PANELS",
-                                _ => "SERVICE CATEGORY"
+                                1 => "System Type",
+                                2 => "Issue Reported",
+                                3 => "Number of Panels",
+                                _ => "Service Category"
                             };
+
                             var metric1Value = item.RequestTypeId switch
                             {
                                 1 => item.Attachment?.SystemType ?? "—",
-                                2 => string.IsNullOrWhiteSpace(item.Attachment?.FaultDescription) ? (item.Description ?? "Maintenance issue") : item.Attachment!.FaultDescription!,
-                                3 => item.Attachment?.NumberOfPanels?.ToString() ?? "—",
-                                _ => item.Attachment?.Category ?? "Custom service"
+
+                                2 => string.IsNullOrWhiteSpace(
+                                         item.Attachment?.FaultDescription)
+                                     ? item.Description ?? "—"
+                                     : item.Attachment!.FaultDescription!,
+
+                                3 => item.Attachment?.NumberOfPanels?
+                                         .ToString() ?? "—",
+
+                                _ => item.Attachment?.Category ?? "—"
                             };
+
                             var metric2Label = item.RequestTypeId switch
                             {
-                                1 => "ROOF & PROPERTY",
-                                2 => "PREFERRED VISIT",
-                                3 => "PANEL CAPACITY",
-                                _ => "REQUEST DETAILS"
+                                1 => "Roof Type",
+                                2 => "Preferred Visit",
+                                3 => "Panel Capacity",
+                                _ => "Request Details"
                             };
+
                             var metric2Value = item.RequestTypeId switch
                             {
                                 1 => item.Attachment?.RoofType ?? "—",
-                                2 => item.Attachment?.Details ?? "Not specified",
-                                3 => item.Attachment?.PanelCapacity.HasValue == true ? item.Attachment.PanelCapacity.Value.ToString("0.##") + " W per panel" : "—",
-                                _ => string.IsNullOrWhiteSpace(item.Attachment?.Details) ? (item.Description ?? "—") : item.Attachment!.Details!
+
+                                2 => item.Attachment?.Details
+                                     ?? "Not specified",
+
+                                3 => item.Attachment?.PanelCapacity.HasValue == true
+                                     ? item.Attachment.PanelCapacity.Value
+                                         .ToString("0.##") + " W per panel"
+                                     : "—",
+
+                                _ => item.Attachment?.Details ?? "—"
                             };
-                            var acceptedOffer = item.Offers?.FirstOrDefault(o => o.StatusId == 2);
-                            <article class="submitted-req-card @serviceAccentClass @(offerCount > 0 ? "highlight-bids" : "")" data-category="@category">
+
+                            <!-- Request Card -->
+                            <article class="submitted-req-card @serviceAccentClass"
+                                     data-category="@category">
+
+                                <!-- First Row -->
                                 <div class="sub-req-top">
+
                                     <div class="sub-req-title-group">
+
                                         <span class="sub-req-icon">
-                                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                            <svg class="icon"
+                                                 viewBox="0 0 24 24"
+                                                 aria-hidden="true">
+
                                                 @if (item.RequestTypeId == 3)
                                                 {
-                                                    <path d="M12 2.5C9.5 6.1 5.5 10.4 5.5 15a6.5 6.5 0 0 0 13 0c0-4.6-4-8.9-6.5-12.5Z" fill="none" stroke="currentColor" stroke-width="1.8" />
+                                                    <path d="M12 2.5C9.5 6.1 5.5 10.4 5.5 15a6.5 6.5 0 0 0 13 0c0-4.6-4-8.9-6.5-12.5Z"
+                                                          fill="none"
+                                                          stroke="currentColor"
+                                                          stroke-width="1.8" />
                                                 }
                                                 else if (item.RequestTypeId == 4)
                                                 {
-                                                    <circle cx="5" cy="12" r="1.7" fill="currentColor" />
-                                                    <circle cx="12" cy="12" r="1.7" fill="currentColor" />
-                                                    <circle cx="19" cy="12" r="1.7" fill="currentColor" />
+                                                    <circle cx="5" cy="12" r="1.7"
+                                                            fill="currentColor" />
+                                                    <circle cx="12" cy="12" r="1.7"
+                                                            fill="currentColor" />
+                                                    <circle cx="19" cy="12" r="1.7"
+                                                            fill="currentColor" />
+                                                }
+                                                else if (item.RequestTypeId == 2)
+                                                {
+                                                    <use href="#i-wrench"></use>
                                                 }
                                                 else
                                                 {
-                                                    <use href="@iconName" />
+                                                    <use href="#i-zap"></use>
                                                 }
+
                                             </svg>
                                         </span>
-                                        <div>
-                                            <h2 class="display">@title</h2>
-                                            <p class="sub-req-meta">ID: #REQ-@item.CreatedAt.ToString("yyyy")-@item.Id.ToString("D4") • Location: @item.Governorate • Submitted: @item.CreatedAt.ToString("dd MMM yyyy")</p>
+
+                                        <div class="sub-req-info">
+
+                                            <h2 class="display">
+                                                @title
+                                            </h2>
+
+                                            <p class="sub-req-meta">
+                                                <span>@requestNumber</span>
+                                                <span aria-hidden="true">·</span>
+                                                <span>@item.Governorate</span>
+                                                <span aria-hidden="true">·</span>
+                                                <span>
+                                                    @item.CreatedAt.ToString("dd MMM yyyy")
+                                                </span>
+                                            </p>
+
                                         </div>
+
                                     </div>
-                                    @if (inExecution)
-                                    {
-                                        <span class="sub-req-badge in-execution display">● @statusText</span>
-                                    }
-                                    else if (offerCount > 0)
-                                    {
-                                        <span class="sub-req-badge offers-ready display">● @offerCount Offer(s) Received</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="sub-req-badge offers-ready display">● Open for Offer</span>
-                                    }
+
+                                    <span class="sub-req-badge display
+                                        @(inExecution
+    ? "in-execution"
+    : offerCount > 0
+        ? "offers-ready"
+        : "is-pending")">
+                                        ● @statusText
+                                    </span>
+
                                 </div>
 
-                                <div class="sub-req-metrics">
-                                    <div class="metric-item"><span>@metric1Label</span><strong class="display">@metric1Value</strong></div>
-                                    <div class="metric-item"><span>@metric2Label</span><strong class="display">@metric2Value</strong></div>
-                                    <div class="metric-item"><span>CONTACT PHONE</span><strong class="display">@item.ContactPhone</strong></div>
-                                </div>
-
-                                <div class="sub-req-status-box">
-                                    @if (inExecution)
-                                    {
-                                        <p>✓ <strong>Status:</strong> Your offer has been accepted. The request is now in the service process.</p>
-                                        @if (acceptedOffer?.Company?.Company?.CompanyName != null)
-                                        {
-                                            <p class="rec-highlight">★ Assigned company: @acceptedOffer.Company.Company.CompanyName</p>
-                                        }
-                                    }
-                                    else if (offerCount > 0)
-                                    {
-                                        <p>⚡ <strong>Status:</strong> Certified companies have submitted @offerCount offer(s). Compare the proposals and choose the most suitable one.</p>
-                                    }
-                                    else
-                                    {
-                                        <p>⌛ <strong>Status:</strong> Your request has been submitted successfully and is waiting for certified companies to send their proposals.</p>
-                                    }
-                                </div>
-
+                                <!-- Second Row -->
                                 <div class="sub-req-actions">
-                                    <div class="sub-req-btn-group">
 
-                                        @if (inExecution)
+                                    <div class="sub-req-extra-info">
+
+                                        @if (companyOffer?.Company?.Company?.CompanyName != null)
                                         {
-                                            <a class="btn-track-work display"
-                                               asp-action="RequestOffers"
-                                               asp-route-id="@item.Id">
-                                                <span>View Accepted Offer</span>
-                                            </a>
+                                            <span class="sub-req-company">
+                                                <strong>Company:</strong>
+                                                @companyOffer.Company.Company.CompanyName
+                                            </span>
                                         }
-                                        else if (offerCount > 0)
+                                        else if (!inExecution)
                                         {
-                                            <a class="btn-compare-offers display"
-                                               asp-action="RequestOffers"
-                                               asp-route-id="@item.Id">
-                                                <span>Compare Proposals (@offerCount)</span>
-                                                <svg class="icon"><use href="#i-arrow-right"></use></svg>
-                                            </a>
-                                        }
-                                        else
-                                        {
-                                            <span class="btn-req-outline display" aria-disabled="true">
-                                                Waiting for Offers
+                                            <span class="sub-req-offers-count">
+                                                <strong>@offerCount</strong>
+                                                @(offerCount == 1 ? "Offer" : "Offers")
+                                                received
                                             </span>
                                         }
 
                                     </div>
 
-                                    @if (item.StatusId == 1 || item.StatusId == 2)
-                                    {
-                                        <form asp-controller="Customer"
-                                              asp-action="CancelRequest"
-                                              method="post"
-                                              class="cancel-request-form">
+                                    <div class="sub-req-btn-group">
 
-                                            @Html.AntiForgeryToken()
-                                            <input type="hidden" name="id" value="@item.Id" />
+                                        <!-- View Details -->
+                                        <button type="button"
+                                                class="btn-req-outline display"
+                                                data-open-details="request-details-@item.Id">
+                                            View Details
+                                        </button>
 
-                                            <button type="submit"
-                                                    class="btn-req-outline display cancel-request-btn"
-                                                    onclick="return confirm('Are you sure you want to cancel this request?');">
-                                                Cancel Request
+                                        <!-- Evaluate Company -->
+                                        @if (completedOffer != null)
+                                        {
+                                            <button type="button"
+                                                    class="btn-compare-offers display"
+                                                    data-open-evaluation="evaluation-@item.Id">
+                                                Evaluate Company
                                             </button>
-                                        </form>
-                                    }
+                                        }
+                                        else if (inExecution && acceptedOffer != null)
+                                        {
+                                            <!-- View Tracking -->
+                                            <button type="button"
+                                                    class="btn-track-work display"
+                                                    data-open-tracking
+                                                    data-request-id="@item.Id">
+
+                                                View Tracking
+
+                                                <svg class="icon" aria-hidden="true">
+                                                    <use href="#i-arrow-right"></use>
+                                                </svg>
+
+                                            </button>
+                                        }
+                                        else if (offerCount > 0)
+                                        {
+                                            <!-- View Offers -->
+                                            <a class="btn-compare-offers display"
+                                               asp-action="RequestOffers"
+                                               asp-route-id="@item.Id">
+
+                                                View Offers (@offerCount)
+
+                                                <svg class="icon">
+                                                    <use href="#i-arrow-right"></use>
+                                                </svg>
+                                            </a>
+                                        }
+
+                                        <!-- Cancel Request -->
+                                        @if (canCancel)
+                                        {
+                                            <form asp-controller="Customer"
+                                                  asp-action="CancelRequest"
+                                                  method="post"
+                                                  class="cancel-request-form">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden"
+                                                       name="id"
+                                                       value="@item.Id" />
+
+                                                <button type="submit"
+                                                        class="btn-req-outline display cancel-request-btn"
+                                                        onclick="return confirm('Are you sure you want to cancel this request?');">
+                                                    Cancel Request
+                                                </button>
+
+                                            </form>
+                                        }
+
+                                    </div>
+
                                 </div>
 
                             </article>
+
+                            <!-- Request Details Popup -->
+                            <dialog class="request-details-dialog"
+                                    id="request-details-@item.Id"
+                                    aria-labelledby="details-title-@item.Id">
+
+                                <div class="request-details-modal">
+
+                                    <div class="request-details-header">
+
+                                        <div>
+                                            <h2 class="display"
+                                                id="details-title-@item.Id">
+                                                Request Details
+                                            </h2>
+
+                                            <p class="sub-req-meta">
+                                                @requestNumber
+                                            </p>
+                                        </div>
+
+                                        <button type="button"
+                                                class="req-modal-close"
+                                                data-close-details
+                                                aria-label="Close request details">
+                                            ×
+                                        </button>
+
+                                    </div>
+
+                                    <div class="request-details-grid">
+
+                                        <div class="request-details-item">
+                                            <span>Service</span>
+                                            <strong>@title</strong>
+                                        </div>
+
+                                        <div class="request-details-item">
+                                            <span>Status</span>
+                                            <strong>@statusText</strong>
+                                        </div>
+
+                                        <div class="request-details-item">
+                                            <span>Governorate</span>
+                                            <strong>@item.Governorate</strong>
+                                        </div>
+
+                                        <div class="request-details-item">
+                                            <span>Contact Phone</span>
+                                            <strong>@item.ContactPhone</strong>
+                                        </div>
+
+                                        <div class="request-details-item">
+                                            <span>Submitted On</span>
+                                            <strong>
+                                                @item.CreatedAt.ToString("dd MMM yyyy")
+                                            </strong>
+                                        </div>
+
+                                        <div class="request-details-item">
+                                            <span>Offers Received</span>
+                                            <strong>@offerCount</strong>
+                                        </div>
+
+                                        <div class="request-details-item">
+                                            <span>@metric1Label</span>
+                                            <strong>@metric1Value</strong>
+                                        </div>
+
+                                        <div class="request-details-item">
+                                            <span>@metric2Label</span>
+                                            <strong>@metric2Value</strong>
+                                        </div>
+
+                                    </div>
+
+                                    @if (!string.IsNullOrWhiteSpace(item.Description))
+                                    {
+                                        <div class="request-details-description">
+                                            <span>Description</span>
+                                            <p>@item.Description</p>
+                                        </div>
+                                    }
+
+                                    <div class="request-details-footer">
+
+                                        <button type="button"
+                                                class="btn-req-outline display"
+                                                data-close-details>
+                                            Close
+                                        </button>
+
+                                    </div>
+
+                                </div>
+
+                            </dialog>
+
+                            <!-- Company Evaluation Popup -->
+                            @if (completedOffer != null)
+                            {
+                                <dialog class="request-details-dialog evaluation-dialog"
+                                        id="evaluation-@item.Id"
+                                        aria-labelledby="evaluation-title-@item.Id">
+
+                                    <div class="evaluation-modal">
+
+                                        <div class="evaluation-header">
+
+                                            <button type="button"
+                                                    class="evaluation-close"
+                                                    data-close-evaluation
+                                                    aria-label="Close evaluation">
+                                                ×
+                                            </button>
+
+                                            <h2 class="display"
+                                                id="evaluation-title-@item.Id">
+                                                Evaluate Company
+                                            </h2>
+
+                                            <p class="evaluation-company-name">
+                                                @companyOffer?.Company?.Company?.CompanyName
+                                            </p>
+
+                                        </div>
+
+                                        <form asp-controller="Customer"
+                                              asp-action="EvaluateCompany"
+                                              method="post">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden"
+                                                   name="requestId"
+                                                   value="@item.Id" />
+
+                                            <div class="evaluation-rating-section">
+
+                                                <span class="evaluation-rating-title">
+                                                    How would you rate your experience?
+                                                </span>
+
+                                                <div class="evaluation-stars">
+
+                                                    @for (int rating = 5; rating >= 1; rating--)
+                                                    {
+                                                        <label title="@($"{rating} out of 5 stars")">
+
+                                                            <input type="radio"
+                                                                   name="rating"
+                                                                   value="@rating"
+                                                                   required />
+
+                                                            <span aria-hidden="true">★</span>
+
+                                                        </label>
+                                                    }
+
+                                                </div>
+
+                                                <p class="evaluation-rating-hint">
+                                                    Select between 1 and 5 stars
+                                                </p>
+
+                                            </div>
+
+                                            <div class="evaluation-comment-section">
+
+                                                <label for="comment-@item.Id">
+                                                    Your Comment (Optional)
+                                                </label>
+
+                                                <textarea class="evaluation-comment"
+                                                          id="comment-@item.Id"
+                                                          name="comment"
+                                                          maxlength="2000"
+                                                          rows="4"
+                                                          placeholder="Share your experience with this company..."></textarea>
+
+                                            </div>
+
+                                            <div class="evaluation-footer">
+
+                                                <button type="button"
+                                                        class="evaluation-cancel"
+                                                        data-close-evaluation>
+                                                    Cancel
+                                                </button>
+
+                                                <button type="submit"
+                                                        class="evaluation-submit">
+                                                    Submit Evaluation
+                                                </button>
+
+                                            </div>
+
+                                        </form>
+
+                                    </div>
+
+                                </dialog>
+                            }
                         }
+
                     </div>
-                    <p class="requests-footnote">💡 All submitted requests and accepted proposals are protected under ShamsTech’s Certified Workmanship Guarantee.</p>
-                    <div class="submitted-req-card" id="noFilteredRequests" style="display:none;">
-                        <h2 class="display">No requests in this category</h2>
-                        <p class="sub-req-meta">Choose another filter to see your requests.</p>
+
+                    <!-- Filter Empty State -->
+                    <div class="submitted-req-card"
+                         id="noFilteredRequests"
+                         hidden>
+
+                        <h2 class="display">
+                            No requests in this category
+                        </h2>
+
+                        <p class="sub-req-meta">
+                            Choose another filter to see your requests.
+                        </p>
+
                     </div>
                 }
+
             </div>
         </div>
     </main>
 </div>
 
+<div id="tracking-container"></div>
+
 @section Scripts {
     <script>
         document.addEventListener("DOMContentLoaded", function () {
+
+            // Request filters
             const tabs = document.querySelectorAll(".req-filter-tab");
-            const cards = document.querySelectorAll(".submitted-req-card[data-category]");
+
+            const cards = document.querySelectorAll(
+                ".submitted-req-card[data-category]"
+            );
+
             const empty = document.getElementById("noFilteredRequests");
 
-            tabs.forEach(tab => tab.addEventListener("click", function () {
-                tabs.forEach(x => x.classList.remove("active"));
-                this.classList.add("active");
-                const filter = this.dataset.filter;
-                let visible = 0;
-                cards.forEach(card => {
-                    const show = filter === "all" || card.dataset.category === filter;
-                    card.style.display = show ? "block" : "none";
-                    if (show) visible++;
+            tabs.forEach(tab => {
+                tab.addEventListener("click", function () {
+
+                    tabs.forEach(x => x.classList.remove("active"));
+                    this.classList.add("active");
+
+                    const filter = this.dataset.filter;
+                    let visible = 0;
+
+                    cards.forEach(card => {
+
+                        const show =
+                            filter === "all" ||
+                            card.dataset.category === filter;
+
+                        card.style.display = show ? "" : "none";
+
+                        if (show) visible++;
+                    });
+
+                    if (empty) {
+                        empty.hidden = visible !== 0;
+                    }
                 });
-                if (empty) empty.style.display = visible === 0 ? "block" : "none";
             });
+
+            // Open request details
+            document.querySelectorAll("[data-open-details]")
+                .forEach(button => {
+
+                    button.addEventListener("click", function () {
+
+                        const dialog = document.getElementById(
+                            this.dataset.openDetails
+                        );
+
+                        if (dialog && !dialog.open) {
+                            dialog.showModal();
+                        }
+                    });
+                });
+
+            // Close request details
+            document.querySelectorAll(".request-details-dialog")
+                .forEach(dialog => {
+
+                    dialog.querySelectorAll("[data-close-details]")
+                        .forEach(button => {
+
+                            button.addEventListener("click", function () {
+                                dialog.close();
+                            });
+                        });
+
+                    dialog.addEventListener("click", function (event) {
+
+                        if (event.target !== dialog) return;
+
+                        const rect = dialog.getBoundingClientRect();
+
+                        const outside =
+                            event.clientX < rect.left ||
+                            event.clientX > rect.right ||
+                            event.clientY < rect.top ||
+                            event.clientY > rect.bottom;
+
+                        if (outside) dialog.close();
+                    });
+                });
+
+            // Open evaluation popup
+            document.querySelectorAll("[data-open-evaluation]")
+                .forEach(button => {
+
+                    button.addEventListener("click", function () {
+
+                        const dialog = document.getElementById(
+                            this.dataset.openEvaluation
+                        );
+
+                        if (dialog && !dialog.open) {
+                            dialog.showModal();
+                        }
+                    });
+                });
+
+            // Close evaluation popup
+            document.querySelectorAll("[data-close-evaluation]")
+                .forEach(button => {
+
+                    button.addEventListener("click", function () {
+                        this.closest("dialog")?.close();
+                    });
+                });
+
+            // Open request tracking
+            document.querySelectorAll("[data-open-tracking]")
+                .forEach(button => {
+
+                    button.addEventListener("click", async function () {
+
+                        const requestId = this.dataset.requestId;
+
+                        const container = document.getElementById(
+                            "tracking-container"
+                        );
+
+                        if (!container) {
+                            console.error("Tracking container not found.");
+                            return;
+                        }
+
+                        try {
+
+                            const url = '@Url.Action("RequestTracking", "Customer")';
+
+                            const response = await fetch(
+                                `${url}?id=${encodeURIComponent(requestId)}`
+                            );
+
+                            if (!response.ok) {
+                                throw new Error(`HTTP Error: ${response.status}`);
+                            }
+
+                            container.innerHTML = await response.text();
+
+                            const dialog = container.querySelector(
+                                ".tracking-sidebar"
+                            );
+
+                            if (!dialog) {
+                                throw new Error("Tracking sidebar not found.");
+                            }
+
+                            if (!dialog.open) {
+                                dialog.showModal();
+                            }
+
+                        } catch (error) {
+
+                            console.error("Tracking error:", error);
+
+                            window.CustomerToast.show(
+                                "error",
+                                "Unable to load tracking. Please try again."
+                            );
+                        }
+                    });
+                });
+
+            // Close tracking sidebar
+            document.addEventListener("click", function (event) {
+
+                const closeButton = event.target.closest(
+                    "[data-close-tracking]"
+                );
+
+                if (!closeButton) return;
+
+                closeButton.closest("dialog")?.close();
+            });
+
         });
     </script>
 }

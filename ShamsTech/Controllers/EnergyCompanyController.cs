@@ -7,6 +7,8 @@ using ShamsTech.Data;
 using ShamsTech.Models;
 using System.Security.Claims;
 using System.Text.RegularExpressions;
+using ShamsTech.Helpers;
+using ShamsTech.Services;
 
 namespace ShamsTech.Controllers;
 
@@ -16,15 +18,21 @@ public class EnergyCompanyController : Controller
     private readonly ApplicationDbContext _context;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IWebHostEnvironment _environment;
+    private readonly INotificationService _notifications;
+    private readonly ILogger<EnergyCompanyController> _logger;
 
     public EnergyCompanyController(
         ApplicationDbContext context,
         UserManager<ApplicationUser> userManager,
-        IWebHostEnvironment environment)
+        IWebHostEnvironment environment,
+        INotificationService notifications,
+        ILogger<EnergyCompanyController> logger)
     {
         _context = context;
         _userManager = userManager;
         _environment = environment;
+        _notifications = notifications;
+        _logger = logger;
     }
 
     public override async Task OnActionExecutionAsync(
@@ -51,6 +59,7 @@ public class EnergyCompanyController : Controller
         if (company == null) return NotFound();
 
         ViewBag.CompanyName = company.CompanyName;
+        ViewBag.CompanyStatus = company.Status?.Name;
         ViewBag.RequestCount = await _context.ServiceRequests.CountAsync();
         ViewBag.ProposalCount = await _context.ServiceOffers.CountAsync(x => x.CompanyId == company.Id);
         ViewBag.JobCount = await _context.JobPosts.CountAsync(x => x.CompanyId == company.Id);
@@ -120,7 +129,7 @@ public class EnergyCompanyController : Controller
      .OrderByDescending(x => x.CreatedAt)
      .ToListAsync();
 
-        
+
         ViewBag.Requests = requests;
         ViewBag.Tenders = await _context.TenderLinks
             .AsNoTracking()
@@ -166,9 +175,10 @@ public class EnergyCompanyController : Controller
 
         var proposals = await _context.ServiceOffers
             .AsNoTracking()
-            .Where(x =>
-                x.CompanyId == company.Id &&
-                x.Request.StatusId != 5)
+           .Where(x =>
+    x.CompanyId == company.Id &&
+    x.StatusId != 1001 &&
+    x.Request.StatusId != 5)
             .Include(x => x.Status)
             .Include(x => x.Request)
                 .ThenInclude(x => x.RequestType)
@@ -179,13 +189,42 @@ public class EnergyCompanyController : Controller
             .Include(x => x.Request)
                 .ThenInclude(x => x.Attachment)
             .Include(x => x.TrackingSteps)
-                .ThenInclude(x => x.Status)
+    .ThenInclude(x => x.Status)
+.Include(x => x.TrackingSteps)
+    .ThenInclude(x => x.TrackingStep)
             .OrderByDescending(x => x.CreatedAt)
             .ToListAsync();
 
+        var activeTrackingSteps = await _context.TrackingSteps
+     .AsNoTracking()
+     .Where(x => x.IsActive)
+     .OrderBy(x => x.StepOrder)
+     .ToListAsync();
+
         ViewBag.TrackingStepNames = proposals.ToDictionary(
             offer => offer.Id,
-            offer => GetTrackingSteps(offer.Request.RequestTypeId)
+            offer =>
+            {
+                // إذا التراكنق بدأ، اعرض أسماء الخطوات المرتبطة به
+                if (offer.TrackingSteps.Any())
+                {
+                    return offer.TrackingSteps
+                        .OrderBy(x => x.StepOrder)
+                        .Select(x =>
+                            x.TrackingStep?.StepName ??
+                            activeTrackingSteps.FirstOrDefault(s =>
+                                s.RequestTypeId == offer.Request.RequestTypeId &&
+                                s.StepOrder == x.StepOrder)?.StepName ??
+                            $"Step {x.StepOrder}")
+                        .ToArray();
+                }
+
+                // إذا لم يبدأ التراكنق، اعرض الخطوات النشطة من قاعدة البيانات
+                return activeTrackingSteps
+                    .Where(x => x.RequestTypeId == offer.Request.RequestTypeId)
+                    .Select(x => x.StepName)
+                    .ToArray();
+            }
         );
 
         ViewBag.Proposals = proposals;
@@ -197,7 +236,6 @@ public class EnergyCompanyController : Controller
 
         return View();
     }
-
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> UpdateTracking(int trackingId, int statusId)
@@ -207,26 +245,131 @@ public class EnergyCompanyController : Controller
 
         var step = await _context.ServiceTrackings
             .Include(x => x.Offer)
-            .FirstOrDefaultAsync(x => x.Id == trackingId && x.Offer.CompanyId == company.Id);
+                .ThenInclude(x => x.Request)
+            .FirstOrDefaultAsync(x =>
+                x.Id == trackingId &&
+                x.Offer.CompanyId == company.Id);
+
         if (step == null) return NotFound();
+
+        // Only accepted offers in execution can update tracking.
+        if (step.Offer.StatusId != 2 ||
+            step.Offer.Request.StatusId != 4)
+        {
+            return BadRequest();
+        }
 
         var status = await _context.TrackingStatuses
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.Id == statusId);
+
         if (status == null)
         {
             TempData["TrackingError"] = "Choose a valid tracking status.";
             return RedirectToAction(nameof(Proposals));
         }
 
+        // Prevent skipping previous steps.
+        if (statusId == 3)
+        {
+            var previousStepsIncomplete =
+                await _context.ServiceTrackings.AnyAsync(x =>
+                    x.OfferId == step.OfferId &&
+                    x.StepOrder < step.StepOrder &&
+                    x.StatusId != 3);
+
+            if (previousStepsIncomplete)
+            {
+                TempData["TrackingError"] =
+                    "Complete previous steps first.";
+
+                return RedirectToAction(nameof(Proposals));
+            }
+        }
+
+        var previousStatusId = step.StatusId;
+
         step.StatusId = status.Id;
         step.UpdatedAt = DateTime.Now;
-        step.CompletedAt = status.Name.Contains("complete", StringComparison.OrdinalIgnoreCase) ? DateTime.Now : null;
+        step.CompletedAt = status.Id == 3
+            ? DateTime.Now
+            : null;
+
         await _context.SaveChangesAsync();
-        TempData["TrackingSuccess"] = "Tracking status updated.";
+
+        // Check whether all tracking steps are completed.
+        bool allCompleted = false;
+
+        if (statusId == 3)
+        {
+            allCompleted = !await _context.ServiceTrackings
+                .AnyAsync(x =>
+                    x.OfferId == step.OfferId &&
+                    x.StatusId != 3);
+        }
+
+        // Complete the offer, but keep the request InProgress.
+        if (allCompleted)
+        {
+            step.Offer.StatusId = 1001;
+
+            // Do NOT change Request.StatusId here.
+            // It remains InProgress (4) until customer evaluation.
+
+            await _context.SaveChangesAsync();
+        }
+
+        if (previousStatusId != status.Id)
+        {
+            try
+            {
+                var customerUserId = await _context.CustomerProfiles
+                    .Where(x => x.Id == step.Offer.Request.CustomerId)
+                    .Select(x => x.UserId)
+                    .FirstOrDefaultAsync();
+
+                if (!string.IsNullOrWhiteSpace(customerUserId))
+                {
+                    await _notifications.CreateForUserAsync(
+                        customerUserId,
+                        new NotificationDraft(
+                            allCompleted
+                                ? "Service completed"
+                                : "Service tracking updated",
+
+                            allCompleted
+                                ? "The company completed all service tracking steps. You can now evaluate the company."
+                                : "The company updated the tracking status of your request.",
+
+                            "Success",
+                            "Tracking",
+                            step.OfferId,
+                            "ServiceOffer",
+                            "/Customer/MyRequests",
+                            allCompleted
+                                ? $"offer:{step.OfferId}:service-completed"
+                                : $"tracking:{step.Id}:status:{status.Id}"
+                        ));
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(
+                    ex,
+                    "Could not notify customer about tracking step {TrackingId}.",
+                    trackingId);
+            }
+        }
+
+        TempData["TrackingSuccess"] = allCompleted
+            ? "All tracking steps completed. The offer is now completed."
+            : "Tracking status updated.";
+
         return RedirectToAction(nameof(Proposals));
     }
 
+
+    /////////////////// JOb /////////////////
     [HttpGet]
     public async Task<IActionResult> Jobs()
     {
@@ -320,6 +463,8 @@ public class EnergyCompanyController : Controller
         return RedirectToAction(nameof(Jobs));
     }
 
+
+    ///////////////// UsedMarket/////////////////////
     [HttpGet]
     public async Task<IActionResult> UsedMarket()
     {
@@ -613,6 +758,19 @@ public class EnergyCompanyController : Controller
             _context.ServiceOffers.Add(offer);
 
             await _context.SaveChangesAsync();
+
+            try
+            {
+                var customerUserId = await _context.CustomerProfiles
+                    .Where(x => x.Id == request.CustomerId)
+                    .Select(x => x.UserId)
+                    .FirstOrDefaultAsync();
+                if (!string.IsNullOrWhiteSpace(customerUserId))
+                    await _notifications.CreateForUserAsync(customerUserId, new NotificationDraft(
+                        "New offer received", "A company submitted an offer for your service request.", "Info", "Offers",
+                        offer.Id, "ServiceOffer", $"/Customer/RequestOffers/{offer.RequestId}", $"offer:{offer.Id}:submitted"));
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "Could not notify customer about submitted offer {OfferId}.", offer.Id); }
         }
         catch
         {
@@ -663,7 +821,7 @@ public class EnergyCompanyController : Controller
     }
 
 
-   
+
 
     // Profile fields are restricted to columns that actually exist in the current schema.
     [HttpGet]
@@ -845,8 +1003,13 @@ public class EnergyCompanyController : Controller
     private async Task<Company?> GetCurrentCompanyAsync()
     {
         var user = await _userManager.GetUserAsync(User);
-        if (user == null) return null;
-        return await _context.Companies.FirstOrDefaultAsync(x => x.UserId == user.Id);
+
+        if (user == null)
+            return null;
+
+        return await _context.Companies
+            .Include(x => x.Status)
+            .FirstOrDefaultAsync(x => x.UserId == user.Id);
     }
 
     private IActionResult ProfileError(string message)
@@ -873,17 +1036,14 @@ public class EnergyCompanyController : Controller
 
 
     ///////////// History ///////////////
-
     [HttpGet]
     public async Task<IActionResult> HistoryArchives()
     {
-        // Get current company
         var company = await GetCurrentCompanyAsync();
 
         if (company == null)
             return NotFound();
 
-        // Get Energy Company Profile
         var energyProfile = await _context.EnergyCompanyProfiles
             .FirstOrDefaultAsync(x => x.CompanyId == company.Id);
 
@@ -892,14 +1052,14 @@ public class EnergyCompanyController : Controller
 
         ViewBag.CompanyId = energyProfile.CompanyId;
 
-        // Get completed requests accepted by this company
+        // Keep the existing archive conditions.
         var archivedRequests = await _context.ServiceRequests
             .Where(r =>
-                r.StatusId == 5 &&
                 r.Offers.Any(o =>
                     o.CompanyId == energyProfile.CompanyId &&
-                    o.StatusId == 2 &&
+                    o.StatusId == 1001 &&
                     !o.IsHiddenFromCompanyHistory))
+            .Include(r => r.Customer)
             .Include(r => r.RequestType)
             .Include(r => r.Status)
             .Include(r => r.Attachment)
@@ -909,12 +1069,26 @@ public class EnergyCompanyController : Controller
             .OrderByDescending(r => r.CreatedAt)
             .ToListAsync();
 
-        // Get sold and deleted equipment listings
+        // Load evaluations for the archived requests.
+        var requestIds = archivedRequests
+            .Select(r => r.Id)
+            .ToList();
+
+        var evaluations = await _context.CompanyEvaluations
+            .AsNoTracking()
+            .Where(e =>
+                e.CompanyId == energyProfile.CompanyId &&
+                requestIds.Contains(e.RequestId))
+            .ToDictionaryAsync(e => e.RequestId);
+
+        ViewBag.Evaluations = evaluations;
+
+        // Keep Sales History query unchanged.
         var archivedSales = await _context.UsedListings
-           .Where(x =>
-    x.CompanyId == company.Id &&
-    (x.StatusId == 4 || x.StatusId == 5) &&
-    !x.IsHiddenFromCompanyHistory)
+            .Where(x =>
+                x.CompanyId == company.Id &&
+                (x.StatusId == 4 || x.StatusId == 5) &&
+                !x.IsHiddenFromCompanyHistory)
             .Include(x => x.Images)
             .Include(x => x.ItemCondition)
             .OrderByDescending(x => x.CreatedAt)
@@ -924,8 +1098,6 @@ public class EnergyCompanyController : Controller
 
         return View(archivedRequests);
     }
-
-
     ///////////// Delete History ///////////////
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -977,46 +1149,6 @@ public class EnergyCompanyController : Controller
 
     ///////////////// Tracking  //////////////////////////
 
-    private static string[] GetTrackingSteps(int requestTypeId)
-    {
-        return requestTypeId switch
-        {
-            // Installation
-            1 => new[]
-            {
-            "Site Inspection",
-            "System Design",
-            "Equipment Installation",
-            "Testing and Handover"
-        },
-
-            // Maintenance
-            2 => new[]
-            {
-            "System Inspection",
-            "Fault Diagnosis",
-            "Repair and Maintenance",
-            "Final Testing"
-        },
-
-            // Cleaning
-            3 => new[]
-            {
-            "Site Preparation",
-            "Solar Panel Cleaning",
-            "System Inspection",
-            "Service Completion"
-        },
-
-            // Other
-            _ => new[]
-            {
-            "Service Preparation",
-            "Service Execution",
-            "Final Review"
-        }
-        };
-    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -1048,19 +1180,26 @@ public class EnergyCompanyController : Controller
         if (offer.TrackingSteps.Any())
             return BadRequest();
 
-        var steps = GetTrackingSteps(
-            offer.Request.RequestTypeId);
+        var steps = await _context.TrackingSteps
+    .Where(x =>
+        x.RequestTypeId == offer.Request.RequestTypeId &&
+        x.IsActive)
+    .OrderBy(x => x.StepOrder)
+    .ToListAsync();
 
-        for (int i = 0; i < steps.Length; i++)
+        if (!steps.Any())
+            return BadRequest("No tracking steps found for this service.");
+
+        foreach (var step in steps)
         {
-            _context.ServiceTrackings.Add(
-                new ServiceTracking
-                {
-                    OfferId = offer.Id,
-                    StepOrder = i + 1,
-                    StatusId = 1,
-                    UpdatedAt = DateTime.Now
-                });
+            _context.ServiceTrackings.Add(new ServiceTracking
+            {
+                OfferId = offer.Id,
+                TrackingStepId = step.Id,
+                StepOrder = step.StepOrder,
+                StatusId = 1,
+                UpdatedAt = DateTime.Now
+            });
         }
 
         // Request becomes InProgress
@@ -1068,7 +1207,20 @@ public class EnergyCompanyController : Controller
 
         await _context.SaveChangesAsync();
 
-      
+        try
+        {
+            var customerUserId = await _context.CustomerProfiles
+                .Where(x => x.Id == offer.Request.CustomerId)
+                .Select(x => x.UserId)
+                .FirstOrDefaultAsync();
+            if (!string.IsNullOrWhiteSpace(customerUserId))
+                await _notifications.CreateForUserAsync(customerUserId, new NotificationDraft(
+                    "Service started", "The company started work on your accepted request.", "Info", "Tracking",
+                    offer.Id, "ServiceOffer", "/Customer/MyRequests", $"offer:{offer.Id}:tracking-started"));
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "Could not notify customer about tracking start for offer {OfferId}.", offerId); }
+
+
 
         return RedirectToAction("Proposals");
     }
@@ -1078,8 +1230,7 @@ public class EnergyCompanyController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> CompleteTrackingStep(int trackingId)
     {
-        var userId = User.FindFirstValue(
-            ClaimTypes.NameIdentifier);
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
         if (userId == null)
             return Unauthorized();
@@ -1104,7 +1255,6 @@ public class EnergyCompanyController : Controller
         if (tracking.StatusId == 3)
             return BadRequest();
 
-        // Previous steps must be completed first
         bool previousStepsIncomplete =
             await _context.ServiceTrackings.AnyAsync(t =>
                 t.OfferId == tracking.OfferId &&
@@ -1118,21 +1268,55 @@ public class EnergyCompanyController : Controller
         tracking.UpdatedAt = DateTime.Now;
         tracking.CompletedAt = DateTime.Now;
 
-        await _context.SaveChangesAsync();
-
         bool allCompleted =
             !await _context.ServiceTrackings.AnyAsync(t =>
                 t.OfferId == tracking.OfferId &&
+                t.Id != tracking.Id &&
                 t.StatusId != 3);
 
         if (allCompleted)
+            tracking.Offer.StatusId = 1001;
+
+        await _context.SaveChangesAsync();
+
+        try
         {
-            tracking.Offer.Request.StatusId = 5;
-            await _context.SaveChangesAsync();
+            var customerUserId = await _context.CustomerProfiles
+                .Where(x => x.Id == tracking.Offer.Request.CustomerId)
+                .Select(x => x.UserId)
+                .FirstOrDefaultAsync();
+
+            if (!string.IsNullOrWhiteSpace(customerUserId))
+            {
+                await _notifications.CreateForUserAsync(
+                    customerUserId,
+                    new NotificationDraft(
+                        allCompleted
+                            ? "Service completed"
+                            : "Tracking step completed",
+                        allCompleted
+                            ? "The company completed all tracking steps. You can now evaluate the company."
+                            : "The company completed a tracking step.",
+                        "Success",
+                        "Tracking",
+                        tracking.OfferId,
+                        "ServiceOffer",
+                        "/Customer/MyRequests",
+                        allCompleted
+                            ? $"offer:{tracking.OfferId}:service-completed"
+                            : $"tracking:{tracking.Id}:completed"
+                    ));
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(
+                ex,
+                "Could not notify customer about tracking step {TrackingId}.",
+                trackingId);
         }
 
-        
-
-        return RedirectToAction("Proposals");
+        return RedirectToAction(nameof(Proposals));
     }
+
 }

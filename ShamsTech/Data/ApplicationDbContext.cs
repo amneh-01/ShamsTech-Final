@@ -13,6 +13,7 @@ public class ApplicationDbContext(
     // Main Tables
     public DbSet<CustomerProfile> CustomerProfiles => Set<CustomerProfile>();
     public DbSet<Company> Companies => Set<Company>();
+
     public DbSet<EnergyCompanyProfile> EnergyCompanyProfiles => Set<EnergyCompanyProfile>();
     public DbSet<SupplierProfile> SupplierProfiles => Set<SupplierProfile>();
     public DbSet<ServiceRequest> ServiceRequests => Set<ServiceRequest>();
@@ -30,12 +31,16 @@ public class ApplicationDbContext(
     public DbSet<CompanySubscription> CompanySubscriptions => Set<CompanySubscription>();
     public DbSet<SubscriptionPayment> SubscriptionPayments => Set<SubscriptionPayment>();
 
+    public DbSet<CompanyEvaluation> CompanyEvaluations => Set<CompanyEvaluation>();
+    public DbSet<Notification> Notifications => Set<Notification>();
+
     // Lookup Tables
     public DbSet<CompanyStatus> CompanyStatuses => Set<CompanyStatus>();
     public DbSet<RequestType> RequestTypes => Set<RequestType>();
     public DbSet<ServiceRequestStatus> ServiceRequestStatuses => Set<ServiceRequestStatus>();
     public DbSet<OfferStatus> OfferStatuses => Set<OfferStatus>();
     public DbSet<TrackingStatus> TrackingStatuses => Set<TrackingStatus>();
+    public DbSet<TrackingStep> TrackingSteps { get; set; }
     public DbSet<ItemCondition> ItemConditions => Set<ItemCondition>();
     public DbSet<ListingStatus> ListingStatuses => Set<ListingStatus>();
     public DbSet<PaymentStatus> PaymentStatuses => Set<PaymentStatus>();
@@ -70,6 +75,32 @@ public class ApplicationDbContext(
             .WithMany(x => x.ApprovedCompanies)
             .HasForeignKey(x => x.ApprovedBy)
             .OnDelete(DeleteBehavior.Restrict);
+
+        b.Entity<Notification>()
+            .HasOne(x => x.User)
+            .WithMany(x => x.Notifications)
+            .HasForeignKey(x => x.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        b.Entity<Notification>()
+            .HasIndex(x => new { x.UserId, x.IsRead, x.CreatedAt });
+
+        b.Entity<Notification>()
+            .HasIndex(x => new { x.UserId, x.EventKey })
+            .IsUnique()
+            .HasFilter("[EventKey] IS NOT NULL");
+
+        b.Entity<Notification>()
+            .Property(x => x.EventKey)
+            .HasMaxLength(180);
+
+        b.Entity<Notification>()
+            .Property(x => x.IsRead)
+            .HasDefaultValue(false);
+
+        b.Entity<Notification>()
+            .Property(x => x.CreatedAt)
+            .HasDefaultValueSql("GETUTCDATE()");
 
         // Company
         b.Entity<Company>()
@@ -121,6 +152,33 @@ public class ApplicationDbContext(
         b.Entity<ServiceRequest>()
             .Property(x => x.CreatedAt)
             .HasDefaultValueSql("GETDATE()");
+
+
+        // Company Evaluations
+        b.Entity<CompanyEvaluation>()
+            .HasOne(x => x.Customer)
+            .WithMany()
+            .HasForeignKey(x => x.CustomerId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        b.Entity<CompanyEvaluation>()
+            .HasOne(x => x.Company)
+            .WithMany()
+            .HasForeignKey(x => x.CompanyId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        b.Entity<CompanyEvaluation>()
+            .HasOne(x => x.Request)
+            .WithMany()
+            .HasForeignKey(x => x.RequestId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // One evaluation per service request
+        b.Entity<CompanyEvaluation>()
+            .HasIndex(x => x.RequestId)
+            .IsUnique();
+
+
 
         // Request Attachment: one attachment record per request
         b.Entity<RequestAttachment>()

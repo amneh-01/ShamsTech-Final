@@ -22,14 +22,31 @@ document.addEventListener("DOMContentLoaded", function () {
     Object.keys(tabs).forEach(function (role) {
         if (tabs[role]) tabs[role].addEventListener("click", function () { showRole(role); });
     });
-    const companyLicense = document.getElementById("company-license");
-    const supplyLicense = document.getElementById("supply-license");
-    const companyLabel = document.getElementById("license-label-text");
-    if (companyLicense && companyLabel) companyLicense.addEventListener("change", function () {
-        if (companyLicense.files.length > 0) companyLabel.textContent = "Selected: " + companyLicense.files[0].name;
-    });
-    if (supplyLicense) supplyLicense.addEventListener("change", function () {
-        const label = document.getElementById("supply-license-label-text");
-        if (label && supplyLicense.files.length > 0) label.textContent = "Selected: " + supplyLicense.files[0].name;
-    });
+    function bindLicensePicker(inputId, uploadId, selectedId, nameId, removeId) {
+        const input = document.getElementById(inputId);
+        const uploadBox = document.getElementById(uploadId);
+        const selectedFile = document.getElementById(selectedId);
+        const fileName = document.getElementById(nameId);
+        const removeButton = document.getElementById(removeId);
+
+        if (!input || !uploadBox || !selectedFile || !fileName || !removeButton) return;
+
+        input.addEventListener("change", function () {
+            if (!input.files || input.files.length === 0) return;
+            fileName.textContent = input.files[0].name;
+            fileName.title = input.files[0].name;
+            uploadBox.hidden = true;
+            selectedFile.hidden = false;
+        });
+
+        removeButton.addEventListener("click", function () {
+            input.value = "";
+            selectedFile.hidden = true;
+            uploadBox.hidden = false;
+            input.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+    }
+
+    bindLicensePicker("company-license", "company-license-upload", "company-license-selected", "company-license-name", "company-license-remove");
+    bindLicensePicker("supply-license", "supply-license-upload", "supply-license-selected", "supply-license-name", "supply-license-remove");
 });

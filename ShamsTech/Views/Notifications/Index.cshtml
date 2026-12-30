@@ -1,0 +1,104 @@
+@model ShamsTech.ViewModels.NotificationsViewModel
+@{
+    ViewData["Title"] = "Notifications";
+    Layout = User.IsInRole("Admin")
+        ? "~/Views/Shared/_AdminLayout.cshtml"
+        : User.IsInRole("EnergyCompany")
+            ? "~/Views/Shared/_EnergyCompanyLayout.cshtml"
+            : "~/Views/Shared/_CustomerLayout.cshtml";
+}
+
+<section class="notification-page">
+    <header class="notification-page-header">
+        <div>
+            <p class="notification-eyebrow">Your updates</p>
+            <h1>Notifications</h1>
+            <p class="notification-subtitle">Updates related to your ShamsTech account and activity.</p>
+        </div>
+        <div class="notification-header-count">
+            <strong>@Model.UnreadCount</strong>
+            <span>unread</span>
+        </div>
+    </header>
+
+    <nav class="notification-filters" aria-label="Notification filters">
+        <a asp-action="Index" asp-route-filter="all" class="@(Model.Filter == "all" ? "active" : "")">All</a>
+        <a asp-action="Index" asp-route-filter="unread" class="@(Model.Filter == "unread" ? "active" : "")">Unread</a>
+        <a asp-action="Index" asp-route-filter="read" class="@(Model.Filter == "read" ? "active" : "")">Read</a>
+        @if (Model.UnreadCount > 0)
+        {
+            <form asp-action="MarkAllAsRead" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="filter" value="@Model.Filter" />
+                <input type="hidden" name="page" value="@Model.Page" />
+                <button type="submit">Mark all as read</button>
+            </form>
+        }
+    </nav>
+
+    @if (Model.Items.Count == 0)
+    {
+        <section class="notification-empty-state">
+            <span class="notification-empty-icon" aria-hidden="true">♧</span>
+            <h2>No notifications here</h2>
+            <p>New updates will appear here when there is activity on your account.</p>
+        </section>
+    }
+    else
+    {
+        <div class="notification-list">
+            @foreach (var item in Model.Items)
+            {
+                <article class="notification-card @(item.IsRead ? "is-read" : "is-unread")">
+                    <span class="notification-type-mark" aria-hidden="true"></span>
+                    <div class="notification-card-content">
+                        <div class="notification-card-heading">
+                            <h2>@item.Title</h2>
+                            <span class="notification-category">@item.Category</span>
+                        </div>
+                        <p>@item.Message</p>
+                        <div class="notification-card-meta">
+                            <time datetime="@item.CreatedAt.ToString("O")">@item.CreatedAt.ToLocalTime().ToString("dd MMM yyyy · h:mm tt")</time>
+                            <span>@(item.IsRead ? "Read" : "Unread")</span>
+                        </div>
+                    </div>
+                    <div class="notification-card-actions">
+                        @if (!string.IsNullOrWhiteSpace(item.ActionUrl))
+                        {
+                            <form asp-action="Open" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <button type="submit" class="notification-open-button">Open</button>
+                            </form>
+                        }
+                        @if (!item.IsRead)
+                        {
+                            <form asp-action="MarkAsRead" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <input type="hidden" name="filter" value="@Model.Filter" />
+                                <input type="hidden" name="page" value="@Model.Page" />
+                                <button type="submit" class="notification-mark-button">Mark read</button>
+                            </form>
+                        }
+                    </div>
+                </article>
+            }
+        </div>
+
+        @if (Model.TotalPages > 1)
+        {
+            <nav class="notification-pagination" aria-label="Notification pages">
+                @if (Model.Page > 1)
+                {
+                    <a asp-action="Index" asp-route-filter="@Model.Filter" asp-route-page="@(Model.Page - 1)">Previous</a>
+                }
+                <span>Page @Model.Page of @Model.TotalPages</span>
+                @if (Model.Page < Model.TotalPages)
+                {
+                    <a asp-action="Index" asp-route-filter="@Model.Filter" asp-route-page="@(Model.Page + 1)">Next</a>
+                }
+            </nav>
+        }
+    }
+</section>

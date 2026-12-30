@@ -196,3 +196,53 @@
         background: #c0392b;
         color: white;
     }
+/* Show technical details and customer instructions side by side. */
+@media (min-width: 1025px) {
+  .proposal-page-main .prop-left .col-card-body:has(> .prop-card:nth-child(2) .request-attachment-details) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 1.25rem;
+  }
+  .proposal-page-main .prop-left .col-card-body:has(> .prop-card:nth-child(2) .request-attachment-details) > .prop-card:first-child {
+    grid-column: 1 / -1;
+  }
+  .proposal-page-main .prop-left .col-card-body:has(> .prop-card:nth-child(2) .request-attachment-details) > .prop-card:nth-child(2) {
+    grid-column: 1;
+    grid-row: 2;
+    height: 100%;
+  }
+  .proposal-page-main .prop-left .col-card-body:has(> .prop-card:nth-child(2) .request-attachment-details) > .proposal-attachments {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+  .proposal-page-main .prop-left .col-card-body:has(> .prop-card:nth-child(2) .request-attachment-details) > .prop-card:last-child {
+    grid-column: 2;
+    grid-row: 2;
+    height: 100%;
+  }
+}
+
+/* Match the customer instructions box to the technical detail boxes. */
+.proposal-page-main .proposal-instructions-card .prop-note {
+    background: #f0ebdc;
+    border: 1px solid #e2dccb;
+    border-left: 3px solid var(--gold);
+    border-radius: .9rem;
+}
+
+.proposal-page-main .prop-left .col-card-body > .prop-card:last-child .prop-note {
+    background: #f0ebdc !important;
+    border: 1px solid #e2dccb !important;
+    border-left: 3px solid var(--gold) !important;
+    border-radius: .9rem !important;
+}
+
+.proposal-page-main .prop-left .col-card-body > .prop-card:last-child .prop-note {
+    background: var(--cream) !important;
+    border: 0 !important;
+    border-radius: .8rem !important;
+}
+.proposal-page-main .prop-left .col-card-body > .prop-card:last-child .prop-note p {
+    color: var(--forest);
+}

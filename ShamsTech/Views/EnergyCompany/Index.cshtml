@@ -3,6 +3,9 @@
     Layout = "~/Views/Shared/_EnergyCompanyLayout.cshtml";
     ViewData["Title"] = "Company Dashboard";
     var companyName = ViewBag.CompanyName as string ?? "your company";
+    var companyStatus = ViewBag.CompanyStatus as string ?? "";
+    var isPending = companyStatus == "Pending";
+    var isApproved = companyStatus == "Approved";
     var proposals = ViewBag.LatestProposals as IEnumerable<ShamsTech.Models.ServiceOffer> ?? Enumerable.Empty<ShamsTech.Models.ServiceOffer>();
     var requests = ViewBag.LatestRequests as IEnumerable<ShamsTech.Models.ServiceRequest> ?? Enumerable.Empty<ShamsTech.Models.ServiceRequest>();
     var tenders = ViewBag.LatestTenders as IEnumerable<ShamsTech.Models.TenderLink> ?? Enumerable.Empty<ShamsTech.Models.TenderLink>();
@@ -57,6 +60,26 @@
             </div>
         </div>
     </section>
+
+    @if (isPending)
+    {
+        <div class="company-pending-alert" role="status">
+            <div class="company-pending-icon">
+                <svg class="icon">
+                    <use href="#i-shield-check" />
+                </svg>
+            </div>
+
+            <div>
+                <h3>Company Verification Pending</h3>
+                <p>
+                    Your company account is under review.
+                    You can explore the dashboard and available requests
+                    while waiting for administrator approval.
+                </p>
+            </div>
+        </div>
+    }
 
    
     <section class="client-section company-open-requests" id="tenders-section">
@@ -143,13 +166,25 @@
                         </div>
 
                         <div class="open-request-actions">
-<a asp-controller="EnergyCompany"
+                            @if (isApproved)
+                            {
+                                <a asp-controller="EnergyCompany"
                                    asp-action="SubmitProposal"
                                    asp-route-id="@request.Id"
                                    class="open-request-quote">
                                     Submit Offer
-                                    <svg class="icon"><use href="#i-arrow-up-right" /></svg>
+                                    <svg class="icon">
+                                        <use href="#i-arrow-up-right" />
+                                    </svg>
                                 </a>
+                            }
+                            else if (isPending)
+                            {
+                                <span class="open-request-quote pending-disabled">
+                                    Awaiting Approval
+                                </span>
+                            }
+                            }
                         </div>
                     </article>
                 }

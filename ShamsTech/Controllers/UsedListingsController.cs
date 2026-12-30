@@ -19,13 +19,17 @@ public class UsedListingsController : Controller
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IWebHostEnvironment _environment;
     private readonly PayPalService _payPalService;
+    private readonly INotificationService _notifications;
+    private readonly ILogger<UsedListingsController> _logger;
 
-    public UsedListingsController( ApplicationDbContext context, UserManager<ApplicationUser> userManager, IWebHostEnvironment environment, PayPalService payPalService)
+    public UsedListingsController( ApplicationDbContext context, UserManager<ApplicationUser> userManager, IWebHostEnvironment environment, PayPalService payPalService, INotificationService notifications, ILogger<UsedListingsController> logger)
     {
         _context = context;
         _userManager = userManager;
         _environment = environment;
         _payPalService = payPalService;
+        _notifications = notifications;
+        _logger = logger;
     }
 
     // Display the shared marketplace section
@@ -301,6 +305,14 @@ public class UsedListingsController : Controller
         }
 
         await _context.SaveChangesAsync();
+
+        try
+        {
+            await _notifications.CreateForRoleAsync("Admin", new NotificationDraft(
+                "New marketplace listing", "A new marketplace listing was submitted.", "Info", "Marketplace",
+                listing.Id, "UsedListing", "/Admin/Marketplace", $"listing:{listing.Id}:submitted"));
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "Could not notify admins about listing {ListingId}.", listing.Id); }
 
         // First listing is free
         if (isFirstListing)

@@ -526,6 +526,59 @@
   border-color: var(--gold);
 }
 
+.upload-box[hidden],
+.selected-license-file[hidden] {
+  display: none;
+}
+
+.selected-license-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  max-width: 100%;
+  min-height: 2.6rem;
+  padding: 0.45rem 0.55rem 0.45rem 0.8rem;
+  border: 1px solid rgba(201, 162, 39, 0.4);
+  border-radius: 0.8rem;
+  background: rgba(201, 162, 39, 0.08);
+  color: var(--forest);
+  font-size: 0.82rem;
+}
+
+.selected-license-file > .icon {
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
+  color: var(--gold);
+}
+
+.selected-license-name {
+  min-width: 0;
+  max-width: min(20rem, 60vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.remove-license-file {
+  display: grid;
+  width: 1.65rem;
+  height: 1.65rem;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(18, 53, 36, 0.08);
+  color: var(--forest);
+  font: 600 1.2rem/1 Inter, sans-serif;
+  cursor: pointer;
+}
+
+.remove-license-file:hover {
+  background: rgba(18, 53, 36, 0.15);
+}
+
 /* Submit Button: Uses Home Screen .btn pill style */
 .auth-submit-btn {
   width: 100%;

@@ -6,7 +6,7 @@
     var types = requests.Select(x => x.RequestType?.Name ?? "Other Services").Distinct()
         .OrderBy(x => TenderServiceCategory(x) switch { "cleaning" => 0, "installation" => 1, "maintenance" => 2, _ => 3 })
         .ThenBy(x => x).ToList();
-    var governorates = requests.Select(x => x.Governorate).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().OrderBy(x => x).ToList();
+    var governorates = new[] { "Amman", "Irbid", "Zarqa", "Balqa", "Madaba", "Karak", "Tafilah", "Ma'an", "Aqaba", "Jerash", "Ajloun", "Mafraq" };
     var tenders = (ViewBag.Tenders as IEnumerable<TenderLink> ?? Enumerable.Empty<TenderLink>()).ToList();
     var tenderServices = new[] { "Cleaning", "Installation", "Maintenance", "Other" };
     string TenderServiceCategory(string? type)

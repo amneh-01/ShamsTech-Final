@@ -1,0 +1,5 @@
+@model ShamsTech.ViewModels.NotificationBadgeViewModel
+@if (Model.UnreadCount > 0)
+{
+    <span class="notification-unread-badge" aria-label="@Model.UnreadCount unread notifications">@(Model.UnreadCount > 99 ? "99+" : Model.UnreadCount.ToString())</span>
+}

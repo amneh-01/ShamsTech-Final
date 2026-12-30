@@ -75,6 +75,10 @@
                         <h3>@plan.PlanName</h3>
                         <p class="subscription-plan-price">@plan.Price.ToString("N2") JOD <small>/ @(plan.DurationMonths == 1 ? "month" : plan.DurationMonths + " months")</small></p>
                         <p>Access to company proposal features for the selected plan period.</p>
+                        <label class="subscription-plan-choice">
+                            <input type="radio" name="selectedSubscriptionPlan" value="@plan.Id" />
+                            <span>Select plan</span>
+                        </label>
                         <button type="button" class="btn btn-dark display" disabled title="Payment activation is not connected yet">Payment not available yet</button>
                     </article>
                 }

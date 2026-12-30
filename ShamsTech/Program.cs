@@ -18,6 +18,7 @@ builder.Services.AddHostedService<WeatherBackgroundService>();
 
 builder.Services.AddHttpClient<WeatherService>();
 builder.Services.AddTransient<IEmailSender, SmtpEmailSender>();
+
 // Add services to the container.
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -33,6 +34,9 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.R
 builder.Services.AddControllersWithViews();
 builder.Services.AddHttpClient<PayPalService>();
 builder.Services.AddHostedService<TenderExpirationService>();
+builder.Services.AddScoped<InverterManualService>();
+builder.Services.AddScoped<RoiCalculatorService>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

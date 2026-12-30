@@ -1,4 +1,4 @@
-﻿@model IEnumerable<ShamsTech.Models.TenderLink>
+@model IEnumerable<ShamsTech.Models.TenderLink>
 
 @{
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
@@ -78,7 +78,7 @@
                     }
                     else
                     {
-                        foreach (var t in Model)
+                        foreach (var t in Model.OrderByDescending(t => t.ClosingDate).ThenByDescending(t => t.CreatedAt))
                         {
                             <tr>
 

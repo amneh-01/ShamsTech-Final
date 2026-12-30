@@ -2,9 +2,12 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity.UI.Services;
+using System.Text.Encodings.Web;
 using ShamsTech.Data;
 using ShamsTech.Models;
 using ShamsTech.ViewModels;
+using ShamsTech.Services;
 
 namespace ShamsTech.Controllers;
 
@@ -13,9 +16,26 @@ public class AdminController : Controller
 {
     private readonly ApplicationDbContext _context;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IEmailSender _emailSender;
+    private readonly ILogger<AdminController> _logger;
+    private readonly INotificationService _notifications;
 
-    public AdminController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
-    { _context = context; _userManager = userManager; }
+    private readonly IWebHostEnvironment _environment;
+    public AdminController(
+        ApplicationDbContext context,
+        UserManager<ApplicationUser> userManager,
+        IWebHostEnvironment environment,
+        IEmailSender emailSender,
+        ILogger<AdminController> logger,
+        INotificationService notifications)
+    { _context = context;
+      _userManager = userManager;
+      _environment = environment;
+      _emailSender = emailSender;
+      _logger = logger;
+      _notifications = notifications;
+
+    }
 
     public async Task<IActionResult> Dashboard()
     {
@@ -59,9 +79,28 @@ public class AdminController : Controller
     {
         var vm = new AdminDashboardViewModel
         {
-            ListingPayments = await _context.ListingPayments.AsNoTracking().Include(x => x.Listing).ThenInclude(x => x.Customer).Include(x => x.PaymentStatus).OrderByDescending(x => x.PaymentDate).ToListAsync(),
-            SubscriptionPayments = await _context.SubscriptionPayments.AsNoTracking().Include(x => x.Subscription).ThenInclude(x => x.Plan).Include(x => x.PaymentStatus).OrderByDescending(x => x.PaymentDate).ToListAsync()
+            ListingPayments = await _context.ListingPayments
+    .AsNoTracking()
+    .Include(x => x.Listing)
+        .ThenInclude(x => x.Customer)
+            .ThenInclude(x => x.User)
+    .Include(x => x.Listing)
+        .ThenInclude(x => x.Company)
+    .Include(x => x.PaymentStatus)
+    .OrderByDescending(x => x.PaymentDate)
+    .ToListAsync(),
+
+            SubscriptionPayments = await _context.SubscriptionPayments
+                .AsNoTracking()
+                .Include(x => x.Subscription)
+                    .ThenInclude(x => x.Plan)
+                .Include(x => x.Subscription)
+                    .ThenInclude(x => x.Company)
+                .Include(x => x.PaymentStatus)
+                .OrderByDescending(x => x.PaymentDate)
+                .ToListAsync()
         };
+
         return View(vm);
     }
 
@@ -71,10 +110,55 @@ public class AdminController : Controller
         if (statusId is < 1 or > 3) return BadRequest();
         var company = await _context.Companies.FindAsync(id);
         if (company == null) return NotFound();
+        var wasApproved = company.StatusId == 2;
         company.StatusId = statusId;
         if (statusId == 2) { company.ApprovedAt = DateTime.UtcNow; company.ApprovedBy = _userManager.GetUserId(User); }
         else { company.ApprovedAt = null; company.ApprovedBy = null; }
         await _context.SaveChangesAsync();
+
+        if (statusId == 2 && !wasApproved)
+        {
+            var account = await _userManager.FindByIdAsync(company.UserId);
+            if (account != null && await _userManager.IsInRoleAsync(account, "Supplier"))
+            {
+                if (string.IsNullOrWhiteSpace(account.Email))
+                {
+                    _logger.LogWarning("Approved Supplier company {CompanyId} has no email address.", company.Id);
+                    TempData["AdminError"] = "Supplier approval was saved, but no email address was available for the notification.";
+                }
+                else
+                {
+                    try
+                    {
+                        var safeCompanyName = HtmlEncoder.Default.Encode(company.CompanyName);
+                        await _emailSender.SendEmailAsync(
+                            account.Email,
+                            "Your ShamsTech Supplier account is approved",
+                            $"<p>Hello {safeCompanyName},</p><p>Your Supplier account has been approved. You can now sign in and choose a subscription plan to access your Supplier dashboard.</p><p>ShamsTech</p>");
+                        TempData["AdminSuccess"] = "Supplier approved and the approval email was sent.";
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex, "Supplier approval was saved, but the approval email could not be sent for company {CompanyId}.", company.Id);
+                        TempData["AdminError"] = "Supplier approval was saved, but the approval email could not be sent. Check the email configuration and server logs.";
+                    }
+                }
+            }
+        }
+
+        if (statusId == 2 && !wasApproved)
+        {
+            try
+            {
+                var account = await _userManager.FindByIdAsync(company.UserId);
+                if (account != null && await _userManager.IsInRoleAsync(account, "EnergyCompany"))
+                    await _notifications.CreateForUserAsync(company.UserId, new NotificationDraft(
+                        "Company account approved", "Your Energy Company account has been approved.", "Success", "Accounts",
+                        company.Id, "Company", "/EnergyCompany/Index", $"company:{company.Id}:approved"));
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "Could not create approval notification for company {CompanyId}.", company.Id); }
+        }
+
         return RedirectToAction(nameof(Users));
     }
 
@@ -99,8 +183,26 @@ public class AdminController : Controller
         if (statusId is < 1 or > 5) return BadRequest();
         var listing = await _context.UsedListings.FindAsync(id);
         if (listing == null) return NotFound();
+        var previousStatusId = listing.StatusId;
         listing.StatusId = statusId;
         await _context.SaveChangesAsync();
+        if (previousStatusId != statusId && statusId is 2 or 3)
+        {
+            try
+            {
+                var ownerUserId = await _context.UsedListings
+                    .Where(x => x.Id == id)
+                    .Select(x => x.Customer != null ? x.Customer.UserId : x.Company != null ? x.Company.UserId : null)
+                    .FirstOrDefaultAsync();
+                if (!string.IsNullOrWhiteSpace(ownerUserId))
+                    await _notifications.CreateForUserAsync(ownerUserId, new NotificationDraft(
+                        statusId == 2 ? "Listing approved" : "Listing not approved",
+                        statusId == 2 ? "Your marketplace listing is now published." : "Your marketplace listing was not approved.",
+                        statusId == 2 ? "Success" : "Warning", "Marketplace", id, "UsedListing",
+                        "/UsedListings/MyEquipment", $"listing:{id}:status:{statusId}"));
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "Could not create listing status notification for {ListingId}.", id); }
+        }
         return RedirectToAction(nameof(Marketplace));
     }
 
@@ -249,5 +351,91 @@ public class AdminController : Controller
 
         return RedirectToAction(nameof(Tenders));
     }
+
+    /// ////////////// DownloadCompanyLicense ////////////////////
+
+    [HttpGet]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> DownloadCompanyLicense(int id)
+    {
+        var company = await _context.Companies
+            .AsNoTracking()
+            .FirstOrDefaultAsync(c => c.Id == id);
+
+        if (company == null ||
+            string.IsNullOrWhiteSpace(company.LicenseFile))
+        {
+            return NotFound();
+        }
+
+        var fileName = Path.GetFileName(company.LicenseFile);
+
+        var fullPath = Path.Combine(
+            _environment.ContentRootPath,
+            "App_Data",
+            "Uploads",
+            "Licenses",
+            fileName
+        );
+
+        if (!System.IO.File.Exists(fullPath))
+            return NotFound();
+
+        var contentType = Path.GetExtension(fileName)
+            .ToLowerInvariant() switch
+        {
+            ".pdf" => "application/pdf",
+            ".jpg" => "image/jpeg",
+            ".jpeg" => "image/jpeg",
+            ".png" => "image/png",
+            _ => "application/octet-stream"
+        };
+
+        var downloadName =
+            $"License_{company.Id}{Path.GetExtension(fileName)}";
+
+        return PhysicalFile(fullPath, contentType, downloadName);
+    }
+
+
+
+    [HttpGet]
+    public async Task<IActionResult> EvaluationCompany()
+    {
+        var evaluations = await _context.CompanyEvaluations
+            .AsNoTracking()
+            .Include(x => x.Customer)
+            .Include(x => x.Company)
+                .ThenInclude(x => x.Company)
+            .Include(x => x.Request)
+                .ThenInclude(x => x.RequestType)
+            .OrderByDescending(x => x.CreatedAt)
+            .ToListAsync();
+
+        return View(evaluations);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> EvaluationDetails(int id)
+    {
+        var evaluation = await _context.CompanyEvaluations
+            .AsNoTracking()
+            .Include(x => x.Customer)
+            .Include(x => x.Company)
+                .ThenInclude(x => x.Company)
+            .Include(x => x.Request)
+                .ThenInclude(x => x.RequestType)
+            .Include(x => x.Request)
+                .ThenInclude(x => x.Status)
+            .FirstOrDefaultAsync(x => x.Id == id);
+
+        if (evaluation == null) return NotFound();
+        return View(evaluation);
+    }
+
+
+
+
+
 
 }

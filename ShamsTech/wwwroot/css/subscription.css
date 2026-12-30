@@ -21,6 +21,9 @@
 .subscription-features li::before { content:'✓'; margin-right:.5rem; color:var(--forest-2); font-weight:800; }
 .subscription-plan .btn { margin-top:auto; justify-content:center; }
 .subscription-plan .is-current-plan { opacity:.7; }
+.subscription-plan-choice { display:flex; align-items:center; gap:.5rem; margin:.85rem 0; color:var(--forest); font-size:14px; cursor:pointer; }
+.subscription-plan-choice input { accent-color:var(--forest-2); }
+.subscription-plan:has(.subscription-plan-choice input:checked) { outline:2px solid var(--forest-2); outline-offset:1px; }
 .subscription-demo-note { margin-top:1rem; padding:.75rem .9rem; border-radius:.75rem; background:rgba(201,162,39,.12); color:rgba(22,33,27,.72); font-size:12px; line-height:1.5; }
 #subscription-notice { display:none; margin:0 0 1rem; padding:.75rem 1rem; border-radius:.75rem; background:#e1f0e7; color:#17613e; font-size:13px; font-weight:600; }
 #subscription-notice.show { display:block; }

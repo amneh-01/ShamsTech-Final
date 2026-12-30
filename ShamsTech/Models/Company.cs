@@ -16,4 +16,6 @@ public class Company
     public CompanyStatus Status { get; set; } = null!;
     public EnergyCompanyProfile? EnergyCompanyProfile { get; set; }
     public SupplierProfile? SupplierProfile { get; set; }
+    public ICollection<CompanySubscription> CompanySubscriptions
+    { get; set; } = new List<CompanySubscription>();
 }

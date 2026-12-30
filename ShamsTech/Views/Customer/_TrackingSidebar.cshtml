@@ -1,0 +1,197 @@
+﻿@model ShamsTech.Models.ServiceOffer
+
+@{
+    Layout = null;
+
+    var names = ViewBag.TrackingStepNames as string[]
+        ?? Array.Empty<string>();
+
+    var trackingSteps = Model.TrackingSteps
+     .OrderBy(t => t.StepOrder)
+     .ToList();
+
+    var nextStep = trackingSteps
+        .FirstOrDefault(t => t.StatusId != 3);
+
+    var completedSteps = trackingSteps
+        .Count(t => t.StatusId == 3);
+
+    var progressPercent = trackingSteps.Count == 0
+        ? 0
+        : completedSteps * 100 / trackingSteps.Count;
+
+    var requestStatus = Model.Request.StatusId;
+
+    var companyName = Model.Company?.Company?.CompanyName
+        ?? "Not specified";
+
+    var serviceName = Model.Request.RequestType?.Name
+        ?? "Service request";
+}
+
+<dialog class="tracking-sidebar"
+        id="customer-tracking-@Model.Id">
+
+    <div class="sidebar-header">
+
+        <div>
+            <span class="sidebar-eyebrow">
+                Request #@Model.RequestId
+            </span>
+
+            <h2>Service Tracking</h2>
+        </div>
+
+        <button type="button"
+                class="dialog-close"
+                data-close-tracking
+                aria-label="Close tracking">
+            ×
+        </button>
+
+    </div>
+
+    <div class="sidebar-body">
+
+        @* Company Information *@
+
+        <section class="tracking-info-card">
+
+            <h3>Service Information</h3>
+
+            <p>
+                <strong>Company:</strong>
+                @companyName
+            </p>
+
+            <p>
+                <strong>Service:</strong>
+                @serviceName
+            </p>
+
+            <p>
+                <strong>Offer price:</strong>
+
+                @(Model.Price.HasValue
+                    ? Model.Price.Value.ToString("N2") + " JOD"
+                    : "Not specified")
+            </p>
+
+            <p>
+                <strong>Execution time:</strong>
+
+                @(Model.ExecutionDays.HasValue
+                    ? Model.ExecutionDays + " days"
+                    : "Not specified")
+            </p>
+
+        </section>
+
+        @* Execution Progress *@
+
+        <section class="tracking-info-card">
+
+            <h3>Execution Progress</h3>
+
+            <p>
+                @completedSteps of @trackingSteps.Count
+                stages completed
+            </p>
+
+            <div class="tracking-progress-bar">
+                <div style="width:@(progressPercent)%"></div>
+            </div>
+
+            @if (requestStatus == 3)
+            {
+                <p>
+                    Your offer has been accepted.
+                    Waiting for the company to start execution.
+                </p>
+            }
+            else if (requestStatus == 5)
+            {
+                <p class="tracking-completed-message">
+                    Service completed successfully.
+                </p>
+            }
+
+        </section>
+
+        @* Execution Stages *@
+
+        @if (trackingSteps.Any())
+        {
+            <section class="tracking-info-card">
+
+                <h3>Execution Stages</h3>
+
+                <div class="tracking-timeline">
+
+                    @foreach (var step in trackingSteps)
+                    {
+                        var stepName =
+                            step.StepOrder > 0 &&
+                            step.StepOrder <= names.Length
+                                ? names[step.StepOrder - 1]
+                                : $"Stage {step.StepOrder}";
+
+                        var stepClass = step.StatusId == 3
+                            ? "done"
+                            : nextStep?.Id == step.Id
+                                ? "current"
+                                : "pending";
+
+                        <div class="timeline-step @stepClass">
+
+                            <div class="timeline-number">
+
+                                @(step.StatusId == 3
+                                    ? "✓"
+                                    : step.StepOrder.ToString())
+
+                            </div>
+
+                            <div class="timeline-content">
+
+                                <strong>@stepName</strong>
+
+                                <small>
+                                    @(step.StatusId == 3
+                                        ? "Completed"
+                                        : nextStep?.Id == step.Id
+                                            ? "Current stage"
+                                            : "Pending")
+                                </small>
+
+                                @if (step.CompletedAt.HasValue)
+                                {
+                                    <small>
+                                        Completed:
+                                        @step.CompletedAt.Value.ToString("dd MMM yyyy")
+                                    </small>
+                                }
+
+                            </div>
+
+                        </div>
+                    }
+
+                </div>
+
+            </section>
+        }
+        else if (requestStatus != 3)
+        {
+            <section class="tracking-info-card">
+                <h3>Execution Stages</h3>
+
+                <p>
+                    No tracking stages are available yet.
+                </p>
+            </section>
+        }
+
+    </div>
+
+</dialog>

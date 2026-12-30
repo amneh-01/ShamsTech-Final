@@ -1,1290 +1,409 @@
-/* =====================================================
-   SHAMSTECH JO - MARKETPLACE ITEM DETAILS & UNLOCK CONTACT CSS
-   File: css/market_item.css
-   Description:
-   - Imports css/used_market.css (which inherits the Home Screen
-     design system: Lexend & Inter fonts, --forest, --cream,
-     --cream-2, --gold palette, Navbar with Client Name + Arrow
-     dropdown, and Footer).
-   - Styles the 2-column Equipment Details view:
-     * Left column: Photo gallery + "Product Condition & Technical Details" card.
-     * Right column: Price & Verified Seller panel + Dark Forest Green
-       "Protected Contact Info" box with encrypted phone (+962 79 *** ****)
-       and "HIDDEN" badge.
-   - Styles the "Unlock Seller Contact Info" payment modal matching
-     the user's screenshot (gold lock circle, item & fee summary box,
-     radio-style payment cards for Visa/Mastercard and CliQ/Mobile Wallet,
-     card inputs, and dark green "Pay & Reveal Phone Number ->" button).
-   ===================================================== */
-@import url('/css/used_market.css');
-
-.item-page-main {
-  flex: 1;
-  padding: 2.25rem 0 5rem;
-}
-
-/* Breadcrumb / Back Navigation Bar */
-.item-breadcrumb-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.75rem;
-}
-
-.back-market-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.55rem 1.15rem;
-  border-radius: 999px;
-  background: var(--cream-2);
-  border: 1px solid rgba(22, 33, 27, 0.14);
-  color: var(--forest);
-  font-size: 13.5px;
-  font-weight: 600;
-  transition: all 0.25s ease;
-}
-
-.back-market-link:hover {
-  border-color: var(--gold);
-  background: rgba(201, 162, 39, 0.15);
-  transform: translateX(-3px);
-}
-
-.back-market-link .icon {
-  width: 1rem;
-  height: 1rem;
-  color: var(--gold);
-}
-
-.item-verified-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.4rem 0.95rem;
-  border-radius: 999px;
-  background: rgba(27, 94, 58, 0.1);
-  border: 1px solid rgba(27, 94, 58, 0.28);
-  color: #164e33;
-  font-size: 12.5px;
-  font-weight: 600;
-}
-
-.item-verified-pill .icon {
-  width: 0.95rem;
-  height: 0.95rem;
-  color: var(--gold);
-}
-
-/* Main 2-Column Item Detail Frame */
-.item-detail-card {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 2.25rem;
-  padding: 1.75rem;
-  border-radius: 2.25rem;
-  background: var(--cream-2);
-  border: 1px solid rgba(22, 33, 27, 0.1);
-  box-shadow: 0 28px 60px -28px rgba(12, 36, 26, 0.26);
-}
-
-/* Left Column: Product Image Gallery + Technical Details Card */
-.item-gallery {
-  display: flex;
-  flex-direction: column;
-  gap: 1.1rem;
-}
-
-.item-main-img-wrap {
-  position: relative;
-  border-radius: 1.65rem;
-  overflow: hidden;
-  aspect-ratio: 4 / 3;
-  background: var(--cream);
-  border: 1px solid rgba(22, 33, 27, 0.1);
-}
-
-.item-main-img-wrap img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.45s ease;
-}
-
-.item-main-img-wrap:hover img {
-  transform: scale(1.03);
-}
-
-.item-condition-badge {
-  position: absolute;
-  top: 1rem;
-  left: 1rem;
-  padding: 0.4rem 0.95rem;
-  border-radius: 999px;
-  background: rgba(12, 36, 26, 0.88);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(227, 199, 102, 0.45);
-  color: var(--gold-2);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-}
-
-.item-thumbs-row {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.75rem;
-}
-
-.item-thumb-btn {
-  border-radius: 1rem;
-  overflow: hidden;
-  aspect-ratio: 16 / 11;
-  border: 2px solid transparent;
-  background: var(--cream);
-  cursor: pointer;
-  opacity: 0.7;
-  transition: all 0.25s ease;
-}
-
-.item-thumb-btn img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.item-thumb-btn:hover,
-.item-thumb-btn.active {
-  opacity: 1;
-  border-color: var(--gold);
-  box-shadow: 0 8px 20px -8px rgba(12, 36, 26, 0.3);
-}
-
-/* Product Condition & Technical Details Card (Left Bottom) */
-.tech-details-card {
-  margin-top: 0.35rem;
-  padding: 1.45rem 1.5rem;
-  border-radius: 1.5rem;
-  background: var(--cream);
-  border: 1px solid rgba(22, 33, 27, 0.1);
-}
-
-.tech-details-heading {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--forest);
-  padding-bottom: 0.9rem;
-  margin-bottom: 0.85rem;
-  border-bottom: 1px solid rgba(22, 33, 27, 0.1);
-}
-
-.tech-details-heading .icon {
-  width: 1.15rem;
-  height: 1.15rem;
-  color: var(--gold);
-}
-
-.tech-details-list {
-  display: grid;
-  gap: 0.7rem;
-}
-
-.tech-detail-row {
-  display: grid;
-  grid-template-columns: 10.5rem 1fr;
-  align-items: baseline;
-  gap: 0.75rem;
-  font-size: 13.5px;
-}
-
-.tech-detail-label {
-  color: rgba(22, 33, 27, 0.58);
-  font-weight: 500;
-}
-
-.tech-detail-val {
-  color: var(--forest);
-  font-weight: 600;
-}
-
-.tech-detail-val.green {
-  color: #1b6b42;
-}
-
-/* Right Column: Product Info, Seller & Protected Contact Card */
-.item-info-col {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 1.35rem;
-}
-
-.item-cat-eyebrow {
-  font-family: Lexend, Inter, system-ui, sans-serif;
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  color: var(--gold);
-}
-
-.item-title {
-  margin-top: 0.35rem;
-  font-size: 1.85rem;
-  font-weight: 700;
-  line-height: 1.18;
-  color: var(--forest);
-  letter-spacing: -0.02em;
-}
-
-.item-posted-loc {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin-top: 0.45rem;
-  font-size: 13.5px;
-  color: rgba(22, 33, 27, 0.62);
-}
-
-.item-posted-loc .icon {
-  width: 0.95rem;
-  height: 0.95rem;
-  color: #c0392b;
-}
-
-/* Price + Seller Card Panel */
-.price-seller-panel {
-  margin-top: 1.1rem;
-  padding: 1.35rem 1.5rem;
-  border-radius: 1.5rem;
-  background: var(--cream);
-  border: 1px solid rgba(22, 33, 27, 0.1);
-}
-
-.total-price-caption {
-  display: block;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(22, 33, 27, 0.54);
-}
-
-.item-price-value {
-  margin-top: 0.2rem;
-  font-size: 2.35rem;
-  font-weight: 700;
-  color: var(--forest);
-  line-height: 1.1;
-}
-
-.seller-info-card {
-  margin-top: 1.15rem;
-  padding-top: 1.15rem;
-  border-top: 1px solid rgba(22, 33, 27, 0.1);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.seller-left {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-}
-
-.seller-avatar {
-  width: 2.85rem;
-  height: 2.85rem;
-  border-radius: 50%;
-  background: rgba(22, 33, 27, 0.08);
-  border: 1px solid rgba(22, 33, 27, 0.15);
-  color: var(--forest);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 15px;
-}
-
-.seller-name {
-  font-size: 14.5px;
-  font-weight: 700;
-  color: var(--forest);
-}
-
-.seller-sub {
-  margin-top: 0.15rem;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #1b6b42;
-}
-
-/* =====================================================
-   DARK PROTECTED CONTACT INFO CARD (Encrypted Phone + Unlock Button)
-   Matches Right Dark Box in User's Screenshot
-   ===================================================== */
-.protected-contact-card {
-  padding: 1.6rem 1.55rem;
-  border-radius: 1.65rem;
-  background: linear-gradient(155deg, #0b2419 0%, #071911 100%);
-  border: 1px solid rgba(227, 199, 102, 0.25);
-  color: var(--cream);
-  box-shadow: 0 22px 44px -18px rgba(7, 25, 17, 0.55);
-}
-
-.protected-contact-head h3 {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: #ffffff;
-}
-
-.protected-contact-head h3 .icon {
-  width: 1.1rem;
-  height: 1.1rem;
-  color: var(--gold-2);
-}
-
-.protected-contact-head p {
-  margin-top: 0.25rem;
-  font-size: 12.5px;
-  color: rgba(242, 237, 223, 0.65);
-}
-
-/* Encrypted / Masked Phone Number Strip */
-.masked-phone-box {
-  margin-top: 1.15rem;
-  padding: 0.85rem 1.1rem;
-  border-radius: 0.95rem;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.masked-phone-box.unlocked {
-  background: rgba(39, 174, 96, 0.16);
-  border-color: rgba(46, 204, 113, 0.45);
-}
-
-.masked-phone-left {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-}
-
-.masked-phone-left .icon {
-  width: 1.05rem;
-  height: 1.05rem;
-  color: var(--gold-2);
-}
-
-.masked-phone-number {
-  font-size: 1.05rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--gold-2);
-}
-
-.masked-phone-box.unlocked .masked-phone-number {
-  color: #ffffff;
-  letter-spacing: 0.03em;
-}
-
-.masked-status-badge {
-  padding: 0.3rem 0.75rem;
-  border-radius: 0.5rem;
-  background: rgba(255, 255, 255, 0.12);
-  color: rgba(242, 237, 223, 0.78);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.masked-status-badge.unlocked {
-  background: #27ae60;
-  color: #ffffff;
-}
-
-/* Gold "Unlock Seller Contact" Primary Button */
-.btn-unlock-contact {
-  width: 100%;
-  margin-top: 1.1rem;
-  padding: 0.95rem 1.35rem;
-  border-radius: 0.95rem;
-  border: none;
-  background: linear-gradient(135deg, #e5c158 0%, #c9a227 100%);
-  color: #0c241a;
-  font-size: 14.5px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.55rem;
-  cursor: pointer;
-  box-shadow: 0 12px 26px -10px rgba(201, 162, 39, 0.55);
-  transition: all 0.25s ease;
-}
-
-.btn-unlock-contact:hover {
-  background: linear-gradient(135deg, #efd070 0%, #d4af37 100%);
-  transform: translateY(-2px);
-}
-
-.btn-unlock-contact .icon {
-  width: 1rem;
-  height: 1rem;
-}
-
-/* Secondary Contact Trigger */
-.btn-contact-secondary {
-  width: 100%;
-  margin-top: 0.65rem;
-  padding: 0.75rem 1.15rem;
-  border-radius: 0.85rem;
-  border: 1px solid rgba(242, 237, 223, 0.2);
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--cream);
-  font-size: 13.5px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  cursor: pointer;
-  transition: all 0.25s ease;
-}
-
-.btn-contact-secondary:hover {
-  border-color: var(--gold-2);
-  background: rgba(227, 199, 102, 0.14);
-  color: var(--gold-2);
-}
-
-.btn-contact-secondary .icon {
-  width: 0.95rem;
-  height: 0.95rem;
-  color: var(--gold-2);
-}
-
-/* Direct Call & WhatsApp Buttons (Shown once unlocked) */
-.unlocked-direct-actions {
-  display: none;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-  margin-top: 1rem;
-}
-
-.unlocked-direct-actions.show {
-  display: grid;
-}
-
-.btn-direct-call,
-.btn-direct-wa {
-  padding: 0.85rem 1rem;
-  border-radius: 0.85rem;
-  font-size: 13.5px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  text-align: center;
-  transition: all 0.25s ease;
-}
-
-.btn-direct-call {
-  background: var(--gold);
-  color: var(--forest);
-}
-
-.btn-direct-call:hover {
-  background: var(--gold-2);
-}
-
-.btn-direct-call .icon {
-  width: 0.95rem;
-  height: 0.95rem;
-}
-
-.btn-direct-wa {
-  background: #25d366;
-  color: #072112;
-}
-
-.btn-direct-wa:hover {
-  background: #2ee673;
-}
-
-.protected-foot-note {
-  margin-top: 0.85rem;
-  text-align: center;
-  font-size: 11.5px;
-  color: rgba(242, 237, 223, 0.55);
-}
-
-/* Viewing Period Banner (Yellow/Gold Info Strip below Dark Card) */
-.viewing-period-banner {
-  padding: 1rem 1.25rem;
-  border-radius: 1.15rem;
-  background: rgba(227, 199, 102, 0.25);
-  border: 1px solid rgba(201, 162, 39, 0.5);
-  color: var(--forest);
-  font-size: 13px;
-  line-height: 1.55;
-}
-
-/* =====================================================
-   UNLOCK SELLER CONTACT INFO PAYMENT MODAL
-   Matches the center modal in the user's screenshot
-   ===================================================== */
-.buy-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 260;
-  background: rgba(8, 22, 15, 0.72);
-  backdrop-filter: blur(6px);
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 1.25rem;
-  overflow-y: auto;
-}
-
-.buy-modal-backdrop.open {
-  display: flex;
-}
-
-.unlock-modal-card {
-  position: relative;
-  width: 100%;
-  max-width: 31.5rem;
-  padding: 2rem 1.85rem 1.75rem;
-  border-radius: 1.65rem;
-  background: #ffffff;
-  border: 1px solid rgba(22, 33, 27, 0.1);
-  box-shadow: 0 32px 72px -18px rgba(6, 20, 14, 0.65);
-  color: var(--forest);
-  animation: modalSlideUp 0.28s cubic-bezier(0.215, 0.61, 0.355, 1);
-}
-
-@keyframes modalSlideUp {
-  from {
-    opacity: 0;
-    transform: translateY(18px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.unlock-modal-close {
-  position: absolute;
-  top: 1.15rem;
-  right: 1.15rem;
-  width: 2.1rem;
-  height: 2.1rem;
-  border-radius: 50%;
-  border: none;
-  background: #f1f4f2;
-  color: #5b6b63;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.unlock-modal-close:hover {
-  background: #e2e8e4;
-  color: var(--forest);
-}
-
-.unlock-modal-close .icon {
-  width: 1rem;
-  height: 1rem;
-}
-
-/* Modal Header with Soft Gold Circle + Lock Icon */
-.unlock-modal-header {
-  display: flex;
-  align-items: center;
-  gap: 0.95rem;
-  padding-right: 2rem;
-}
-
-.unlock-lock-circle {
-  width: 3.1rem;
-  height: 3.1rem;
-  border-radius: 50%;
-  background: #faeb96;
-  color: #8c6900;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.unlock-lock-circle .icon {
-  width: 1.35rem;
-  height: 1.35rem;
-}
-
-.unlock-modal-header h2 {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: #0e3b25;
-  line-height: 1.2;
-}
-
-.unlock-modal-header p {
-  margin-top: 0.2rem;
-  font-size: 12.5px;
-  color: #697870;
-}
-
-/* Item & Fee Summary Box */
-.unlock-summary-box {
-  margin-top: 1.35rem;
-  padding: 0.95rem 1.15rem;
-  border-radius: 0.85rem;
-  background: #f7f9fb;
-  border: 1px solid #e3e8ee;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.unlock-item-line {
-  font-size: 12.5px;
-  color: #64748b;
-}
-
-.unlock-seller-line {
-  margin-top: 0.2rem;
-  font-size: 13.5px;
-  font-weight: 700;
-  color: #0e3b25;
-}
-
-.unlock-summary-right {
-  text-align: right;
-  flex-shrink: 0;
-}
-
-.unlock-fee-label {
-  display: block;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #64748b;
-}
-
-.unlock-fee-amount {
-  display: block;
-  margin-top: 0.1rem;
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: #0e5a36;
-}
-
-/* Payment Method Section */
-.unlock-section-label {
-  margin-top: 1.25rem;
-  margin-bottom: 0.65rem;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: #1e293b;
-}
-
-.unlock-methods-stack {
-  display: grid;
-  gap: 0.65rem;
-}
-
-.unlock-method-card {
-  width: 100%;
-  padding: 0.85rem 1rem;
-  border-radius: 0.75rem;
-  border: 1.5px solid #dce3ea;
-  background: #f8fafc;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  text-align: left;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.unlock-method-card:hover {
-  border-color: #c9a227;
-}
-
-.unlock-method-card.active {
-  border-color: #c9a227;
-  background: #fffdf5;
-  box-shadow: 0 4px 14px -6px rgba(201, 162, 39, 0.35);
-}
-
-.unlock-radio-dot {
-  width: 1.05rem;
-  height: 1.05rem;
-  border-radius: 50%;
-  border: 2px solid #94a3b8;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.unlock-method-card.active .unlock-radio-dot {
-  border-color: #b58900;
-}
-
-.unlock-method-card.active .unlock-radio-dot::after {
-  content: '';
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: #b58900;
-}
-
-.unlock-method-icon {
-  font-size: 15px;
-  line-height: 1;
-}
-
-.unlock-method-title {
-  font-size: 13px;
-  font-weight: 700;
-  color: #0f291e;
-}
-
-/* Card & Wallet Inputs */
-.unlock-inputs-wrap {
-  margin-top: 1.1rem;
-  display: grid;
-  gap: 0.7rem;
-}
-
-.unlock-row-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.7rem;
-}
-
-.unlock-input {
-  width: 100%;
-  padding: 0.8rem 0.95rem;
-  border-radius: 0.65rem;
-  border: 1px solid #d5dde6;
-  background: #ffffff;
-  color: #0f291e;
-  font-family: Inter, system-ui, sans-serif;
-  font-size: 13.5px;
-  outline: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.unlock-input::placeholder {
-  color: #94a3b8;
-}
-
-.unlock-input:focus {
-  border-color: #0e3b25;
-  box-shadow: 0 0 0 3px rgba(14, 59, 37, 0.1);
-}
-
-.cliq-alias-hint {
-  padding: 0.7rem 0.9rem;
-  border-radius: 0.65rem;
-  background: #f4f8f6;
-  border: 1px solid rgba(14, 59, 37, 0.15);
-  font-size: 12.5px;
-  color: #0e3b25;
-}
-
-/* Dark Forest Green Primary Submit Button */
-.btn-pay-reveal {
-  width: 100%;
-  margin-top: 1.25rem;
-  padding: 0.95rem 1.35rem;
-  border-radius: 0.7rem;
-  border: none;
-  background: #103b28;
-  color: #ffffff;
-  font-size: 14px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  cursor: pointer;
-  transition: background 0.2s ease, transform 0.2s ease;
-}
-
-.btn-pay-reveal:hover {
-  background: #175238;
-  transform: translateY(-1px);
-}
-
-.unlock-ssl-note {
-  margin-top: 0.75rem;
-  text-align: center;
-  font-size: 11px;
-  color: #94a3b8;
-}
-
-/* Unlocked Success State inside Modal */
-.buy-success-box {
-  display: none;
-  text-align: center;
-  padding: 1.25rem 0.5rem 0.5rem;
-}
-
-.buy-success-box.show {
-  display: block;
-}
-
-.buy-success-icon {
-  width: 3.5rem;
-  height: 3.5rem;
-  border-radius: 50%;
-  background: rgba(39, 174, 96, 0.15);
-  border: 1.5px solid #27ae60;
-  color: #1b6b42;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 0.85rem;
-}
-
-.modal-revealed-phone {
-  margin-top: 0.85rem;
-  padding: 0.8rem 1.2rem;
-  border-radius: 0.75rem;
-  background: #f0fdf4;
-  border: 1.5px solid #86efac;
-  color: #0e3b25;
-  font-size: 1.25rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-
-@media (min-width: 640px) {
-  .item-detail-card {
-    padding: 2.25rem;
-  }
-}
-
-@media (min-width: 960px) {
-  .item-detail-card {
-    grid-template-columns: 1.1fr 0.95fr;
-    padding: 2.5rem;
-  }
-}
-
-
-
-/* Product title icon */
-.item-title {
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-}
-
-    .item-title i {
-        color: var(--gold);
-        font-size: 1.5rem;
+/* =========================================
+   SHAMSTECH - PRODUCT DETAILS
+========================================= */
+
+.product-details-page {
+    --forest: #0c241a;
+    --forest-2: #123524;
+    --forest-3: #1b4332;
+    --cream: #f8f4ec;
+    --gold: #d9ad52;
+    --muted: #68756c;
+    --line: #dcded4;
+    max-width: 1440px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 32px clamp(20px, 4vw, 64px) 64px;
+    font-family: 'Inter', sans-serif;
+    color: var(--forest);
+    box-sizing: border-box;
+}
+
+    .product-details-page *,
+    .seller-popup * {
+        box-sizing: border-box;
     }
 
-/* Product thumbnails */
-.item-thumb-btn {
-    padding: 0;
-    border: 2px solid transparent;
-    cursor: pointer;
-    overflow: hidden;
-}
+/* Back link */
 
-    .item-thumb-btn img {
-        display: block;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-
-    .item-thumb-btn.active {
-        border-color: var(--gold);
-    }
-
-/* Seller phone information */
-.contact-number-display {
-    margin-top: 1.25rem;
-    padding: 1rem;
-    border-radius: 1rem;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    display: flex;
-    align-items: center;
-    gap: 0.9rem;
-}
-
-.contact-phone-icon {
-    width: 2.8rem;
-    height: 2.8rem;
-    flex-shrink: 0;
-    border-radius: 0.85rem;
-    background: rgba(227, 199, 102, 0.16);
-    color: var(--gold-2);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.1rem;
-}
-
-.contact-phone-info {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-    flex: 1;
-    min-width: 0;
-}
-
-    .contact-phone-info span {
-        color: rgba(242, 237, 223, 0.6);
-        font-size: 11px;
-    }
-
-    .contact-phone-info strong {
-        color: #fff;
-        font-size: 1.05rem;
-        letter-spacing: 0.04em;
-        direction: ltr;
-        text-align: left;
-    }
-
-.contact-verified {
-    color: #4ade80;
-    font-size: 1.15rem;
-    flex-shrink: 0;
-}
-
-.btn-direct-call,
-.btn-direct-wa {
-    text-decoration: none;
-}
-
-
-using ShamsTech.Models.Lookups;
-namespace ShamsTech.Models;
-public class UsedListing
-{
-    public int Id { get; set; }
-    public int? CustomerId { get; set; }
-    public int? CompanyId { get; set; }
-    public string ItemName { get; set; } = null!;
-    public string Governorate { get; set; } = null!;
-    public string ContactPhone { get; set; } = null!;
-    public decimal Price { get; set; }
-    public int ItemConditionId { get; set; }
-    public string? UsagePeriod { get; set; }
-    public string? Description { get; set; }
-    public bool HasWarranty { get; set; }
-    public bool IsFreeListing { get; set; }
-    public bool IsHiddenFromCompanyHistory { get; set; } = false;
-    public decimal CommissionAmount { get; set; }
-    public int StatusId { get; set; } = 1;
-    public DateTime CreatedAt { get; set; }
-    public CustomerProfile? Customer { get; set; }
-    public Company? Company { get; set; }
-    public ItemCondition ItemCondition { get; set; } = null!;
-    public ListingStatus Status { get; set; } = null!;
-    public ICollection<UsedListingImage> Images { get; set; } = new List<UsedListingImage>();
-    public ICollection<ListingPayment> Payments { get; set; } = new List<ListingPayment>();
-}
-
-
-.seller-name-display {
-    display: flex;
+.product-back {
+    display: inline-flex;
     align-items: center;
     gap: 12px;
-    padding: 14px;
-    margin-bottom: 18px;
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--forest-2);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 26px;
+    transition: color .2s ease;
 }
 
-.seller-icon {
-    width: 45px;
-    height: 45px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(227, 199, 102, 0.16);
-    color: var(--gold-2);
-    font-size: 20px;
-}
-
-.seller-info {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-    .seller-info span {
-        color: rgba(242, 237, 223, 0.6);
-        font-size: 11px;
+    .product-back:hover {
+        color: #64805d;
     }
 
-    .seller-info strong {
-        color: #fff;
-        font-size: 16px;
+    .product-back i {
+        font-size: 20px;
     }
 
-    .seller-info small {
-        color: var(--gold-2);
-        font-size: 11px;
-    }
+/* Main layout */
 
-
-/* ===== Equipment Details Layout ===== */
-
-.equipment-details-layout {
+.product-details-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-    gap: 32px;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(32px, 4vw, 64px);
     align-items: start;
-    padding: 28px;
-    background: #fff;
-    border: 1px solid #e5e1d8;
-    border-radius: 22px;
 }
 
-.equipment-gallery,
-.equipment-info {
+/* Gallery */
+
+.equipment-gallery {
     min-width: 0;
 }
 
-/* Main Image */
-
 .equipment-main-image {
-    position: relative;
     width: 100%;
-    height: clamp(320px, 32vw, 420px);
-    background: #f3efe6;
-    border-radius: 16px;
+    aspect-ratio: 4 / 3;
+    background: #eeece5;
+    border-radius: 20px;
     overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
     .equipment-main-image img {
-        display: block;
         width: 100%;
         height: 100%;
-          object-fit: cover;
-        object-position: center;
+        display: block;
+        object-fit: contain;
     }
-
-.equipment-placeholder {
-    display: grid;
-    place-items: center;
-    height: 100%;
-    color: #68736b;
-}
-
-.equipment-condition {
-    position: absolute;
-    top: 12px;
-    left: 12px;
-    padding: 6px 12px;
-    background: #123524;
-    color: #fff;
-    border-radius: 20px;
-    font-size: 12px;
-}
-
-/* Thumbnails */
 
 .equipment-thumbnails {
     display: flex;
-    flex-wrap: wrap;
-      justify-content: center;
-    gap: 10px;
-    margin-top: 14px;
+    align-items: center;
+    gap: 12px;
+    margin-top: 18px;
+    overflow-x: auto;
+    padding: 4px;
 }
 
 .equipment-thumb {
-    width: 62px;
-    height: 62px;
+    width: clamp(70px, 7vw, 108px);
+    aspect-ratio: 1 / 1;
+    flex-shrink: 0;
+    border: 2px solid transparent;
+    background: #eeece5;
+    border-radius: 12px;
     padding: 3px;
-    border: 2px solid #e5e1d8;
-    border-radius: 10px;
-    background: #f3efe6;
     cursor: pointer;
+    overflow: hidden;
+    transition: border-color .2s ease;
 }
 
     .equipment-thumb img {
         width: 100%;
         height: 100%;
-        object-fit: contain;
-        border-radius: 6px;
+        object-fit: cover;
+        border-radius: 8px;
+        display: block;
     }
 
-    .equipment-thumb.active,
-    .equipment-thumb:hover {
-        border-color: #e9bc65;
+    .equipment-thumb:hover,
+    .equipment-thumb.active {
+        border-color: var(--forest-3);
     }
 
-/* Product Information */
+/* Product information */
 
-.equipment-category {
-    font-size: 12px;
-    font-weight: 600;
-    color: #8a6a2f;
-    letter-spacing: 1px;
+.equipment-info {
+    min-width: 0;
+    padding: 4px 0 0;
 }
 
 .equipment-title {
-    margin: 8px 0;
-    font-size: 28px;
+    font-family: 'Lexend', sans-serif;
+    font-size: clamp(30px, 3.2vw, 48px);
     font-weight: 600;
-    color: #123524;
+    line-height: 1.2;
+    color: var(--forest);
+    margin: 0 0 18px;
+    overflow-wrap: anywhere;
 }
 
 .equipment-location {
     display: flex;
     align-items: center;
-    gap: 8px;
-    color: #68736b;
-    margin-bottom: 18px;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 16px;
+    margin-bottom: 20px;
 }
+
+    .equipment-location i {
+        color: var(--forest-3);
+        font-size: 20px;
+    }
 
 .equipment-price {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    margin-top: 12px;
-    padding: 0;
-    background: transparent;
-    border: 0;
+    font-family: 'Lexend', sans-serif;
+    font-size: clamp(28px, 2.8vw, 42px);
+    font-weight: 600;
+    color: var(--forest-3);
+    line-height: 1.2;
+    margin-bottom: 24px;
 }
 
-    .equipment-price span {
-        font-size: 13px;
-        color: #68736b;
-    }
-
-    .equipment-price strong {
-        font-size: 24px;
-        color: #123524;
-    }
+/* Specifications */
 
 .equipment-specs {
-    margin-top: 22px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 24px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
 }
-
-    .equipment-specs h3 {
-        font-size: 18px;
-        font-weight: 600;
-        color: #123524;
-        margin-bottom: 12px;
-    }
 
 .equipment-spec-row {
     display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 10px 0;
-    border-bottom: 1px solid #e9e5dc;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 0 12px;
+    min-width: 0;
 }
 
-    .equipment-spec-row span,
-    .equipment-description span {
-        color: #68736b;
-        font-size: 14px;
+    .equipment-spec-row:first-child {
+        padding-left: 0;
+    }
+
+    .equipment-spec-row:last-child {
+        padding-right: 0;
+    }
+
+    .equipment-spec-row + .equipment-spec-row {
+        border-left: 1px solid var(--line);
+    }
+
+    .equipment-spec-row i {
+        font-size: 24px;
+        color: var(--forest-3);
+        flex-shrink: 0;
+    }
+
+    .equipment-spec-row span {
+        display: block;
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 6px;
     }
 
     .equipment-spec-row strong {
-        color: #123524;
-        font-size: 14px;
-        font-weight: 500;
-    }
-
-.equipment-description {
-    margin-top: 12px;
-}
-
-    .equipment-description p {
-        color: #123524;
-        margin: 5px 0 0;
+        display: block;
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.4;
         overflow-wrap: anywhere;
     }
 
-/* Seller Button */
+/* Description */
 
-.equipment-seller-btn {
-    display: inline-flex;
+.equipment-description {
+    margin: 26px 0;
+}
+
+    .equipment-description h2 {
+        font-family: 'Lexend', sans-serif;
+        font-size: 22px;
+        font-weight: 600;
+        margin: 0 0 12px;
+    }
+
+    .equipment-description p {
+        font-size: 16px;
+        line-height: 1.75;
+        color: #3e4942;
+        margin: 0;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+    }
+
+/* Contact button */
+
+.equipment-contact {
+    border-top: 1px solid var(--line);
+    padding-top: 22px;
+}
+
+#openSellerModal {
+    display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    margin-top: 20px;
-    padding: 12px 22px;
-    background: #123524;
-    border: 1px solid #123524;
-    border-radius: 12px;
+    gap: 12px;
+    width: 100%;
+    min-height: 54px;
+    padding: 14px 24px;
+    border: none;
+    border-radius: 14px;
+    background: var(--forest-2);
     color: #fff;
-    font: inherit;
+    font-family: 'Inter', sans-serif;
+    font-size: 17px;
     font-weight: 600;
     cursor: pointer;
+    transition: background .2s ease;
 }
 
-    .equipment-seller-btn:hover {
-        background: #1b4332;
+    #openSellerModal:hover {
+        background: var(--forest-3);
     }
 
-/* Responsive */
+    #openSellerModal i {
+        font-size: 21px;
+    }
+
+/* Seller modal */
+
+.seller-popup {
+    width: min(420px, calc(100% - 32px));
+    padding: 28px;
+    border: none;
+    border-radius: 20px;
+    background: #f8f4ec;
+    color: #123524;
+}
+
+    .seller-popup::backdrop {
+        background: rgba(12, 36, 26, .45);
+    }
+
+.seller-popup-content {
+    position: relative;
+}
+
+.seller-popup-close {
+    position: absolute;
+    top: 0;
+    right: 0;
+    border: none;
+    background: transparent;
+    color: #123524;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.seller-popup h2 {
+    font-size: 22px;
+    margin: 0 28px 14px 0;
+}
+
+.seller-popup-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+    .seller-popup-actions a {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 18px;
+        background: #123524;
+        color: white;
+        border-radius: 10px;
+        text-decoration: none;
+    }
+
+/* Tablet */
+
+@media (max-width: 1100px) {
+
+    .equipment-spec-row {
+        flex-direction: column;
+        gap: 6px;
+    }
+}
+
+/* Mobile */
 
 @media (max-width: 850px) {
-    .equipment-details-layout {
+
+    .product-details-layout {
         grid-template-columns: 1fr;
-        gap: 22px;
-        padding: 20px;
+        gap: 28px;
+    }
+
+    .product-details-page {
+        padding: 22px 20px 40px;
+    }
+
+    .equipment-spec-row {
+        flex-direction: row;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .equipment-spec-row {
+        flex-direction: column;
+        padding: 0 8px;
+    }
+
+        .equipment-spec-row i {
+            font-size: 21px;
+        }
+
+        .equipment-spec-row span {
+            font-size: 12px;
+        }
+
+        .equipment-spec-row strong {
+            font-size: 13px;
+        }
+
+    .equipment-main-image {
+        border-radius: 14px;
     }
 }
 
 
-/* ===== Seller Popup ===== */
+.product-details-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(32px, 4vw, 64px);
+    align-items: start;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: clamp(22px, 2.5vw, 38px);
+    background: #f8f4ec;
+}
+
+.product-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: -12px;
+    margin-bottom: 20px;
+    color: var(--forest-2);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+    transition: color .2s ease;
+}
+
+/* =========================================
+   SELLER INFORMATION POPUP
+========================================= */
 
 .equipment-seller-modal {
-    position: fixed;
-    inset: 0;
-    margin: auto;
     width: min(390px, calc(100% - 32px));
     max-height: 85vh;
     padding: 0;
-    border: 1px solid #e5e1d8;
-    border-radius: 24px;
+    border: 1px solid #e1e5da;
+    border-radius: 22px;
     background: #fffdf8;
     color: #123524;
-    box-sizing: border-box;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, .18);
+    box-shadow: 0 18px 55px rgba(12, 36, 26, .18);
 }
 
     .equipment-seller-modal::backdrop {
@@ -1299,25 +418,31 @@ public class UsedListing
 
 .seller-popup-close {
     position: absolute;
-    top: 14px;
-    right: 14px;
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    border: none;
+    top: 16px;
+    right: 16px;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #dcded4;
     border-radius: 50%;
-    background: #f0ede5;
+    background: transparent;
     color: #123524;
     cursor: pointer;
 }
 
+    .seller-popup-close:hover {
+        background: #eeeae0;
+    }
+
 .seller-popup-avatar {
-    display: grid;
-    place-items: center;
     width: 64px;
     height: 64px;
-    margin: 0 auto 14px;
+    margin: 0 auto 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     border-radius: 50%;
     background: #123524;
     color: #e9bc65;
@@ -1325,54 +450,50 @@ public class UsedListing
 }
 
 .seller-popup-content h2 {
-    font-size: 14px;
-    font-weight: 500;
-    color: #68736b;
-    margin: 0 0 6px;
+    margin: 0 0 14px;
+    font-family: 'Lexend', sans-serif;
+    font-size: 22px;
+    font-weight: 600;
 }
 
 .seller-popup-name {
-    font-size: 22px;
+    margin: 0 0 8px;
+    font-size: 19px;
     font-weight: 600;
-    color: #123524;
-    margin: 0 0 10px;
+    overflow-wrap: anywhere;
 }
 
 .seller-popup-type {
     display: inline-block;
-    padding: 5px 12px;
+    padding: 5px 13px;
     border-radius: 20px;
-    background: #f2e7cf;
-    color: #73551c;
-    font-size: 12px;
+    background: #e8eee4;
+    color: #1b4332;
+    font-size: 13px;
+    font-weight: 500;
 }
 
 .seller-popup-contact {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 14px;
+    gap: 14px;
     margin-top: 22px;
-    border: 1px solid #e5e1d8;
+    padding: 14px 16px;
+    border: 1px solid #dcded4;
     border-radius: 12px;
-    background: #fff;
     text-align: left;
 }
 
     .seller-popup-contact i {
         font-size: 20px;
-        color: #123524;
-    }
-
-    .seller-popup-contact div {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
+        color: #1b4332;
     }
 
     .seller-popup-contact span {
-        font-size: 12px;
-        color: #68736b;
+        display: block;
+        margin-bottom: 4px;
+        font-size: 13px;
+        color: #68756c;
     }
 
     .seller-popup-contact strong {
@@ -1381,22 +502,22 @@ public class UsedListing
     }
 
 .seller-popup-actions {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 10px;
-    margin-top: 18px;
+    margin-top: 20px;
 }
 
     .seller-popup-actions a {
-        display: inline-flex;
+        display: flex;
         align-items: center;
         justify-content: center;
-        flex: 1;
         gap: 8px;
         padding: 12px 8px;
         border-radius: 10px;
+        text-decoration: none;
         font-size: 14px;
         font-weight: 600;
-        text-decoration: none;
     }
 
 .seller-popup-call {
@@ -1405,6 +526,34 @@ public class UsedListing
 }
 
 .seller-popup-whatsapp {
-    background: #e4efe5;
-    color: #123524;
+    background: #e1efdf;
+    color: #1b4332;
+}
+
+.seller-popup-actions a:hover {
+    opacity: .85;
+}
+
+
+.product-details-page .equipment-title {
+    display: block;
+    font-family: 'Lexend', sans-serif;
+    font-size: 38px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.5px;
+    color: #254D3A;
+    margin: 0 0 12px;
+}
+
+    .product-details-page .equipment-title::before {
+        content: none;
+    }
+
+.product-details-page .equipment-price {
+    font-family: 'Lexend', sans-serif;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #38845B;
 }

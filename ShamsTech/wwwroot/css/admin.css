@@ -109,3 +109,48 @@
 .user-management-page .admin-kpi-note { font-size:13px; }
 .user-management-page .admin-date { font-size:13px; }
 .user-management-page .admin-topbar p { font-size:15px; }
+
+.admin-user-tabs {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem; padding: .4rem; margin: 1.5rem 0 0;
+    background: var(--cream-2); border: 1px solid var(--admin-line); border-radius: 1rem;
+}
+.admin-user-tabs button {
+    display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .6rem;
+    min-height: 46px; border: 1px solid transparent; border-radius: .75rem;
+    background: transparent; color: var(--admin-muted); font: 600 13px Inter, sans-serif; cursor: pointer;
+}
+.admin-user-tabs button[aria-selected="true"] {
+    background: var(--admin-green); color: #f2eddf; border-color: var(--admin-green);
+}
+.admin-user-tabs button span { padding: .15rem .5rem; border-radius: 999px; background: rgba(201,162,39,.16); }
+.admin-user-tabs button[aria-selected="true"] span { background: var(--admin-gold); color: var(--admin-green); }
+.admin-user-panel[hidden] { display: none; }
+
+.admin-table tr.admin-page-hidden { display: none !important; }
+.admin-pagination {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end;
+    gap: .4rem; margin-top: .9rem;
+}
+.admin-pagination[hidden] { display: none; }
+.admin-pagination button {
+    min-height: 34px; min-width: 34px; padding: .4rem .7rem;
+    border: 1px solid var(--admin-line); border-radius: .6rem;
+    background: var(--cream-2); color: var(--admin-green);
+    font: 600 12px Inter, sans-serif; cursor: pointer;
+}
+.admin-pagination button[aria-current="page"] {
+    background: var(--admin-green); color: #f2eddf; border-color: var(--admin-green);
+}
+.admin-pagination button:disabled { opacity: .45; cursor: default; }
+.admin-pagination button:focus-visible { outline: 2px solid var(--admin-gold); outline-offset: 2px; }
+
+.admin-nav .admin-logout {
+    display: flex; align-items: center; gap: .75rem; width: 100%;
+    min-height: 46px; padding: .7rem .8rem; border: 1px solid transparent;
+    border-radius: .8rem; background: transparent; color: rgba(242,237,223,.72);
+    font: 600 13px Inter, system-ui, sans-serif; cursor: pointer; text-align: left;
+}
+.admin-nav .admin-logout:hover, .admin-nav .admin-logout:focus-visible {
+    border-color: rgba(227,199,102,.22); background: rgba(227,199,102,.1); color: var(--gold-2);
+}

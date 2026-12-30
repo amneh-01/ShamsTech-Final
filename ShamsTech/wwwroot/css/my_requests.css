@@ -1,907 +1,13 @@
 /* =====================================================
-   SHAMSTECH JO - MY SUBMITTED REQUESTS CSS (css/my_requests.css)
-   Explanation of what was done in this file:
-   1. Imports css/request_solar.css (which inherits css/client_home.css
-      and css/home.css) so the Active Requests page uses the exact
-      same fonts (Lexend & Inter), colors (--forest, --cream,
-      --cream-2, --gold), Navbar with the logged-in user's name +
-      arrow dropdown, and Footer as the User's Home Screen.
-   2. Styles the main Active Requests container card, filter tabs
-      (All Active Requests, Open for Proposals, In Execution), and
-      individual request tracking cards matching screenshot client-erqu 1.
-   3. Uses a harmonized multi-tone button palette (Warm Solar Gold,
-      Rich Emerald-Sage, and Soft Cream Outline) so buttons are
-      visually distinct and balanced.
+   SHAMSTECH JO - MY REQUESTS
+   File: wwwroot/css/my_requests.css
    ===================================================== */
+
 @import url('/css/request_solar.css');
 
-.requests-main {
-    flex: 1;
-    padding: 2.5rem 0 5rem;
-}
-
-/* Outer Frame Card matching Client Home & Service Screens */
-.requests-frame-card {
-    max-width: 90rem !important;
-   
-    margin: 0 auto;
-    background: var(--cream-2);
-    border: 1px solid rgba(22, 33, 27, 0.1);
-    border-radius: 2.5rem;
-    padding: 2.25rem 1.5rem;
-    box-shadow: 0 28px 60px -28px rgba(12, 36, 26, 0.25);
-}
-
-/* Header inside Active Requests Card */
-.requests-header {
-    padding-bottom: 1.5rem;
-    border-bottom: 1px solid rgba(22, 33, 27, 0.1);
-}
-
-    .requests-header h1 {
-        font-size: 2rem;
-        font-weight: 600;
-        color: var(--forest);
-        letter-spacing: -0.02em;
-    }
-
-    .requests-header p {
-        margin-top: 0.35rem;
-        font-size: 14.5px;
-        color: rgba(22, 33, 27, 0.64);
-    }
-
-/* Filter Tabs Row (All Active Requests / Open for Proposals / In Execution + Archive Link) */
-.requests-filter-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    margin: 1.5rem 0 1.75rem;
-}
-
-.requests-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.6rem;
-}
-
-.req-filter-tab {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.55rem 1.1rem;
-    border-radius: 0.85rem;
-    border: 1px solid rgba(22, 33, 27, 0.15);
-    background: var(--cream);
-    color: var(--forest);
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.25s ease;
-}
-
-    .req-filter-tab:hover {
-        border-color: var(--gold);
-        background: rgba(201, 162, 39, 0.12);
-    }
-
-    .req-filter-tab.active {
-        background: var(--forest);
-        border-color: var(--forest);
-        color: var(--gold-2);
-        box-shadow: 0 10px 20px -10px rgba(12, 36, 26, 0.45);
-    }
-
-.archive-history-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    font-size: 13px;
-    font-weight: 600;
-    color: rgba(22, 33, 27, 0.62);
-    padding: 0.45rem 0.85rem;
-    border-radius: 0.75rem;
-    transition: all 0.25s ease;
-    cursor: pointer;
-}
-
-    .archive-history-btn:hover {
-        color: var(--forest);
-        background: rgba(201, 162, 39, 0.14);
-    }
-
-/* Primary Tab Switcher for Unified "History & Archives" Page */
-.history-main-switcher {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.75rem;
-    margin: 1.5rem 0 1.35rem;
-    padding: 0.45rem;
-    border-radius: 1.35rem;
-    background: var(--cream);
-    border: 1.5px solid rgba(22, 33, 27, 0.12);
-}
-
-.history-main-tab {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.65rem;
-    padding: 0.95rem 1.25rem;
-    border-radius: 1rem;
-    border: 1px solid transparent;
-    background: transparent;
-    color: rgba(22, 33, 27, 0.68);
-    font-size: 14.5px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.25s ease;
-}
-
-    .history-main-tab .icon {
-        width: 1.15rem;
-        height: 1.15rem;
-    }
-
-    .history-main-tab:hover {
-        color: var(--forest);
-        background: rgba(201, 162, 39, 0.1);
-    }
-
-    .history-main-tab.active {
-        background: var(--forest);
-        color: var(--gold-2);
-        border-color: rgba(201, 162, 39, 0.4);
-        box-shadow: 0 14px 28px -12px rgba(12, 36, 26, 0.48);
-    }
-
-.history-tab-count {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.15rem 0.55rem;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 700;
-    background: rgba(22, 33, 27, 0.1);
-    color: inherit;
-}
-
-.history-main-tab.active .history-tab-count {
-    background: rgba(227, 199, 102, 0.22);
-    color: var(--gold-2);
-}
-
-@media (min-width: 640px) {
-    .history-main-switcher {
-        grid-template-columns: 1fr 1fr;
-    }
-}
-
-/* Submitted Request Cards List */
-.submitted-requests-list {
-    display: grid;
-    gap: 1.5rem;
-}
-
-.submitted-req-card {
-    border-radius: 1.75rem;
-    background: var(--cream);
-    border: 1.5px solid rgba(22, 33, 27, 0.11);
-    padding: 1.65rem;
-    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
-}
-
-    .submitted-req-card.highlight-bids {
-        border-color: rgba(34, 139, 87, 0.45);
-        box-shadow: 0 20px 42px -24px rgba(12, 36, 26, 0.22);
-    }
-
-    /* Service-specific accent stripe on the left side of each request card */
-    .submitted-req-card.service-installation {
-        border-left: 7px solid #18764f;
-    }
-
-    .submitted-req-card.service-maintenance {
-        border-left: 7px solid #bd9630;
-    }
-
-    .submitted-req-card.service-cleaning {
-        border-left: 7px solid #3985b9;
-    }
-
-    .submitted-req-card.service-other {
-        border-left: 7px solid #8964a8;
-    }
-
-    .submitted-req-card.service-default {
-        border-left: 7px solid #8b918c;
-    }
-
-    /* Keep the service color visible when the card is hovered */
-    .submitted-req-card.service-installation:hover {
-        border-left-color: #18764f;
-    }
-
-    .submitted-req-card.service-maintenance:hover {
-        border-left-color: #bd9630;
-    }
-
-    .submitted-req-card.service-cleaning:hover {
-        border-left-color: #3985b9;
-    }
-
-    .submitted-req-card.service-other:hover {
-        border-left-color: #8964a8;
-    }
-
-    .submitted-req-card.service-default:hover {
-        border-left-color: #8b918c;
-    }
-
-    .submitted-req-card:hover {
-        transform: translateY(-3px);
-        border-color: var(--gold);
-        box-shadow: 0 24px 48px -24px rgba(12, 36, 26, 0.3);
-    }
-
-/* Card Top Row */
-.sub-req-top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 1rem;
-}
-
-.sub-req-title-group {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.95rem;
-}
-
-.sub-req-icon {
-    width: 2.85rem;
-    height: 2.85rem;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    background: rgba(34, 139, 87, 0.14);
-    border: 1px solid rgba(34, 139, 87, 0.32);
-    color: #14532d;
-}
-
-    .sub-req-icon.amber {
-        background: rgba(201, 162, 39, 0.18);
-        border-color: rgba(201, 162, 39, 0.45);
-        color: var(--forest);
-    }
-
-    .sub-req-icon .icon {
-        width: 1.25rem;
-        height: 1.25rem;
-    }
-
-.sub-req-title-group h2 {
-    font-size: 1.2rem;
-    font-weight: 600;
-    color: var(--forest);
-    line-height: 1.3;
-    cursor: pointer;
-}
-
-    .sub-req-title-group h2:hover {
-        color: var(--gold);
-    }
-
-.sub-req-meta {
-    margin-top: 0.25rem;
-    font-size: 13px;
-    color: rgba(22, 33, 27, 0.58);
-}
-
-/* Status Badges */
-.sub-req-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.38rem 0.95rem;
-    border-radius: 999px;
-    font-size: 12.5px;
-    font-weight: 600;
-}
-
-    .sub-req-badge.offers-ready {
-        background: rgba(34, 139, 87, 0.14);
-        border: 1px solid rgba(34, 139, 87, 0.38);
-        color: #14532d;
-    }
-
-    .sub-req-badge.in-execution {
-        background: rgba(201, 162, 39, 0.2);
-        border: 1px solid rgba(201, 162, 39, 0.5);
-        color: var(--forest);
-    }
-
-/* 3-Column Metrics Box inside Request Card */
-.sub-req-metrics {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1rem;
-    margin-top: 1.35rem;
-    padding: 1.1rem 1.35rem;
-    border-radius: 1.2rem;
-    background: var(--cream-2);
-    border: 1px solid rgba(22, 33, 27, 0.08);
-}
-
-.metric-item span {
-    display: block;
-    font-family: Lexend, Inter, system-ui, sans-serif;
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: rgba(22, 33, 27, 0.52);
-}
-
-.metric-item strong {
-    display: block;
-    margin-top: 0.25rem;
-    font-size: 15.5px;
-    font-weight: 700;
-    color: var(--forest);
-}
-
-    .metric-item strong.contractor-link {
-        color: #1f5c3e;
-        text-decoration: underline;
-        text-underline-offset: 3px;
-    }
-
-/* Status & Recommendation Callout Box */
-.sub-req-status-box {
-    margin-top: 1rem;
-    padding: 0.95rem 1.25rem;
-    border-radius: 1.1rem;
-    background: rgba(12, 36, 26, 0.035);
-    border: 1px solid rgba(22, 33, 27, 0.08);
-    font-size: 13.5px;
-    line-height: 1.55;
-    color: rgba(22, 33, 27, 0.8);
-}
-
-    .sub-req-status-box .rec-highlight {
-        margin-top: 0.35rem;
-        font-weight: 600;
-        color: #14532d;
-    }
-
-/* Bottom Actions Row */
-.sub-req-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.85rem;
-    margin-top: 1.35rem;
-    padding-top: 1.15rem;
-    border-top: 1px solid rgba(22, 33, 27, 0.08);
-}
-
-.sub-req-btn-group {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.65rem;
-}
-
-/* Primary Compare Proposals Button (Warm Solar Gold) */
-.btn-compare-offers {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.7rem 1.35rem;
-    border-radius: 0.9rem;
-    background: linear-gradient(135deg, #e3c766 0%, #c9a227 55%, #b58d18 100%);
-    color: var(--forest);
-    font-size: 13.5px;
-    font-weight: 700;
-    box-shadow: 0 12px 24px -10px rgba(201, 162, 39, 0.55);
-    transition: all 0.25s ease;
-    cursor: pointer;
-}
-
-    .btn-compare-offers:hover {
-        background: linear-gradient(135deg, #ebd37d 0%, #d4af37 100%);
-        transform: translateY(-2px);
-    }
-
-/* Secondary Track Status Button (Rich Emerald-Sage) */
-.btn-track-work {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.7rem 1.3rem;
-    border-radius: 0.9rem;
-    background: linear-gradient(135deg, #1f5c3e 0%, #143d29 100%);
-    color: var(--cream);
-    font-size: 13.5px;
-    font-weight: 600;
-    transition: all 0.25s ease;
-    cursor: pointer;
-}
-
-    .btn-track-work:hover {
-        background: linear-gradient(135deg, #28704c 0%, #1b4d35 100%);
-        transform: translateY(-2px);
-    }
-
-/* Outline Utility Button */
-.btn-req-outline {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.68rem 1.15rem;
-    border-radius: 0.9rem;
-    background: var(--cream-2);
-    border: 1px solid rgba(22, 33, 27, 0.18);
-    color: var(--forest);
-    font-size: 13px;
-    font-weight: 600;
-    transition: all 0.25s ease;
-    cursor: pointer;
-}
-
-    .btn-req-outline:hover {
-        border-color: var(--gold);
-        background: rgba(201, 162, 39, 0.14);
-    }
-
-.btn-cancel-req {
-    font-size: 13px;
-    font-weight: 600;
-    color: #dc2626;
-    padding: 0.5rem 0.75rem;
-    border-radius: 0.75rem;
-    transition: background 0.2s ease;
-    cursor: pointer;
-}
-
-    .btn-cancel-req:hover {
-        background: rgba(220, 38, 38, 0.1);
-    }
-
-.requests-footnote {
-    margin-top: 1.75rem;
-    text-align: center;
-    font-size: 13px;
-    color: rgba(22, 33, 27, 0.58);
-}
 
 /* =====================================================
-   MODALS IN MY_REQUESTS (Accepted Offer Modal & Delete Confirm Modal)
-   ===================================================== */
-.req-modal-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 240;
-    background: rgba(12, 36, 26, 0.72);
-    backdrop-filter: blur(8px);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 1.25rem;
-    overflow-y: auto;
-}
-
-    .req-modal-backdrop.open {
-        display: flex;
-    }
-
-.req-modal-card {
-    position: relative;
-    width: 100%;
-    max-width: 36rem;
-    border-radius: 2rem;
-    background: var(--cream-2);
-    border: 1.5px solid rgba(201, 162, 39, 0.5);
-    padding: 2rem 1.75rem;
-    box-shadow: 0 32px 72px -18px rgba(6, 20, 14, 0.78);
-    animation: reqModalPop 0.28s cubic-bezier(0.215, 0.61, 0.355, 1);
-    max-height: 92vh;
-    overflow-y: auto;
-}
-
-    .req-modal-card.confirm-card {
-        max-width: 28rem;
-        text-align: center;
-    }
-
-@keyframes reqModalPop {
-    from {
-        opacity: 0;
-        transform: translateY(18px) scale(0.97);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-}
-
-.req-modal-close {
-    position: absolute;
-    top: 1.25rem;
-    right: 1.25rem;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 50%;
-    border: 1px solid rgba(22, 33, 27, 0.14);
-    background: var(--cream);
-    color: var(--forest);
-    font-size: 1rem;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-    .req-modal-close:hover {
-        border-color: var(--gold);
-        background: rgba(201, 162, 39, 0.16);
-    }
-
-.accepted-offer-header {
-    display: flex;
-    align-items: center;
-    gap: 0.95rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid rgba(22, 33, 27, 0.1);
-}
-
-.comp-avatar-badge {
-    width: 3.1rem;
-    height: 3.1rem;
-    border-radius: 1rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: #fff;
-    background: linear-gradient(135deg, #1f5c3e, #143d29);
-    flex-shrink: 0;
-}
-
-    .comp-avatar-badge.navy {
-        background: linear-gradient(135deg, #1e3a8a, #172554);
-    }
-
-    .comp-avatar-badge.bronze {
-        background: linear-gradient(135deg, #92400e, #78350f);
-    }
-
-.accepted-offer-metrics {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.85rem;
-    margin-top: 1.1rem;
-}
-
-.accepted-metric-box {
-    padding: 0.9rem 1.1rem;
-    border-radius: 1.1rem;
-    background: var(--cream);
-    border: 1px solid rgba(22, 33, 27, 0.1);
-}
-
-    .accepted-metric-box.highlight {
-        background: rgba(34, 139, 87, 0.1);
-        border-color: rgba(34, 139, 87, 0.35);
-    }
-
-    .accepted-metric-box span {
-        display: block;
-        font-size: 10.5px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-        color: rgba(22, 33, 27, 0.56);
-    }
-
-    .accepted-metric-box strong {
-        display: block;
-        margin-top: 0.25rem;
-        font-size: 1.25rem;
-        font-weight: 700;
-        color: var(--forest);
-    }
-
-.accepted-scope-box {
-    margin-top: 1rem;
-    padding: 1rem 1.15rem;
-    border-radius: 1.1rem;
-    background: var(--cream);
-    border: 1px solid rgba(22, 33, 27, 0.1);
-    font-size: 13.5px;
-    line-height: 1.55;
-    color: rgba(22, 33, 27, 0.82);
-}
-
-.accepted-pdf-box {
-    margin-top: 1rem;
-    padding: 1rem 1.15rem;
-    border-radius: 1.15rem;
-    background: linear-gradient(135deg, rgba(201, 162, 39, 0.14) 0%, rgba(31, 92, 62, 0.08) 100%);
-    border: 1.5px solid rgba(201, 162, 39, 0.45);
-}
-
-.accepted-pdf-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-}
-
-.accepted-pdf-info {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-}
-
-.pdf-icon-badge {
-    width: 2.6rem;
-    height: 2.6rem;
-    border-radius: 0.75rem;
-    background: #dc2626;
-    color: #fff;
-    font-size: 11px;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    letter-spacing: 0.04em;
-}
-
-.accepted-pdf-preview {
-    margin-top: 0.85rem;
-    padding: 0.9rem 1rem;
-    border-radius: 0.9rem;
-    background: var(--cream);
-    border: 1px dashed rgba(22, 33, 27, 0.2);
-    font-size: 12.5px;
-    color: rgba(22, 33, 27, 0.78);
-    display: none;
-}
-
-    .accepted-pdf-preview.open {
-        display: block;
-    }
-
-.accepted-contact-box {
-    margin-top: 1rem;
-    padding: 1rem 1.15rem;
-    border-radius: 1.1rem;
-    background: var(--cream);
-    border: 1px solid rgba(22, 33, 27, 0.1);
-    display: grid;
-    gap: 0.5rem;
-    font-size: 13px;
-}
-
-.accepted-contact-row {
-    display: flex;
-    justify-content: space-between;
-    gap: 0.75rem;
-}
-
-    .accepted-contact-row span {
-        color: rgba(22, 33, 27, 0.58);
-    }
-
-    .accepted-contact-row strong {
-        color: var(--forest);
-        font-weight: 600;
-        text-align: right;
-    }
-
-.confirm-icon-circle {
-    width: 3.6rem;
-    height: 3.6rem;
-    border-radius: 50%;
-    background: rgba(220, 38, 38, 0.12);
-    border: 1.5px solid rgba(220, 38, 38, 0.35);
-    color: #dc2626;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 1rem;
-    font-size: 1.4rem;
-}
-
-.confirm-modal-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.75rem;
-    margin-top: 1.5rem;
-}
-
-.btn-danger-solid {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.45rem;
-    padding: 0.75rem 1.2rem;
-    border-radius: 0.9rem;
-    background: #dc2626;
-    color: #fff;
-    font-size: 13.5px;
-    font-weight: 700;
-    border: none;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-    .btn-danger-solid:hover {
-        background: #b91c1c;
-        transform: translateY(-1px);
-    }
-
-@media (min-width: 640px) {
-    .requests-frame-card {
-        padding: 2.75rem 2.5rem;
-    }
-
-    .sub-req-metrics {
-        grid-template-columns: repeat(3, 1fr);
-    }
-}
-
-.req-toast {
-    background: red !important;
-}
-
-.request-success-alert {
-    color: #198754;
-    background-color: #eaf7ee;
-    border: 1px solid #b7e4c7;
-    padding: 15px 20px;
-    border-radius: 10px;
-    margin-bottom: 20px;
-}
-
-.sub-req-actions {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    gap: 15px;
-}
-
-.cancel-request-form {
-    margin-left: auto;
-    display: flex;
-    align-items: center;
-}
-
-.cancel-request-btn {
-    color: #dc3545 !important;
-    border-color: #dc3545 !important;
-    background: transparent !important;
-    cursor: pointer;
-    white-space: nowrap;
-}
-
-    .cancel-request-btn:hover {
-        background: #dc3545 !important;
-        color: white !important;
-    }
-
-
-.history-card-actions {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    margin-top: 18px;
-    width: 100%;
-}
-
-.history-delete-btn {
-    padding: 9px 22px;
-    border: 1px solid #dc3545;
-    border-radius: 30px;
-    background: transparent;
-    color: #dc3545;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: 0.2s ease;
-}
-
-    .history-delete-btn:hover {
-        background: #dc3545;
-        color: white;
-    }
-
-
-
-#home-orders.orders-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
-}
-
-@media (max-width: 900px) {
-    #home-orders.orders-grid {
-        grid-template-columns: 1fr;
-    }
-}
-/* Service colors shared with the company request cards */
-.req-wrapper .submitted-req-card.service-installation { --request-accent: #1f6b4e; }
-.req-wrapper .submitted-req-card.service-maintenance { --request-accent: #b8923a; }
-.req-wrapper .submitted-req-card.service-cleaning { --request-accent: #173f78; }
-.req-wrapper .submitted-req-card.service-other { --request-accent: #7d4a58; }
-.req-wrapper .submitted-req-card.service-default { --request-accent: #65756e; }
-
-.req-wrapper .submitted-req-card {
-    border: 1px solid #dedbd2;
-    border-left: 6px solid var(--request-accent, #65756e);
-    border-radius: 1.75rem;
-    background: #f9f9f9;
-    box-shadow: none;
-    transition: transform .22s ease, box-shadow .22s ease;
-}
-.req-wrapper .submitted-req-card .sub-req-icon {
-    border-radius: 14px;
-    background: color-mix(in srgb, var(--request-accent, #65756e) 10%, #f4f0e5);
-    border: 1px solid color-mix(in srgb, var(--request-accent, #65756e) 28%, #ddd8cc);
-    color: var(--request-accent, #65756e);
-}
-.req-wrapper .submitted-req-card .sub-req-icon .icon {
-    color: var(--request-accent, #65756e);
-}
-
-.customer-home-request.service-installation { --request-accent: #1f6b4e; }
-.customer-home-request.service-maintenance { --request-accent: #b8923a; }
-.customer-home-request.service-cleaning { --request-accent: #173f78; }
-.customer-home-request.service-other { --request-accent: #7d4a58; }
-.customer-home-request.service-default { --request-accent: #65756e; }
-.submitted-req-card.customer-home-request,
-.submitted-req-card.customer-home-request:hover {
-    border-left: 6px solid var(--request-accent, #65756e);
-}
-.customer-home-request .sub-req-icon {
-    border-radius: 14px;
-    background: color-mix(in srgb, var(--request-accent, #65756e) 10%, #f4f0e5);
-    border: 1px solid color-mix(in srgb, var(--request-accent, #65756e) 28%, #ddd8cc);
-    color: var(--request-accent, #65756e);
-}
-@media (hover: hover) {
-    .req-wrapper .submitted-req-card:hover {
-        transform: translateY(-4px);
-        border-color: #d1cfc4;
-        border-left-color: var(--request-accent, #65756e);
-        box-shadow: 0 12px 25px rgba(28, 48, 36, .14);
-    }
-}
-@media (prefers-reduced-motion: reduce) {
-    .req-wrapper .submitted-req-card { transition: none; }
-    .req-wrapper .submitted-req-card:hover { transform: none; }
-}
-
-
-/* =====================================================
-   MY REQUESTS - CUSTOMER SIDEBAR LAYOUT
-   Layout improvements only — original colors preserved
+   1. PAGE LAYOUT
    ===================================================== */
 
 .req-wrapper {
@@ -910,6 +16,7 @@
 }
 
     .req-wrapper .requests-main {
+        flex: 1;
         width: 100%;
         min-width: 0;
         padding: 32px 28px 48px;
@@ -922,7 +29,6 @@
             padding: 0;
         }
 
-    /* Remove the large outer frame */
     .req-wrapper .requests-frame-card {
         width: 100%;
         max-width: none !important;
@@ -934,23 +40,71 @@
         box-shadow: none;
     }
 
-    /* Page header */
+
+    /* =====================================================
+   2. PAGE HEADER
+   ===================================================== */
+
     .req-wrapper .requests-header {
         padding-bottom: 20px;
+        border-bottom: 1px solid rgba(22, 33, 27, 0.1);
     }
 
         .req-wrapper .requests-header h1 {
             margin: 0;
             font-size: clamp(26px, 3vw, 36px);
+            font-weight: 600;
             line-height: 1.25;
+            letter-spacing: -0.02em;
+            color: var(--forest);
         }
 
         .req-wrapper .requests-header p {
             margin: 8px 0 0;
+            font-size: 14.5px;
             line-height: 1.6;
+            color: rgba(22, 33, 27, 0.64);
         }
 
-    /* Filter bar */
+
+    /* =====================================================
+   3. REQUEST SUMMARY
+   ===================================================== */
+
+    .req-wrapper .requests-summary {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin: 24px 0;
+    }
+
+    .req-wrapper .request-summary-item {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 20px;
+        background: var(--cream-2);
+        border: 1px solid rgba(12, 36, 26, 0.12);
+        border-radius: 18px;
+    }
+
+        .req-wrapper .request-summary-item span {
+            font-size: 13px;
+            color: rgba(22, 33, 27, 0.65);
+        }
+
+        .req-wrapper .request-summary-item strong {
+            font-family: Lexend, Inter, sans-serif;
+            font-size: 30px;
+            font-weight: 600;
+            color: var(--forest);
+        }
+
+
+    /* =====================================================
+   4. FILTER TABS
+   ===================================================== */
+
     .req-wrapper .requests-filter-bar {
         display: flex;
         align-items: center;
@@ -962,128 +116,556 @@
 
     .req-wrapper .requests-tabs {
         display: flex;
-        flex-wrap: wrap;
         align-items: center;
+        flex-wrap: wrap;
         gap: 10px;
     }
 
-    .req-wrapper .req-filter-tab,
-    .req-wrapper .archive-history-btn {
+    .req-wrapper .req-filter-tab {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         min-height: 42px;
         padding: 10px 16px;
+        border: 1px solid rgba(22, 33, 27, 0.15);
+        border-radius: 0.85rem;
+        background: var(--cream);
+        color: var(--forest);
+        font-size: 13px;
+        font-weight: 600;
         text-decoration: none;
+        cursor: pointer;
+        transition: all 0.25s ease;
     }
 
-    /* Requests list */
+        .req-wrapper .req-filter-tab:hover {
+            border-color: var(--gold);
+            background: rgba(201, 162, 39, 0.12);
+        }
+
+        .req-wrapper .req-filter-tab.active {
+            background: var(--forest);
+            border-color: var(--forest);
+            color: var(--gold-2);
+            box-shadow: 0 10px 20px -10px rgba(12, 36, 26, 0.45);
+        }
+
+
+    /* History & Archives Link */
+
+    .req-wrapper .archive-history-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        min-height: 42px;
+        padding: 10px 16px;
+        border-radius: 0.75rem;
+        font-size: 13px;
+        font-weight: 600;
+        color: rgba(22, 33, 27, 0.62);
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.25s ease;
+    }
+
+        .req-wrapper .archive-history-btn:hover {
+            color: var(--forest);
+            background: rgba(201, 162, 39, 0.14);
+        }
+
+
+    /* =====================================================
+   5. REQUESTS LIST
+   ===================================================== */
+
     .req-wrapper .submitted-requests-list {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
         gap: 20px;
     }
 
-    /* Request card */
+
+    /* =====================================================
+   6. SERVICE COLORS
+   ===================================================== */
+
+    .req-wrapper .service-installation {
+        --request-accent: #1f6b4e;
+    }
+
+    .req-wrapper .service-maintenance {
+        --request-accent: #b8923a;
+    }
+
+    .req-wrapper .service-cleaning {
+        --request-accent: #173f78;
+    }
+
+    .req-wrapper .service-other {
+        --request-accent: #7d4a58;
+    }
+
+    .req-wrapper .service-default {
+        --request-accent: #65756e;
+    }
+
+
+    /* =====================================================
+   7. REQUEST CARD
+   ===================================================== */
+
     .req-wrapper .submitted-req-card {
         min-width: 0;
         padding: 24px;
+        border: 1px solid #dedbd2;
+        border-left: 6px solid var(--request-accent, #65756e);
         border-radius: 20px;
+        background: #f9f9f9;
+        box-shadow: none;
+        transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
     }
 
-    /* Card header */
-    .req-wrapper .sub-req-top {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 14px;
+@media (hover: hover) {
+    .req-wrapper .submitted-req-card:hover {
+        transform: translateY(-4px);
+        border-color: #d1cfc4;
+        border-left-color: var(--request-accent, #65756e);
+        box-shadow: 0 12px 25px rgba(28, 48, 36, 0.14);
+    }
+}
+
+
+/* =====================================================
+   8. CARD HEADER
+   ===================================================== */
+
+.req-wrapper .sub-req-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.req-wrapper .sub-req-title-group {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    gap: 14px;
+}
+
+.req-wrapper .sub-req-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: color-mix( in srgb, var(--request-accent, #65756e) 10%, #f4f0e5 );
+    border: 1px solid color-mix( in srgb, var(--request-accent, #65756e) 28%, #ddd8cc );
+    color: var(--request-accent, #65756e);
+}
+
+    .req-wrapper .sub-req-icon .icon {
+        width: 1.25rem;
+        height: 1.25rem;
+        color: var(--request-accent, #65756e);
     }
 
-    .req-wrapper .sub-req-title-group {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        flex: 1;
-        min-width: 0;
+.req-wrapper .sub-req-title-group h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--forest);
+    overflow-wrap: anywhere;
+    cursor: default;
+}
+
+.req-wrapper .sub-req-meta {
+    margin-top: 4px;
+    font-size: 13px;
+    color: rgba(22, 33, 27, 0.58);
+}
+
+
+/* =====================================================
+   9. STATUS BADGES
+   ===================================================== */
+
+.req-wrapper .sub-req-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.38rem 0.95rem;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+    .req-wrapper .sub-req-badge.offers-ready {
+        background: rgba(34, 139, 87, 0.14);
+        border: 1px solid rgba(34, 139, 87, 0.38);
+        color: #14532d;
     }
 
-        .req-wrapper .sub-req-title-group h2 {
-            margin: 0;
-            font-size: 20px;
-            line-height: 1.4;
-            overflow-wrap: anywhere;
-            cursor: default;
-        }
-
-    .req-wrapper .sub-req-icon {
-        width: 52px;
-        height: 52px;
-        flex-shrink: 0;
+    .req-wrapper .sub-req-badge.in-execution {
+        background: rgba(201, 162, 39, 0.2);
+        border: 1px solid rgba(201, 162, 39, 0.5);
+        color: var(--forest);
     }
 
-    /* Request information */
-    .req-wrapper .sub-req-metrics {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 16px;
-        margin-top: 20px;
-        padding: 18px 20px;
+
+/* =====================================================
+   10. REQUEST METRICS
+   ===================================================== */
+
+.req-wrapper .sub-req-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+    padding: 18px 20px;
+    border-radius: 1.2rem;
+    background: var(--cream-2);
+    border: 1px solid rgba(22, 33, 27, 0.08);
+}
+
+.req-wrapper .metric-item {
+    min-width: 0;
+}
+
+    .req-wrapper .metric-item span {
+        display: block;
+        font-family: Lexend, Inter, system-ui, sans-serif;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: rgba(22, 33, 27, 0.52);
     }
 
-    .req-wrapper .metric-item {
-        min-width: 0;
+    .req-wrapper .metric-item strong {
+        display: block;
+        margin-top: 0.25rem;
+        font-size: 15.5px;
+        font-weight: 700;
+        line-height: 1.5;
+        color: var(--forest);
+        overflow-wrap: anywhere;
     }
 
-        .req-wrapper .metric-item strong {
-            overflow-wrap: anywhere;
-            line-height: 1.5;
-        }
 
-    /* Status information */
-    .req-wrapper .sub-req-status-box {
-        margin-top: 16px;
-        padding: 14px 18px;
+/* =====================================================
+   11. STATUS INFORMATION
+   ===================================================== */
+
+.req-wrapper .sub-req-status-box {
+    margin-top: 16px;
+    padding: 14px 18px;
+    border-radius: 1.1rem;
+    background: rgba(12, 36, 26, 0.035);
+    border: 1px solid rgba(22, 33, 27, 0.08);
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: rgba(22, 33, 27, 0.8);
+}
+
+    .req-wrapper .sub-req-status-box .rec-highlight {
+        margin-top: 0.35rem;
+        font-weight: 600;
+        color: #14532d;
+    }
+
+
+/* =====================================================
+   12. CARD ACTIONS
+   ===================================================== */
+
+.req-wrapper .sub-req-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 12px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(22, 33, 27, 0.08);
+}
+
+.req-wrapper .sub-req-btn-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+
+/* Shared Button Layout */
+
+.req-wrapper .btn-compare-offers,
+.req-wrapper .btn-track-work,
+.req-wrapper .btn-req-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 10px 18px;
+    border-radius: 0.9rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+
+/* View Offers */
+
+.req-wrapper .btn-compare-offers {
+    background: linear-gradient( 135deg, #e3c766 0%, #c9a227 55%, #b58d18 100% );
+    color: var(--forest);
+    font-size: 13.5px;
+    font-weight: 700;
+    box-shadow: 0 12px 24px -10px rgba(201, 162, 39, 0.55);
+}
+
+    .req-wrapper .btn-compare-offers:hover {
+        background: linear-gradient( 135deg, #ebd37d 0%, #d4af37 100% );
+        transform: translateY(-2px);
+    }
+
+
+/* View Tracking */
+
+.req-wrapper .btn-track-work {
+    background: linear-gradient( 135deg, #1f5c3e 0%, #143d29 100% );
+    color: var(--cream);
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+    .req-wrapper .btn-track-work:hover {
+        background: linear-gradient( 135deg, #28704c 0%, #1b4d35 100% );
+        transform: translateY(-2px);
+    }
+
+
+/* View Details */
+
+.req-wrapper .btn-req-outline {
+    background: var(--cream-2);
+    border: 1px solid rgba(22, 33, 27, 0.18);
+    color: var(--forest);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+    .req-wrapper .btn-req-outline:hover {
+        border-color: var(--gold);
+        background: rgba(201, 162, 39, 0.14);
+    }
+
+
+/* Cancel Request */
+
+.req-wrapper .cancel-request-form {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+}
+
+.req-wrapper .cancel-request-btn {
+    min-height: 42px;
+    padding: 10px 16px;
+    color: #dc3545 !important;
+    border-color: #dc3545 !important;
+    background: transparent !important;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+    .req-wrapper .cancel-request-btn:hover {
+        background: #dc3545 !important;
+        color: white !important;
+    }
+
+
+/* =====================================================
+   13. REQUEST DETAILS DIALOG
+   ===================================================== */
+
+.request-details-dialog {
+    width: min(620px, calc(100% - 32px));
+    max-height: 90vh;
+    padding: 0;
+    border: 1px solid rgba(201, 162, 39, 0.45);
+    border-radius: 24px;
+    background: var(--cream-2);
+    color: var(--forest);
+    overflow-y: auto;
+    box-shadow: 0 24px 60px rgba(12, 36, 26, 0.25);
+}
+
+    .request-details-dialog::backdrop {
+        background: rgba(12, 36, 26, 0.65);
+        backdrop-filter: blur(4px);
+    }
+
+.request-details-modal {
+    padding: 26px;
+}
+
+
+/* Dialog Header */
+
+.request-details-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(12, 36, 26, 0.12);
+}
+
+    .request-details-header h2 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 600;
+        color: var(--forest);
+    }
+
+
+/* Close Button */
+
+.req-modal-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    border: 1px solid rgba(22, 33, 27, 0.14);
+    background: var(--cream);
+    color: var(--forest);
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+    .req-modal-close:hover {
+        border-color: var(--gold);
+        background: rgba(201, 162, 39, 0.16);
+    }
+
+
+/* Dialog Information Grid */
+
+.request-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.request-details-item {
+    min-width: 0;
+    padding: 14px 16px;
+    border: 1px solid rgba(12, 36, 26, 0.1);
+    border-radius: 14px;
+    background: var(--cream);
+}
+
+    .request-details-item span,
+    .request-details-description span {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 12px;
+        color: rgba(22, 33, 27, 0.65);
+    }
+
+    .request-details-item strong {
+        display: block;
+        font-size: 14px;
+        color: var(--forest);
+        overflow-wrap: anywhere;
+    }
+
+
+/* Request Description */
+
+.request-details-description {
+    margin-top: 16px;
+    padding: 16px;
+    border: 1px solid rgba(12, 36, 26, 0.1);
+    border-radius: 14px;
+    background: var(--cream);
+}
+
+    .request-details-description p {
+        margin: 0;
+        font-size: 14px;
         line-height: 1.6;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
     }
 
-    /* Card actions */
-    .req-wrapper .sub-req-actions {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 12px;
-        margin-top: 20px;
-        padding-top: 16px;
+
+/* Request Attachment */
+
+.request-details-attachment {
+    margin-top: 18px;
+}
+
+    .request-details-attachment img {
+        display: block;
+        width: 100%;
+        max-height: 260px;
+        object-fit: contain;
+        border-radius: 14px;
+        margin-top: 10px;
     }
 
-    .req-wrapper .sub-req-btn-group {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 10px;
-    }
 
-    .req-wrapper .btn-compare-offers,
-    .req-wrapper .btn-track-work,
-    .req-wrapper .btn-req-outline {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        min-height: 42px;
-        padding: 10px 18px;
-        text-decoration: none;
-    }
+/* Dialog Footer */
 
-    .req-wrapper .cancel-request-form {
-        margin-left: auto;
-    }
+.request-details-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+}
 
-    .req-wrapper .cancel-request-btn {
-        min-height: 42px;
-        padding: 10px 16px;
-    }
 
-/* Responsive */
+/* =====================================================
+   14. ALERTS & FOOTNOTE
+   ===================================================== */
+
+.request-success-alert {
+    margin-bottom: 20px;
+    padding: 15px 20px;
+    color: #198754;
+    background: #eaf7ee;
+    border: 1px solid #b7e4c7;
+    border-radius: 10px;
+}
+
+.requests-footnote {
+    margin-top: 1.75rem;
+    text-align: center;
+    font-size: 13px;
+    color: rgba(22, 33, 27, 0.58);
+}
+
+
+/* =====================================================
+   15. RESPONSIVE - TABLET
+   ===================================================== */
+
 @media (max-width: 1100px) {
     .req-wrapper .requests-main {
         padding: 24px 20px 40px;
@@ -1094,9 +676,19 @@
     }
 }
 
+
+/* =====================================================
+   16. RESPONSIVE - MOBILE
+   ===================================================== */
+
 @media (max-width: 640px) {
     .req-wrapper .requests-main {
         padding: 20px 14px 32px;
+    }
+
+    .req-wrapper .requests-summary {
+        grid-template-columns: 1fr;
+        gap: 10px;
     }
 
     .req-wrapper .submitted-req-card {
@@ -1135,15 +727,415 @@
         padding: 9px 12px;
         font-size: 12px;
     }
+
+    .request-details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .request-details-modal {
+        padding: 18px;
+    }
 }
+
+
+/* =====================================================
+   17. REDUCED MOTION
+   ===================================================== */
 
 @media (prefers-reduced-motion: reduce) {
     .req-wrapper .submitted-req-card,
-    .req-wrapper .req-filter-tab {
+    .req-wrapper .req-filter-tab,
+    .req-wrapper .btn-compare-offers,
+    .req-wrapper .btn-track-work,
+    .req-wrapper .btn-req-outline {
         transition: none;
     }
 
-        .req-wrapper .submitted-req-card:hover {
+        .req-wrapper .submitted-req-card:hover,
+        .req-wrapper .btn-compare-offers:hover,
+        .req-wrapper .btn-track-work:hover {
             transform: none;
         }
+}
+
+
+/* =========================================
+   COMPACT REQUESTS LIST
+   ========================================= */
+
+.submitted-requests-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* Request Card */
+.submitted-req-card[data-category] {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px 22px;
+}
+
+/* First Row */
+.submitted-req-card .sub-req-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+/* Service Icon & Information */
+.submitted-req-card .sub-req-title-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.submitted-req-card .sub-req-icon {
+    flex-shrink: 0;
+}
+
+.sub-req-info {
+    min-width: 0;
+}
+
+    .sub-req-info h2 {
+        margin: 0 0 5px;
+    }
+
+    .sub-req-info .sub-req-meta {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin: 0;
+    }
+
+/* Status */
+.submitted-req-card .sub-req-badge {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+/* Second Row */
+.submitted-req-card[data-category] .sub-req-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0;
+    padding-top: 12px;
+    border-top: 1px solid rgba(18, 53, 36, 0.12);
+}
+
+/* Offers Count & Company */
+.sub-req-extra-info {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.sub-req-offers-count,
+.sub-req-company {
+    font-family: "Inter", sans-serif;
+    font-size: 0.875rem;
+    color: var(--forest-2);
+}
+
+/* Action Buttons */
+.submitted-req-card .sub-req-btn-group {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.submitted-req-card .cancel-request-form {
+    margin: 0;
+}
+
+/* Pending Status */
+.sub-req-badge.is-pending {
+    background: #f1f3f1;
+    color: #59665d;
+    border: 1px solid #dce3dd;
+}
+
+/* Filter Empty State */
+#noFilteredRequests[hidden] {
+    display: none !important;
+}
+
+/* Responsive Layout */
+@media (max-width: 768px) {
+
+    .submitted-req-card[data-category] {
+        padding: 16px;
+    }
+
+    .submitted-req-card .sub-req-top {
+        flex-wrap: wrap;
+        align-items: flex-start;
+    }
+
+    .submitted-req-card[data-category] .sub-req-actions {
+        align-items: flex-start;
+    }
+
+    .submitted-req-card .sub-req-btn-group {
+        margin-left: 0;
+        justify-content: flex-start;
+    }
+}
+
+
+
+/* Customer Home - Active Requests */
+
+#active-orders.req-wrapper {
+    width: 100%;
+    min-width: 0;
+}
+
+#active-orders .home-active-requests {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    margin-top: 24px;
+}
+
+#active-orders .submitted-req-card {
+    min-width: 0;
+}
+
+#active-orders .pending-request {
+    background: rgba(139, 145, 140, 0.12);
+    border: 1px solid rgba(139, 145, 140, 0.35);
+    color: #53635a;
+}
+
+#active-orders .sub-req-actions {
+    justify-content: flex-start;
+}
+
+#active-orders .sub-req-btn-group a {
+    text-decoration: none;
+}
+
+@media (max-width: 640px) {
+
+    #active-orders .sub-req-btn-group {
+        width: 100%;
+    }
+
+        #active-orders .sub-req-btn-group a {
+            flex: 1;
+        }
+}
+
+
+#home-orders {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 20px;
+    align-items: stretch;
+    width: 100%;
+}
+
+    #home-orders > .submitted-req-card {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        margin: 0 !important;
+    }
+
+    #home-orders > .customer-empty-state {
+        grid-column: 1 / -1;
+    }
+
+@media (max-width: 768px) {
+    #home-orders {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+#active-orders.req-wrapper {
+    justify-content: flex-start !important;
+    height: auto !important;
+    min-height: 0 !important;
+}
+
+    #active-orders.req-wrapper > .head-row {
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+
+    #active-orders.req-wrapper > #home-orders {
+        margin-top: 40px !important;
+        padding-top: 0 !important;
+    }
+
+/* ==================================================
+   CUSTOMER HOME - MARKETPLACE LISTINGS CARDS ONLY
+   ================================================== */
+
+.client-market-track-home {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    width: 100%;
+    margin-top: 20px;
+}
+
+/* Card */
+
+.client-market-card-home {
+    display: block;
+    min-width: 0;
+    background: #ffffff;
+    border: 1px solid #e1e7df;
+    border-radius: 28px;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 4px 14px rgba(18, 53, 36, 0.06);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+    .client-market-card-home:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 24px rgba(18, 53, 36, 0.14);
+        text-decoration: none;
+        color: inherit;
+    }
+
+/* Image */
+
+.client-market-image-wrapper-home {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background: #f1f3ed;
+}
+
+.client-market-image-home {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+}
+
+.client-market-card-home:hover .client-market-image-home {
+    transform: scale(1.06);
+}
+
+.client-market-placeholder-home {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #879b88;
+    font-size: 36px;
+}
+
+/* Price */
+
+.client-market-price-home {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    background: #123524;
+    color: #e9c77b;
+    padding: 8px 15px;
+    border-radius: 50px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    z-index: 1;
+}
+
+/* Card Information */
+
+.client-market-info-home {
+    padding: 16px 18px 18px;
+}
+
+.client-market-title-home {
+    font-family: 'Lexend', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #123524;
+    margin: 0 0 10px;
+}
+
+/* Condition and Location */
+
+.client-market-meta-home {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.client-market-condition-home {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #e8f0e6;
+    color: #1b4332;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.client-market-location-home {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    color: #647569;
+}
+
+    .client-market-location-home i {
+        color: #b58b42;
+        font-size: 15px;
+    }
+
+/* Tablet */
+
+@media (max-width: 1100px) {
+    .client-market-track-home {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 576px) {
+    .client-market-track-home {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+}
+
+/* CUSTOMER HOME - REQUESTS SECTION SPACING */
+.customer-home-requests {
+    margin-bottom: 10px !important;
 }

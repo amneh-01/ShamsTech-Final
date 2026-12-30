@@ -4,90 +4,190 @@
 }
 
 @section Styles {
-    <link rel="stylesheet" href="~/css/ai_diagnosis.css" asp-append-version="true" />
+    <link rel="stylesheet"
+          href="~/css/ai_diagnosis.css"
+          asp-append-version="true" />
 }
 
-
-
-
 <div class="req-wrapper">
+    <main class="req-main">
+        <div class="container">
+            <div class="req-card">
 
+                <span class="req-top-line"></span>
 
+                <div class="req-head">
+                    <div class="req-head-badge display">
+                        <svg class="icon">
+                            <use href="#i-cpu"></use>
+                        </svg>
+                        <span>AI Diagnostic Service</span>
+                    </div>
 
+                    <h1 class="display">
+                        AI <em class="gold-text">Fault Diagnosis</em>
+                    </h1>
 
-<main class="req-main">
-<div class="container">
-<div class="req-card">
-<span class="req-top-line"></span>
-<div class="req-head">
-<div class="req-head-badge display">
-<svg class="icon"><use href="#i-cpu"></use></svg>
-<span>AI Diagnostic Service</span>
+                    <p>
+                        Upload a clear photo of your inverter device
+                        to analyze the fault and request maintenance.
+                    </p>
+                </div>
+
+                <div class="req-form">
+
+                    @Html.AntiForgeryToken()
+
+                    <div class="req-field">
+
+                        <div class="ai-photo-preview-wrap"
+                             id="ai-photo-preview-wrap"
+                             style="display:none;">
+
+                            <div class="ai-photo-thumb-card">
+
+                                <img alt="Inverter Photo"
+                                     class="ai-photo-thumb-img"
+                                     id="ai-photo-thumb-img"
+                                     src="" />
+
+                                <button aria-label="Remove Photo"
+                                        class="ai-photo-remove-btn"
+                                        id="ai-photo-remove-btn"
+                                        title="Remove Photo"
+                                        type="button">
+                                    ✕
+                                </button>
+
+                            </div>
+
+                            <div class="ai-photo-details">
+
+                                <div class="ai-photo-name-row">
+
+                                    <span class="ai-photo-filename display"
+                                          id="ai-photo-filename">
+                                        Inverter_Photo.jpg
+                                    </span>
+
+                                    <span class="ai-single-badge display">
+                                        1 Photo Max (AI Diagnosis)
+                                    </span>
+
+                                </div>
+
+                                <span class="ai-photo-status">
+                                    ✓ Image ready for AI diagnosis.
+                                    Click ✕ to remove or change.
+                                </span>
+
+                            </div>
+                        </div>
+
+                        <label class="sanad-upload-box"
+                               id="ai-upload-box">
+
+                            <input accept=".jpg,.jpeg,.png"
+                                   id="ai-photo-input"
+                                   name="inverterPhoto"
+                                   style="display:none"
+                                   type="file" />
+
+                            <span class="sanad-cam-circle">
+                                <svg class="icon">
+                                    <use href="#i-camera"></use>
+                                </svg>
+                            </span>
+
+                            <span class="sanad-upload-title display"
+                                  id="ai-upload-title">
+                                Drag and drop image here, or click to choose from your device
+                            </span>
+
+                            <span class="sanad-upload-sub"
+                                  id="ai-upload-sub">
+                                Supports JPG, PNG (Single photo only for AI diagnosis)
+                            </span>
+
+                        </label>
+
+                        <p class="req-error"
+                           id="ai-photo-error"
+                           style="display:none;">
+                            Please add a photo of the inverter first.
+                        </p>
+
+                    </div>
+
+                    <!-- AI Diagnosis Result -->
+                    <section class="ai-result-card"
+                             id="analysis-result"
+                             style="display:none;">
+
+                        <div class="ai-result-header display">
+                            <span>AI Diagnosis Result</span>
+                            <span class="ai-status-dot"></span>
+                        </div>
+
+                        <div class="ai-result-body">
+
+                            <h3 class="ai-issue-title display">
+                                Inverter Information
+                            </h3>
+
+                            <div class="ai-block">
+                                <p id="ai-brand"></p>
+                                <p id="ai-model"></p>
+                                <p id="ai-error-code"></p>
+                            </div>
+
+                            <div class="ai-block">
+
+                                <h4>Diagnosis</h4>
+
+                                <p id="ai-diagnosis-text"
+                                   style="white-space:pre-wrap;"></p>
+
+                            </div>
+
+                            <p class="ai-note">
+                                This is an automatic estimate from the photo.
+                                A certified technician confirms the final
+                                diagnosis on site.
+                            </p>
+
+                        </div>
+
+                    </section>
+
+                    <!-- Single Dynamic Button: Below the Result -->
+                    <button id="start-ai-btn"
+                            class="ai-diagnosis-btn"
+                            type="button">
+                        <span id="ai-btn-text">AI Diagnosis</span>
+
+                        <svg class="icon">
+                            <use href="#i-arrow-up-right"></use>
+                        </svg>
+                    </button>
+
+                </div>
+
+            </div>
+        </div>
+    </main>
 </div>
-<h1 class="display">AI <em class="gold-text">Fault Diagnosis</em></h1>
-
-<p>Snap or upload a photo of your inverter (screen or unit) and get the likely cause of the fault with the right service to request</p>
-</div>
-<div class="req-form">
-
-<div class="req-field">
-
-<div class="ai-photo-preview-wrap" id="ai-photo-preview-wrap" style="display:none;">
-<div class="ai-photo-thumb-card">
-<img alt="Solar Panel Inspection" class="ai-photo-thumb-img" id="ai-photo-thumb-img" src=""/>
-<button aria-label="Remove Photo" class="ai-photo-remove-btn" id="ai-photo-remove-btn" title="Remove Photo" type="button">✕</button>
-</div>
-<div class="ai-photo-details">
-<div class="ai-photo-name-row">
-<span class="ai-photo-filename display" id="ai-photo-filename">Panel_Inspection.jpg</span>
-<span class="ai-single-badge display">1 Photo Max (AI Diagnosis)</span>
-</div>
-<span class="ai-photo-status">✓ Image ready for thermal &amp; defect analysis. Click ✕ to remove or change.</span>
-</div>
-</div>
-<label class="sanad-upload-box" id="ai-upload-box">
-<input accept=".jpg,.jpeg,.png,image/*" id="ai-photo-input" style="display:none" type="file"/>
-<span class="sanad-cam-circle">
-<svg class="icon"><use href="#i-camera"></use></svg>
-</span>
-<span class="sanad-upload-title display" id="ai-upload-title">Drag and drop image here, or click to choose from your device</span>
-<span class="sanad-upload-sub" id="ai-upload-sub">Supports JPG, PNG (Single photo only for AI diagnosis)</span>
-</label>
-
-<p class="req-error" id="ai-photo-error" style="display:none">Please add a photo of the inverter first.</p>
-</div>
-
-<button class="btn btn-dark req-submit-btn display" id="start-ai-btn" type="button">
-<span class="btn-label">
-<span id="ai-btn-text-1">Start AI Image Analysis</span>
-<span aria-hidden="true" id="ai-btn-text-2">Start AI Image Analysis</span>
-</span>
-<svg class="icon"><use href="#i-arrow-up-right"></use></svg>
-</button>
-</div>
-
-<section class="ai-result-card" id="analysis-result" style="display:none">
-<div class="ai-result-header display">
-
-<span>AI Diagnosis Result</span>
-<span class="ai-status-dot"></span>
-</div>
-<div class="ai-result-body">
-
-<div class="ai-top"><span class="ai-sev" id="ai-sev"></span><span class="ai-conf" id="ai-conf"></span></div>
-<h3 class="ai-issue-title display" id="ai-issue"></h3>
-<div class="ai-block"><h4>Likely cause</h4><p id="ai-cause"></p></div>
-<div class="ai-block"><h4>What to do now</h4><ul id="ai-steps"></ul></div>
-<div class="ai-suggest" id="ai-suggest"></div>
-<p class="ai-note">This is an automatic estimate from the photo. A certified technician confirms the final diagnosis on site.</p>
-</div>
-</section>
-</div>
-</div>
-</main>
 
 
 
-</div>
 
+@section Scripts {
+
+    <script src="~/js/maintenance-draft.js"
+            asp-append-version="true"></script>
+
+    <script src="~/js/ai_diagnosis.js"
+            asp-append-version="true"></script>
+
+}
 

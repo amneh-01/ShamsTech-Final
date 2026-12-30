@@ -1,0 +1,35 @@
+@model ShamsTech.Models.CompanyEvaluation
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Evaluation Details";
+}
+
+<header class="admin-topbar">
+    <div>
+        <p class="admin-eyebrow">Customer feedback</p>
+        <h1>Evaluation Details</h1>
+        <p>Full details of the submitted company evaluation.</p>
+    </div>
+    <a class="admin-btn admin-btn-primary" asp-action="EvaluationCompany">Back to evaluations</a>
+</header>
+
+<div class="admin-content">
+    <section class="admin-panel evaluation-detail-panel">
+        <div class="admin-panel-head">
+            <div>
+                <h2>@Model.Company.Company.CompanyName</h2>
+                <p>Request #@Model.RequestId · @Model.Request.RequestType.Name</p>
+            </div>
+            <strong class="evaluation-rating evaluation-rating-large">@Model.Rating / 5 ★</strong>
+        </div>
+        <div class="evaluation-detail-grid">
+            <div><span>Customer</span><strong>@Model.Customer.FullName</strong></div>
+            <div><span>Energy Company</span><strong>@Model.Company.Company.CompanyName</strong></div>
+            <div><span>Service Type</span><strong>@Model.Request.RequestType.Name</strong></div>
+            <div><span>Request Status</span><strong>@Model.Request.Status.Name</strong></div>
+            <div><span>Evaluation Date</span><strong>@Model.CreatedAt.ToString("dd MMM yyyy, hh:mm tt")</strong></div>
+            <div><span>Rating</span><strong>@Model.Rating out of 5 stars</strong></div>
+            <div class="evaluation-comment"><span>Customer Comment</span><p>@(string.IsNullOrWhiteSpace(Model.Comment) ? "No comment provided." : Model.Comment)</p></div>
+        </div>
+    </section>
+</div>

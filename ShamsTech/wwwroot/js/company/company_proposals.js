@@ -107,7 +107,16 @@
             });
 
             if (!response.ok) {
-                throw new Error("Tracking update failed");
+                const errorDetails = await response.text();
+
+                console.error("Tracking failed:", {
+                    status: response.status,
+                    message: errorDetails
+                });
+
+                throw new Error(
+                    `Tracking failed: ${response.status} - ${errorDetails}`
+                );
             }
 
             const html = await response.text();
@@ -119,11 +128,14 @@
                 dialog.id
             );
 
+            // If the completed offer disappeared from active proposals,
+            // refresh the page to show the updated lists.
             if (!updatedDialog) {
-                throw new Error("Updated tracking not found");
+                window.location.reload();
+                return;
             }
 
-            // Keep the same dialog open
+            // Keep the same dialog open for normal tracking updates.
             dialog.innerHTML = updatedDialog.innerHTML;
 
         } catch (error) {

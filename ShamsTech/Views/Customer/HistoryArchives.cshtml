@@ -49,6 +49,10 @@
 </button>
 </div>
 <div class="req-toast display" id="history-toast"></div>
+@if (TempData["HistorySuccess"] != null)
+{
+    <div data-customer-toast="success">@TempData["HistorySuccess"]</div>
+}
 <div id="panel-requests-history" role="tabpanel">
 <div class="requests-filter-bar" style="margin-top:0.5rem;">
 <div class="requests-tabs">

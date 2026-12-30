@@ -7,6 +7,7 @@ public class SubscriptionPayment
     public decimal Amount { get; set; }
     public int PaymentStatusId { get; set; } = 1;
     public DateTime? PaymentDate { get; set; }
+    public string? PayPalOrderId { get; set; }
     public CompanySubscription Subscription { get; set; } = null!;
     public PaymentStatus PaymentStatus { get; set; } = null!;
 }

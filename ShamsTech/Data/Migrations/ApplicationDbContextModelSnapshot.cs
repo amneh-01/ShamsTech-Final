@@ -191,7 +191,7 @@ namespace ShamsTech.Data.Migrations
 
                     b.HasIndex("RecommendServiceTypeId");
 
-                    b.ToTable("AIDiagnosticSessions");
+                    b.ToTable("AIDiagnosticSessions", (string)null);
                 });
 
             modelBuilder.Entity("ShamsTech.Models.ApplicationUser", b =>
@@ -309,7 +309,45 @@ namespace ShamsTech.Data.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("Companies");
+                    b.ToTable("Companies", (string)null);
+                });
+
+            modelBuilder.Entity("ShamsTech.Models.CompanyEvaluation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CustomerId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RequestId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyId");
+
+                    b.HasIndex("CustomerId");
+
+                    b.HasIndex("RequestId");
+
+                    b.ToTable("CompanyEvaluations", (string)null);
                 });
 
             modelBuilder.Entity("ShamsTech.Models.CompanySubscription", b =>
@@ -345,7 +383,7 @@ namespace ShamsTech.Data.Migrations
 
                     b.HasIndex("StatusId");
 
-                    b.ToTable("CompanySubscriptions", t =>
+                    b.ToTable("CompanySubscriptions", null, t =>
                         {
                             t.HasCheckConstraint("CK_CompanySubscriptions_Dates", "EndDate > StartDate");
                         });
@@ -385,7 +423,7 @@ namespace ShamsTech.Data.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("CustomerProfiles");
+                    b.ToTable("CustomerProfiles", (string)null);
                 });
 
             modelBuilder.Entity("ShamsTech.Models.EnergyCompanyProfile", b =>
@@ -395,7 +433,7 @@ namespace ShamsTech.Data.Migrations
 
                     b.HasKey("CompanyId");
 
-                    b.ToTable("EnergyCompanyProfiles");
+                    b.ToTable("EnergyCompanyProfiles", (string)null);
                 });
 
             modelBuilder.Entity("ShamsTech.Models.JobPost", b =>
@@ -446,7 +484,7 @@ namespace ShamsTech.Data.Migrations
 
                     b.HasIndex("JobTypeId");
 
-                    b.ToTable("JobPosts");
+                    b.ToTable("JobPosts", (string)null);
                 });
 
             modelBuilder.Entity("ShamsTech.Models.ListingPayment", b =>
@@ -480,7 +518,7 @@ namespace ShamsTech.Data.Migrations
 
                     b.HasIndex("PaymentStatusId");
 
-                    b.ToTable("ListingPayments");
+                    b.ToTable("ListingPayments", (string)null);
                 });
 
             modelBuilder.Entity("ShamsTech.Models.Lookups.CompanyStatus", b =>
@@ -497,7 +535,7 @@ namespace ShamsTech.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("CompanyStatuses");
+                    b.ToTable("CompanyStatuses", (string)null);
 
                     b.HasData(
                         new
@@ -531,7 +569,7 @@ namespace ShamsTech.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("ItemConditions");
+                    b.ToTable("ItemConditions", (string)null);
 
                     b.HasData(
                         new
@@ -565,7 +603,7 @@ namespace ShamsTech.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("JobTypes");
+                    b.ToTable("JobTypes", (string)null);
 
                     b.HasData(
                         new
@@ -599,7 +637,7 @@ namespace ShamsTech.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("ListingStatuses");
+                    b.ToTable("ListingStatuses", (string)null);
 
                     b.HasData(
                         new
@@ -643,7 +681,7 @@ namespace ShamsTech.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("OfferStatuses");
+                    b.ToTable("OfferStatuses", (string)null);
 
                     b.HasData(
                         new
@@ -682,7 +720,7 @@ namespace ShamsTech.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("PaymentStatuses");
+                    b.ToTable("PaymentStatuses", (string)null);
 
                     b.HasData(
                         new
@@ -716,7 +754,7 @@ namespace ShamsTech.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("RequestTypes");
+                    b.ToTable("RequestTypes", (string)null);
 
                     b.HasData(
                         new
@@ -755,7 +793,7 @@ namespace ShamsTech.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("ServiceRequestStatuses");
+                    b.ToTable("ServiceRequestStatuses", (string)null);
 
                     b.HasData(
                         new
@@ -804,7 +842,7 @@ namespace ShamsTech.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("SubscriptionStatuses");
+                    b.ToTable("SubscriptionStatuses", (string)null);
 
                     b.HasData(
                         new
@@ -843,7 +881,7 @@ namespace ShamsTech.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("TrackingStatuses");
+                    b.ToTable("TrackingStatuses", (string)null);
 
                     b.HasData(
                         new
@@ -861,6 +899,71 @@ namespace ShamsTech.Data.Migrations
                             Id = 3,
                             Name = "Completed"
                         });
+                });
+
+            modelBuilder.Entity("ShamsTech.Models.Notification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ActionUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETUTCDATE()");
+
+                    b.Property<string>("EventKey")
+                        .HasMaxLength(180)
+                        .HasColumnType("nvarchar(180)");
+
+                    b.Property<bool>("IsRead")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ReadAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("RelatedEntityId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RelatedEntityType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "EventKey")
+                        .IsUnique()
+                        .HasFilter("[EventKey] IS NOT NULL");
+
+                    b.HasIndex("UserId", "IsRead", "CreatedAt");
+
+                    b.ToTable("Notifications", (string)null);
                 });
 
             modelBuilder.Entity("ShamsTech.Models.RequestAttachment", b =>
@@ -923,7 +1026,7 @@ namespace ShamsTech.Data.Migrations
                     b.HasIndex("RequestId")
                         .IsUnique();
 
-                    b.ToTable("RequestAttachments");
+                    b.ToTable("RequestAttachments", (string)null);
                 });
 
             modelBuilder.Entity("ShamsTech.Models.ServiceOffer", b =>
@@ -978,7 +1081,7 @@ namespace ShamsTech.Data.Migrations
 
                     b.HasIndex("StatusId");
 
-                    b.ToTable("ServiceOffers");
+                    b.ToTable("ServiceOffers", (string)null);
                 });
 
             modelBuilder.Entity("ShamsTech.Models.ServiceRequest", b =>
@@ -1027,7 +1130,7 @@ namespace ShamsTech.Data.Migrations
 
                     b.HasIndex("StatusId");
 
-                    b.ToTable("ServiceRequests");
+                    b.ToTable("ServiceRequests", (string)null);
                 });
 
             modelBuilder.Entity("ShamsTech.Models.ServiceTracking", b =>
@@ -1052,6 +1155,9 @@ namespace ShamsTech.Data.Migrations
                     b.Property<int>("StepOrder")
                         .HasColumnType("int");
 
+                    b.Property<int?>("TrackingStepId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("UpdatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")
@@ -1061,10 +1167,46 @@ namespace ShamsTech.Data.Migrations
 
                     b.HasIndex("StatusId");
 
+                    b.HasIndex("TrackingStepId");
+
                     b.HasIndex("OfferId", "StepOrder")
                         .IsUnique();
 
-                    b.ToTable("ServiceTrackings");
+                    b.ToTable("ServiceTrackings", (string)null);
+                });
+
+            modelBuilder.Entity("ShamsTech.Models.ServiceTrackingHistory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("NewStatusId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("OldStatusId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ServiceTrackingId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedByUserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NewStatusId");
+
+                    b.HasIndex("ServiceTrackingId");
+
+                    b.HasIndex("UpdatedByUserId");
+
+                    b.ToTable("ServiceTrackingHistory", (string)null);
                 });
 
             modelBuilder.Entity("ShamsTech.Models.SubscriptionPayment", b =>
@@ -1077,6 +1219,9 @@ namespace ShamsTech.Data.Migrations
 
                     b.Property<decimal>("Amount")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("PayPalOrderId")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("PaymentDate")
                         .HasColumnType("datetime2");
@@ -1095,7 +1240,7 @@ namespace ShamsTech.Data.Migrations
 
                     b.HasIndex("SubscriptionId");
 
-                    b.ToTable("SubscriptionPayments");
+                    b.ToTable("SubscriptionPayments", (string)null);
                 });
 
             modelBuilder.Entity("ShamsTech.Models.SubscriptionPlan", b =>
@@ -1118,7 +1263,7 @@ namespace ShamsTech.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("SubscriptionPlans", t =>
+                    b.ToTable("SubscriptionPlans", null, t =>
                         {
                             t.HasCheckConstraint("CK_SubscriptionPlans_Values", "DurationMonths > 0 AND Price >= 0");
                         });
@@ -1131,7 +1276,7 @@ namespace ShamsTech.Data.Migrations
 
                     b.HasKey("CompanyId");
 
-                    b.ToTable("SupplierProfiles");
+                    b.ToTable("SupplierProfiles", (string)null);
                 });
 
             modelBuilder.Entity("ShamsTech.Models.TenderLink", b =>
@@ -1171,7 +1316,38 @@ namespace ShamsTech.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("TenderLinks");
+                    b.ToTable("TenderLinks", (string)null);
+                });
+
+            modelBuilder.Entity("ShamsTech.Models.TrackingStep", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("RequestTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("StepName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("StepOrder")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RequestTypeId");
+
+                    b.ToTable("TrackingStep", (string)null);
                 });
 
             modelBuilder.Entity("ShamsTech.Models.UsedListing", b =>
@@ -1250,7 +1426,7 @@ namespace ShamsTech.Data.Migrations
 
                     b.HasIndex("StatusId");
 
-                    b.ToTable("UsedListings", t =>
+                    b.ToTable("UsedListings", null, t =>
                         {
                             t.HasCheckConstraint("CK_UsedListings_OneOwner", "(CustomerId IS NOT NULL AND CompanyId IS NULL) OR (CustomerId IS NULL AND CompanyId IS NOT NULL)");
 
@@ -1277,7 +1453,7 @@ namespace ShamsTech.Data.Migrations
 
                     b.HasIndex("ListingId");
 
-                    b.ToTable("UsedListingImages");
+                    b.ToTable("UsedListingImages", (string)null);
                 });
 
             modelBuilder.Entity("ShamsTech.Models.WeatherRecord", b =>
@@ -1332,7 +1508,7 @@ namespace ShamsTech.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("WeatherRecords");
+                    b.ToTable("WeatherRecords", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -1430,9 +1606,36 @@ namespace ShamsTech.Data.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("ShamsTech.Models.CompanySubscription", b =>
+            modelBuilder.Entity("ShamsTech.Models.CompanyEvaluation", b =>
                 {
                     b.HasOne("ShamsTech.Models.EnergyCompanyProfile", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ShamsTech.Models.CustomerProfile", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ShamsTech.Models.ServiceRequest", "Request")
+                        .WithMany()
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Company");
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("Request");
+                });
+
+            modelBuilder.Entity("ShamsTech.Models.CompanySubscription", b =>
+                {
+                    b.HasOne("ShamsTech.Models.Company", "Company")
                         .WithMany("CompanySubscriptions")
                         .HasForeignKey("CompanyId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -1517,6 +1720,17 @@ namespace ShamsTech.Data.Migrations
                     b.Navigation("PaymentStatus");
                 });
 
+            modelBuilder.Entity("ShamsTech.Models.Notification", b =>
+                {
+                    b.HasOne("ShamsTech.Models.ApplicationUser", "User")
+                        .WithMany("Notifications")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("ShamsTech.Models.RequestAttachment", b =>
                 {
                     b.HasOne("ShamsTech.Models.ServiceRequest", "Request")
@@ -1596,9 +1810,40 @@ namespace ShamsTech.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("ShamsTech.Models.TrackingStep", "TrackingStep")
+                        .WithMany("ServiceTrackings")
+                        .HasForeignKey("TrackingStepId");
+
                     b.Navigation("Offer");
 
                     b.Navigation("Status");
+
+                    b.Navigation("TrackingStep");
+                });
+
+            modelBuilder.Entity("ShamsTech.Models.ServiceTrackingHistory", b =>
+                {
+                    b.HasOne("ShamsTech.Models.Lookups.TrackingStatus", "NewStatus")
+                        .WithMany()
+                        .HasForeignKey("NewStatusId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ShamsTech.Models.ServiceTracking", "ServiceTracking")
+                        .WithMany("History")
+                        .HasForeignKey("ServiceTrackingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ShamsTech.Models.ApplicationUser", "UpdatedByUser")
+                        .WithMany()
+                        .HasForeignKey("UpdatedByUserId");
+
+                    b.Navigation("NewStatus");
+
+                    b.Navigation("ServiceTracking");
+
+                    b.Navigation("UpdatedByUser");
                 });
 
             modelBuilder.Entity("ShamsTech.Models.SubscriptionPayment", b =>
@@ -1629,6 +1874,17 @@ namespace ShamsTech.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Company");
+                });
+
+            modelBuilder.Entity("ShamsTech.Models.TrackingStep", b =>
+                {
+                    b.HasOne("ShamsTech.Models.Lookups.RequestType", "RequestType")
+                        .WithMany()
+                        .HasForeignKey("RequestTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("RequestType");
                 });
 
             modelBuilder.Entity("ShamsTech.Models.UsedListing", b =>
@@ -1682,10 +1938,14 @@ namespace ShamsTech.Data.Migrations
                     b.Navigation("Company");
 
                     b.Navigation("CustomerProfile");
+
+                    b.Navigation("Notifications");
                 });
 
             modelBuilder.Entity("ShamsTech.Models.Company", b =>
                 {
+                    b.Navigation("CompanySubscriptions");
+
                     b.Navigation("EnergyCompanyProfile");
 
                     b.Navigation("SupplierProfile");
@@ -1707,8 +1967,6 @@ namespace ShamsTech.Data.Migrations
 
             modelBuilder.Entity("ShamsTech.Models.EnergyCompanyProfile", b =>
                 {
-                    b.Navigation("CompanySubscriptions");
-
                     b.Navigation("JobPosts");
 
                     b.Navigation("ServiceOffers");
@@ -1780,9 +2038,19 @@ namespace ShamsTech.Data.Migrations
                     b.Navigation("Offers");
                 });
 
+            modelBuilder.Entity("ShamsTech.Models.ServiceTracking", b =>
+                {
+                    b.Navigation("History");
+                });
+
             modelBuilder.Entity("ShamsTech.Models.SubscriptionPlan", b =>
                 {
                     b.Navigation("CompanySubscriptions");
+                });
+
+            modelBuilder.Entity("ShamsTech.Models.TrackingStep", b =>
+                {
+                    b.Navigation("ServiceTrackings");
                 });
 
             modelBuilder.Entity("ShamsTech.Models.UsedListing", b =>

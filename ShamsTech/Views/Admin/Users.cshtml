@@ -1,3 +1,322 @@
 @model ShamsTech.ViewModels.AdminDashboardViewModel
-@{ ViewData["Title"] = "Management User"; }
-<header class="admin-topbar"><div><p class="admin-eyebrow">Accounts &amp; access control</p><h1>Management User</h1><p>Registered companies and individual customer accounts.</p></div><span class="admin-date">@DateTime.Now.ToString("dd MMM yyyy")</span></header><div class="admin-content"><section class="admin-kpis account-kpis"><article class="admin-kpi"><span class="admin-kpi-label">Registered companies</span><strong class="admin-kpi-value">@Model.Companies.Count</strong><small class="admin-kpi-note">Company accounts</small></article><article class="admin-kpi"><span class="admin-kpi-label">Registered clients</span><strong class="admin-kpi-value">@Model.Customers.Count</strong><small class="admin-kpi-note">Individual accounts</small></article><article class="admin-kpi"><span class="admin-kpi-label">Pending companies</span><strong class="admin-kpi-value">@Model.Companies.Count(x => x.StatusId == 1)</strong><small class="admin-kpi-note">Waiting for verification</small></article></section><section class="admin-panel"><div class="admin-panel-head"><div><h2>Registered companies</h2><p>Approve or reject company registrations.</p></div></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Company</th><th>Registration No.</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead><tbody>@if(!Model.Companies.Any()){<tr><td colspan="5" class="admin-empty">No companies registered yet.</td></tr>} else {foreach(var c in Model.Companies){<tr><td class="primary-cell">@c.CompanyName</td><td>@c.RegistrationNumber</td><td>@c.User.Email</td><td><span class="admin-badge @(c.StatusId==2?"good":c.StatusId==3?"bad":"warn")">@c.Status.Name</span></td><td><div class="admin-actions"><form asp-action="UpdateCompanyStatus" method="post"><input type="hidden" name="id" value="@c.Id"/><input type="hidden" name="statusId" value="2"/><button class="admin-btn admin-btn-primary" type="submit">Approve</button></form><form asp-action="UpdateCompanyStatus" method="post"><input type="hidden" name="id" value="@c.Id"/><input type="hidden" name="statusId" value="3"/><button class="admin-btn admin-btn-danger" type="submit">Reject</button></form></div></td></tr>}}</tbody></table></div></section><section class="admin-panel"><div class="admin-panel-head"><div><h2>Registered individuals</h2><p>Customer accounts currently stored in the database.</p></div></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Governorate</th><th>Access</th><th>Action</th></tr></thead><tbody>@if(!Model.Customers.Any()){<tr><td colspan="6" class="admin-empty">No customer accounts registered yet.</td></tr>}else{foreach(var u in Model.Customers){<tr><td class="primary-cell">@u.FullName</td><td>@u.User.Email</td><td>@(u.User.PhoneNumber ?? "—")</td><td>@u.Governorate</td><td><span class="admin-badge @(u.User.LockoutEnd.HasValue && u.User.LockoutEnd.Value > DateTimeOffset.UtcNow ? "bad" : "good")">@(u.User.LockoutEnd.HasValue && u.User.LockoutEnd.Value > DateTimeOffset.UtcNow ? "Blocked" : "Active")</span></td><td><form asp-action="ToggleUserAccess" method="post"><input type="hidden" name="userId" value="@u.UserId"/><input type="hidden" name="blocked" value="@( !(u.User.LockoutEnd.HasValue && u.User.LockoutEnd.Value > DateTimeOffset.UtcNow) ? "true" : "false")"/><button class="admin-btn @(u.User.LockoutEnd.HasValue && u.User.LockoutEnd.Value > DateTimeOffset.UtcNow ? "admin-btn-primary" : "admin-btn-danger")" type="submit">@(u.User.LockoutEnd.HasValue && u.User.LockoutEnd.Value > DateTimeOffset.UtcNow ? "Unblock" : "Block")</button></form></td></tr>}}</tbody></table></div></section></div>
+
+@{
+    ViewData["Title"] = "Management User";
+}
+
+<header class="admin-topbar">
+    <div>
+        <p class="admin-eyebrow">Accounts &amp; access control</p>
+        <h1>Management User</h1>
+        <p>Registered companies and individual customer accounts.</p>
+    </div>
+
+    <span class="admin-date">
+        @DateTime.Now.ToString("dd MMM yyyy")
+    </span>
+</header>
+
+<div class="admin-content">
+
+    @if (TempData["AdminSuccess"] is string adminSuccess)
+    {
+        <div class="alert alert-success" role="status">@adminSuccess</div>
+    }
+    @if (TempData["AdminError"] is string adminError)
+    {
+        <div class="alert alert-warning" role="alert">@adminError</div>
+    }
+
+    <!-- ================= KPI CARDS ================= -->
+
+    <section class="admin-kpis account-kpis">
+
+        <article class="admin-kpi">
+            <span class="admin-kpi-label">Registered companies</span>
+            <strong class="admin-kpi-value">
+                @Model.Companies.Count
+            </strong>
+            <small class="admin-kpi-note">Company accounts</small>
+        </article>
+
+        <article class="admin-kpi">
+            <span class="admin-kpi-label">Registered clients</span>
+            <strong class="admin-kpi-value">
+                @Model.Customers.Count
+            </strong>
+            <small class="admin-kpi-note">Individual accounts</small>
+        </article>
+
+        <article class="admin-kpi">
+            <span class="admin-kpi-label">Pending companies</span>
+            <strong class="admin-kpi-value">
+                @Model.Companies.Count(x => x.StatusId == 1)
+            </strong>
+            <small class="admin-kpi-note">Waiting for verification</small>
+        </article>
+
+    </section>
+
+    <div class="admin-user-tabs" role="tablist" aria-label="Registered accounts">
+        <button type="button" id="users-tab-companies" role="tab" aria-controls="users-panel-companies" aria-selected="false">
+            Registered companies <span>@Model.Companies.Count</span>
+        </button>
+        <button type="button" id="users-tab-individuals" role="tab" aria-controls="users-panel-individuals" aria-selected="true">
+            Registered individuals <span>@Model.Customers.Count</span>
+        </button>
+    </div>
+    <!-- ================= REGISTERED COMPANIES ================= -->
+
+    <section class="admin-panel admin-user-panel" id="users-panel-companies" role="tabpanel" aria-labelledby="users-tab-companies" hidden>
+
+        <div class="admin-panel-head">
+            <div>
+                <h2>Registered companies</h2>
+                <p>Review company details and licenses, approve or block accounts.</p>
+            </div>
+        </div>
+
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+
+                <thead>
+                    <tr>
+                        <th>Company</th>
+                        <th>Registration No.</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>License PDF</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (!Model.Companies.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="admin-empty">
+                                No companies registered yet.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var c in Model.Companies)
+                        {
+                            <tr>
+                                <td class="primary-cell">
+                                    @c.CompanyName
+                                </td>
+
+                                <td>@c.RegistrationNumber</td>
+
+                                <td>@c.User?.Email</td>
+
+                                <td>@(c.User?.PhoneNumber ?? "—")</td>
+
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(c.LicenseFile))
+                                    {
+                                        <a asp-controller="Admin"
+                                           asp-action="DownloadCompanyLicense"
+                                           asp-route-id="@c.Id"
+                                           class="admin-btn admin-btn-primary">
+                                            Download PDF
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span>No license available</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <span class="admin-badge @(c.StatusId == 2 ? "good" : c.StatusId == 3 ? "bad" : "warn")">
+                                        @c.Status?.Name
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="admin-actions">
+                                      
+                                        @if (c.StatusId != 2)
+                                        {
+                                            <form asp-controller="Admin"
+                                                  asp-action="UpdateCompanyStatus"
+                                                  method="post">
+
+                                                <input type="hidden"
+                                                       name="id"
+                                                       value="@c.Id" />
+
+                                                <input type="hidden"
+                                                       name="statusId"
+                                                       value="2" />
+
+                                                <button type="submit"
+                                                        class="admin-btn admin-btn-primary">
+                                                    @(c.StatusId == 3 ? "Unblock" : "Approve")
+                                                </button>
+                                            </form>
+                                        }
+
+                                        @if (c.StatusId != 3)
+                                        {
+                                            <form asp-controller="Admin"
+                                                  asp-action="UpdateCompanyStatus"
+                                                  method="post">
+
+                                                <input type="hidden"
+                                                       name="id"
+                                                       value="@c.Id" />
+
+                                                <input type="hidden"
+                                                       name="statusId"
+                                                       value="3" />
+
+                                                <button type="submit"
+                                                        class="admin-btn admin-btn-danger">
+                                                    Block
+                                                </button>
+                                            </form>
+                                        }
+
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+
+            </table>
+        </div>
+    </section>
+
+    <!-- ================= REGISTERED CUSTOMERS ================= -->
+
+    <section class="admin-panel admin-user-panel" id="users-panel-individuals" role="tabpanel" aria-labelledby="users-tab-individuals">
+
+        <div class="admin-panel-head">
+            <div>
+                <h2>Registered individuals</h2>
+                <p>Customer accounts currently stored in the database.</p>
+            </div>
+        </div>
+
+        <div class="admin-table-wrap">
+
+            <table class="admin-table">
+
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Governorate</th>
+                        <th>Access</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (!Model.Customers.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="admin-empty">
+                                No customer accounts registered yet.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var u in Model.Customers)
+                        {
+                            var isBlocked = u.User.LockoutEnd.HasValue
+                                && u.User.LockoutEnd.Value > DateTimeOffset.UtcNow;
+
+                            <tr>
+
+                                <td class="primary-cell">
+                                    @u.FullName
+                                </td>
+
+                                <td>
+                                    @u.User.Email
+                                </td>
+
+                                <td>
+                                    @(u.User.PhoneNumber ?? "—")
+                                </td>
+
+                                <td>
+                                    @u.Governorate
+                                </td>
+
+                                <td>
+                                    <span class="admin-badge @(isBlocked ? "bad" : "good")">
+                                        @(isBlocked ? "Blocked" : "Active")
+                                    </span>
+                                </td>
+
+                                <td>
+
+                                    <form asp-controller="Admin"
+                                          asp-action="ToggleUserAccess"
+                                          method="post">
+
+                                        <input type="hidden"
+                                               name="userId"
+                                               value="@u.UserId" />
+
+                                        <input type="hidden"
+                                               name="blocked"
+                                               value="@(isBlocked ? "false" : "true")" />
+
+                                        <button type="submit"
+                                                class="admin-btn @(isBlocked ? "admin-btn-primary" : "admin-btn-danger")">
+
+                                            @(isBlocked ? "Unblock" : "Block")
+
+                                        </button>
+
+                                    </form>
+
+                                </td>
+
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
+<script>
+(function () {
+    const tabs = Array.from(document.querySelectorAll('.admin-user-tabs [role="tab"]'));
+    function selectTab(tab) {
+        tabs.forEach(function (item) {
+            const active = item === tab;
+            item.setAttribute('aria-selected', String(active));
+            document.getElementById(item.getAttribute('aria-controls')).hidden = !active;
+        });
+    }
+    tabs.forEach(function (tab, index) {
+        tab.addEventListener('click', function () { selectTab(tab); });
+        tab.addEventListener('keydown', function (event) {
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+            event.preventDefault();
+            const next = tabs[(index + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+            selectTab(next);
+            next.focus();
+        });
+    });
+}());
+</script>

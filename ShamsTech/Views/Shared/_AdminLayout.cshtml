@@ -29,6 +29,7 @@
     <link rel="stylesheet"
           href="~/css/admin.css"
           asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/notifications.css" asp-append-version="true" />
 
     @await RenderSectionAsync("Styles", required: false)
 </head>
@@ -112,12 +113,27 @@
                     Financial Reports
                 </a>
 
-                <a asp-controller="Home"
-                   asp-action="Index">
+                <a class="@(current == "EvaluationCompany" || current == "EvaluationDetails" ? "active" : "")"
+                   asp-controller="Admin"
+                   asp-action="EvaluationCompany">
 
-                    <span class="nav-icon">↗</span>
-                    View Public Site
+                    <span class="nav-icon">★</span>
+                    Company Evaluations
                 </a>
+
+                <a class="notification-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Notifications" ? "active" : "")"
+                   asp-controller="Notifications" asp-action="Index">
+                    <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span>
+                    Notifications
+                    @await Component.InvokeAsync("NotificationBadge")
+                </a>
+
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="admin-logout">
+                        <span class="nav-icon" aria-hidden="true">↪</span>
+                        Log out
+                    </button>
+                </form>
 
             </nav>
 
@@ -141,6 +157,10 @@
     </script>
 
     @await RenderSectionAsync("Scripts", required: false)
+    @await Html.PartialAsync("_SiteAssistant")
 
+    <script src="~/js/admin-pagination.js" asp-append-version="true"></script>
 </body>
 </html>
+
+

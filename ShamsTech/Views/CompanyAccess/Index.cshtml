@@ -1,0 +1,907 @@
+﻿@using ShamsTech.Models
+@inject IConfiguration Configuration
+
+@{
+    Layout = null;
+
+    var company = (Company)ViewBag.Company;
+    var subscription = ViewBag.Subscription as CompanySubscription;
+
+    var plans = ((IEnumerable<SubscriptionPlan>)ViewBag.Plans)
+        .ToList();
+
+    bool active = ViewBag.HasActiveSubscription == true;
+    bool paid = active;
+
+    bool waitingForApproval =
+        paid && company.StatusId == 1;
+
+    bool supplierMustWaitForApproval =
+        User.IsInRole("Supplier") && company.StatusId != 2;
+
+    bool canSelectPlan =
+        company.StatusId != 3 && !paid && !supplierMustWaitForApproval;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>Company Subscription | ShamsTech</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&display=swap"
+          rel="stylesheet" />
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --dark: #0c241a;
+            --green: #1b4332;
+            --green-light: #2d6a4f;
+            --gold: #c6a45c;
+            --cream: #f8f6ef;
+            --white: #ffffff;
+            --border: #dce3d9;
+            --muted: #65766c;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--cream);
+            color: var(--dark);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .topbar {
+            background: var(--dark);
+            padding: 20px 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            border-bottom: 3px solid var(--gold);
+        }
+
+        .brand {
+            font-family: 'Lexend', sans-serif;
+            font-size: 26px;
+            font-weight: 600;
+            color: white;
+        }
+
+            .brand span {
+                color: var(--gold);
+            }
+
+        .company-name {
+            color: #e3e9e3;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 50px 24px 60px;
+        }
+
+        .heading {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            padding: 8px 18px;
+            border-radius: 30px;
+            background: #e5ece2;
+            border: 1px solid #d2dfcf;
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+        }
+
+        h1, h2 {
+            font-family: 'Lexend', sans-serif;
+        }
+
+        h1 {
+            font-size: clamp(30px, 4vw, 44px);
+            margin: 18px 0 12px;
+            letter-spacing: -1.5px;
+        }
+
+        .heading p {
+            color: var(--muted);
+            font-size: 16px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .notice {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 18px 22px;
+            margin-bottom: 32px;
+            border: 1px solid #e2d2a9;
+            border-radius: 14px;
+            background: #fff9e9;
+            color: #70551e;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .notice-icon {
+            flex-shrink: 0;
+            width: 30px;
+            height: 30px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: var(--gold);
+            color: var(--dark);
+            font-weight: 700;
+        }
+
+        .notice strong {
+            display: block;
+            margin-bottom: 3px;
+            font-size: 15px;
+        }
+
+        .notice.approved {
+            background: #eaf2e9;
+            border-color: #c9ddc9;
+            color: var(--green);
+        }
+
+            .notice.approved .notice-icon {
+                background: var(--green);
+                color: white;
+            }
+
+        .notice.rejected {
+            background: #fff0f0;
+            border-color: #e3b9b9;
+            color: #a13232;
+        }
+
+            .notice.rejected .notice-icon {
+                background: #a13232;
+                color: white;
+            }
+
+        .plans-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 24px;
+            align-items: stretch;
+        }
+
+        .plan-card {
+            background: var(--white);
+            color: var(--dark);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 32px 26px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 6px 20px rgba(12, 36, 26, .06);
+            transition: transform .2s, box-shadow .2s;
+        }
+
+            .plan-card:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 10px 26px rgba(12, 36, 26, .12);
+            }
+
+            .plan-card.selected {
+                border: 2px solid var(--green-light);
+            }
+
+        .plan-icon {
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            border-radius: 14px;
+            background: #e8efe6;
+            color: var(--green);
+            font-size: 25px;
+            margin-bottom: 18px;
+        }
+
+        .plan-card h2 {
+            margin: 0 0 16px;
+            font-size: 23px;
+            font-weight: 600;
+        }
+
+        .price {
+            font-family: 'Lexend', sans-serif;
+            font-size: 40px;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+
+        .currency {
+            font-size: 15px;
+            font-weight: 500;
+            letter-spacing: 0;
+            color: var(--muted);
+        }
+
+        .duration {
+            color: var(--muted);
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 24px 0;
+        }
+
+        .plan-info {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            font-size: 14px;
+            margin-bottom: 16px;
+            color: var(--green);
+        }
+
+        .check {
+            color: var(--green-light);
+            font-weight: 700;
+        }
+
+        .plan-action {
+            margin-top: auto;
+            padding-top: 16px;
+        }
+
+        .select-btn {
+            width: 100%;
+            border: none;
+            border-radius: 12px;
+            padding: 15px;
+            background: var(--green);
+            color: white;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background .2s;
+        }
+
+            .select-btn:hover:not(:disabled) {
+                background: var(--dark);
+            }
+
+            .select-btn:disabled {
+                background: #e0e6df;
+                color: #718076;
+                cursor: not-allowed;
+            }
+
+        .selected .select-btn:disabled {
+            background: #dcecdf;
+            color: var(--green);
+        }
+
+        .status-card {
+            padding: 24px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            margin-bottom: 28px;
+        }
+
+            .status-card h2 {
+                margin: 0 0 12px;
+                font-size: 21px;
+            }
+
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+            .status-row:last-child {
+                border-bottom: none;
+            }
+
+            .status-row span {
+                color: var(--muted);
+            }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgba(12, 36, 26, .65);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+            .modal-overlay[hidden] {
+                display: none;
+            }
+
+        .payment-modal {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+            background: white;
+            border-radius: 22px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .2);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 50%;
+            background: #edf1eb;
+            color: var(--green);
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        .payment-modal h2 {
+            margin: 8px 0 12px;
+            font-size: 24px;
+        }
+
+        .payment-modal p {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .payment-summary {
+            background: var(--cream);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin: 20px 0;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .payment-error {
+            color: #a13232;
+            font-size: 14px;
+            margin: 12px 0;
+            overflow-wrap: anywhere;
+        }
+
+        @@media (max-width: 850px) {
+            .plans-grid {
+                grid-template-columns: 1fr;
+                max-width: 480px;
+                margin: auto;
+            }
+
+            .topbar {
+                flex-wrap: wrap;
+            }
+
+            .container {
+                padding: 35px 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="brand">
+            Shams<span>Tech</span>
+        </div>
+
+        <div class="company-name">
+            @company.CompanyName
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="heading">
+            <span class="eyebrow">
+                SHAMSTECH SUBSCRIPTIONS
+            </span>
+
+            @if (company.StatusId == 3)
+            {
+                <h1>Company Status</h1>
+            }
+            else if (paid)
+            {
+                <h1>Subscription Status</h1>
+            }
+            else
+            {
+                <h1>Choose Your Subscription Plan</h1>
+
+                <p>
+                    Select the subscription plan that suits your company.
+                </p>
+            }
+        </section>
+
+        @if (company.StatusId == 3)
+        {
+            <div class="notice rejected">
+                <span class="notice-icon">!</span>
+
+                <div>
+                    <strong>Company Rejected</strong>
+
+                    Your company registration has been rejected.
+                    You cannot access the dashboard or select
+                    a subscription plan.
+                </div>
+            </div>
+        }
+        else if (waitingForApproval)
+        {
+            <div class="notice approved">
+                <span class="notice-icon">✓</span>
+
+                <div>
+                    <strong>
+                        Payment Successful — Awaiting Admin Approval
+                    </strong>
+
+                    Your subscription payment has been confirmed
+                    successfully. Your company is still under review
+                    by the administrator.
+
+                    You do not need to pay again. Dashboard access
+                    will be granted once your company is approved.
+                </div>
+            </div>
+        }
+        else if (paid && company.StatusId == 2)
+        {
+            <div class="notice approved">
+                <span class="notice-icon">✓</span>
+
+                <div>
+                    <strong>Subscription Active</strong>
+
+                    Your company has been approved and your
+                    subscription is active.
+                </div>
+            </div>
+        }
+        else if (company.StatusId == 1)
+        {
+            <div class="notice">
+                <span class="notice-icon">!</span>
+
+                <div>
+                    <strong>Company Approval Pending</strong>
+
+                    Your company is still under review by the
+                    administrator. You can select and pay for a
+                    subscription plan now. Dashboard access will
+                    be granted after company approval and
+                    subscription activation.
+                </div>
+            </div>
+        }
+        else if (company.StatusId == 2)
+        {
+            <div class="notice approved">
+                <span class="notice-icon">✓</span>
+
+                <div>
+                    <strong>Company Approved</strong>
+
+                    Your company has been approved.
+                    Please select a subscription plan and
+                    complete the payment to access your dashboard.
+                </div>
+            </div>
+        }
+
+        @if (paid && subscription != null)
+        {
+            <div class="status-card">
+                <h2>Current Subscription</h2>
+
+                <div class="status-row">
+                    <span>Selected Plan</span>
+                    <strong>@subscription.Plan?.PlanName</strong>
+                </div>
+
+                <div class="status-row">
+                    <span>Company Status</span>
+
+                    <strong>
+                        @(company.StatusId == 2
+                            ? "Approved"
+                            : company.StatusId == 3
+                                ? "Rejected"
+                                : "Pending")
+                    </strong>
+                </div>
+
+                <div class="status-row">
+                    <span>Payment Status</span>
+                    <strong>Successful</strong>
+                </div>
+
+                <div class="status-row">
+                    <span>Start Date</span>
+
+                    <strong>
+                        @subscription.StartDate.ToString("dd MMM yyyy")
+                    </strong>
+                </div>
+
+                <div class="status-row">
+                    <span>End Date</span>
+
+                    <strong>
+                        @subscription.EndDate.ToString("dd MMM yyyy")
+                    </strong>
+                </div>
+            </div>
+        }
+
+        @if (company.StatusId != 3 && !supplierMustWaitForApproval)
+        {
+            @if (plans.Count > 0)
+            {
+                <div class="plans-grid">
+
+                    @foreach (var plan in plans)
+                    {
+                        bool selected =
+                            paid && subscription?.PlanId == plan.Id;
+
+                        <article class="plan-card @(selected ? "selected" : "")">
+
+                            <div class="plan-icon">☀</div>
+
+                            <h2>@plan.PlanName</h2>
+
+                            <div class="price">
+                                @plan.Price.ToString("0.##")
+                                <span class="currency">JOD</span>
+                            </div>
+
+                            <div class="duration">
+                                @plan.DurationMonths
+                                @(plan.DurationMonths == 1
+                                    ? "Month"
+                                    : "Months")
+                            </div>
+
+                            <div class="divider"></div>
+
+                            <div class="plan-info">
+                                <span class="check">✓</span>
+                                Company subscription
+                            </div>
+
+                            <div class="plan-info">
+                                <span class="check">✓</span>
+
+                                @plan.DurationMonths
+                                @(plan.DurationMonths == 1
+                                    ? "month"
+                                    : "months")
+                                subscription duration
+                            </div>
+
+                            <div class="plan-action">
+                                <button type="button"
+                                        class="select-btn"
+                                        data-plan-id="@plan.Id"
+                                        data-plan-name="@plan.PlanName"
+                                        data-plan-price="@plan.Price.ToString("0.##")"
+                                        disabled="@(!canSelectPlan)">
+
+                                    @if (selected)
+                                    {
+                                        <text>✓ Payment Completed</text>
+                                    }
+                                    else if (paid)
+                                    {
+                                        <text>Subscription Already Paid</text>
+                                    }
+                                    else
+                                    {
+                                        <text>Select Plan</text>
+                                    }
+
+                                </button>
+                            </div>
+
+                        </article>
+                    }
+
+                </div>
+            }
+            else
+            {
+                <div class="status-card">
+                    <h2>No Available Plans</h2>
+                    <p>No subscription plans are currently available.</p>
+                </div>
+            }
+        }
+
+    </main>
+
+    @Html.AntiForgeryToken()
+
+    <!-- PayPal Payment Modal -->
+
+    <div id="paymentModal"
+         class="modal-overlay"
+         hidden>
+
+        <div class="payment-modal"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="paymentTitle">
+
+            <button type="button"
+                    class="modal-close"
+                    id="closePaymentModal"
+                    aria-label="Close">
+                ×
+            </button>
+
+            <h2 id="paymentTitle">Pay for Subscription</h2>
+
+            <p>
+                Complete your payment securely using PayPal.
+            </p>
+
+            <div class="payment-summary">
+                <strong id="selectedPlanName"></strong>
+                <strong id="selectedPlanPrice"></strong>
+            </div>
+
+            <div id="paymentError"
+                 class="payment-error"
+                 role="alert"></div>
+
+            <div id="paypal-button-container"></div>
+
+        </div>
+
+    </div>
+
+    @if (canSelectPlan && plans.Count > 0)
+    {
+        <script src="https://www.paypal.com/sdk/js?client-id=@Uri.EscapeDataString(Configuration["PayPal:ClientId"] ?? "")&amp;currency=USD&amp;intent=capture"></script>
+
+        <script>
+            const modal = document.getElementById("paymentModal");
+            const closeBtn = document.getElementById("closePaymentModal");
+            const errorBox = document.getElementById("paymentError");
+            const container = document.getElementById("paypal-button-container");
+
+            const token = document.querySelector(
+                'input[name="__RequestVerificationToken"]'
+            ).value;
+
+            let selectedPlanId = null;
+            let paypalButtons = null;
+            let processing = false;
+
+            async function postPayment(url, data) {
+                const body = new URLSearchParams();
+
+                body.append("__RequestVerificationToken", token);
+
+                Object.entries(data).forEach(([key, value]) => {
+                    body.append(key, value);
+                });
+
+                const response = await fetch(url, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    body: body.toString()
+                });
+
+                const content = await response.text();
+
+                let result;
+
+                try {
+                    result = JSON.parse(content);
+                }
+                catch {
+                    throw new Error(
+                        "Server error. HTTP " + response.status
+                    );
+                }
+
+                if (!response.ok) {
+                    throw new Error(
+                        result.message || "Payment request failed."
+                    );
+                }
+
+                return result;
+            }
+
+            async function closeModal() {
+                if (processing) return;
+
+                modal.hidden = true;
+
+                if (paypalButtons) {
+                    await paypalButtons.close();
+                    paypalButtons = null;
+                }
+
+                container.innerHTML = "";
+                selectedPlanId = null;
+                errorBox.textContent = "";
+            }
+
+            closeBtn.addEventListener("click", closeModal);
+
+            modal.addEventListener("click", function (event) {
+                if (event.target === modal) {
+                    closeModal();
+                }
+            });
+
+            document.querySelectorAll(".select-btn").forEach(button => {
+
+                button.addEventListener("click", async function () {
+
+                    if (button.disabled || processing) return;
+
+                    selectedPlanId = button.dataset.planId;
+
+                    document.getElementById("selectedPlanName")
+                        .textContent = button.dataset.planName;
+
+                    document.getElementById("selectedPlanPrice")
+                        .textContent = button.dataset.planPrice + " JOD";
+
+                    errorBox.textContent = "";
+                    modal.hidden = false;
+
+                    if (paypalButtons) {
+                        await paypalButtons.close();
+                        paypalButtons = null;
+                    }
+
+                    container.innerHTML = "";
+
+                    if (typeof paypal === "undefined") {
+                        errorBox.textContent =
+                            "PayPal could not be loaded. Please try again.";
+                        return;
+                    }
+
+                    paypalButtons = paypal.Buttons({
+
+                        createOrder: async function () {
+
+                            errorBox.textContent = "";
+
+                            try {
+                                const result = await postPayment(
+                                    '@Url.Action("SelectPlan", "CompanyAccess")',
+                                    { planId: selectedPlanId }
+                                );
+
+                                if (!result.orderId) {
+                                    throw new Error(
+                                        "PayPal order ID was not returned."
+                                    );
+                                }
+
+                                return result.orderId;
+                            }
+                            catch (error) {
+                                console.error("Create order error:", error);
+                                errorBox.textContent = error.message;
+                                throw error;
+                            }
+                        },
+
+                        onApprove: async function (data) {
+
+                            processing = true;
+                            closeBtn.disabled = true;
+
+                            try {
+                                const result = await postPayment(
+                                    '@Url.Action("CapturePayment", "CompanyAccess")',
+                                    { orderId: data.orderID }
+                                );
+
+                                if (result.success) {
+                                    window.location.href = result.redirectUrl;
+                                }
+                                else {
+                                    errorBox.textContent =
+                                        "Payment could not be confirmed.";
+                                }
+                            }
+                            catch (error) {
+                                console.error("Capture payment error:", error);
+                                errorBox.textContent = error.message;
+                            }
+                            finally {
+                                processing = false;
+                                closeBtn.disabled = false;
+                            }
+                        },
+
+                        onCancel: function () {
+                            errorBox.textContent =
+                                "Payment was cancelled. You can try again.";
+                        },
+
+                        onError: function (error) {
+                            console.error("PayPal error:", error);
+
+                            // Do not overwrite the actual server error.
+                            if (!errorBox.textContent) {
+                                errorBox.textContent =
+                                    error?.message || "PayPal payment failed.";
+                            }
+                        }
+
+                    });
+
+                    try {
+                        await paypalButtons.render(
+                            "#paypal-button-container"
+                        );
+                    }
+                    catch (error) {
+                        console.error("PayPal render error:", error);
+                        errorBox.textContent =
+                            error?.message || "Could not load PayPal buttons.";
+                    }
+
+                });
+
+            });
+        </script>
+    }
+
+</body>
+</html>

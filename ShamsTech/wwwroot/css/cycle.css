@@ -56,3 +56,34 @@
 .client-main > .client-section { box-sizing: border-box; width: 100%; max-width: 96rem; margin-left: auto; margin-right: auto; padding-left: 1.5rem; padding-right: 1.5rem; }
 @media (max-width: 640px) { .client-main > .client-section { padding-left: 1rem; padding-right: 1rem; } }
 
+
+
+
+.cy-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 90px;
+    margin: 1.5rem 0;
+}
+
+    .cy-bars i {
+        flex: 1;
+        min-width: 4px;
+        background: var(--gold);
+        border-radius: 2px 2px 0 0;
+        opacity: .95;
+        transition: height .6s ease;
+    }
+
+        .cy-bars i.neg {
+            background: rgba(242,237,223,.25);
+        }
+
+
+.cy-note {
+    margin-top: 2rem;
+}
+.cy-bars {
+    margin: 2rem 0 2.5rem;
+}

@@ -1,4 +1,4 @@
-﻿@{
+@{
     string companyName = ViewBag.CompanyName?.ToString()
         ?? User.Identity?.Name
         ?? "Company";
@@ -17,6 +17,9 @@
         (action == "Requests" || action == "RequestDetails" || action == "SubmitProposal");
 
     bool equipmentActive = controller == "UsedListings" && action == "MyEquipment";
+
+    bool historyActive = controller == "EnergyCompany" &&
+    action == "HistoryArchives";
 }
 
 <button type="button" class="ec-mobile-toggle" id="ecMobileToggle"
@@ -30,7 +33,7 @@
 
     <div class="ec-sidebar-brand">
         <a asp-controller="EnergyCompany" asp-action="Index"
-           class="ec-sidebar-link" title="Dashboard">
+           class="ec-sidebar-link">
 
             <span class="ec-sidebar-logo">
                 <svg class="icon"><use href="#i-sun" /></svg>
@@ -57,36 +60,32 @@
         <div class="ec-sidebar-label ec-sidebar-heading">Workspace</div>
 
         <a asp-controller="EnergyCompany" asp-action="Index"
-           class="ec-sidebar-link @(IsActive("Index") ? "active" : "")"
-           title="Dashboard">
+           class="ec-sidebar-link @(IsActive("Index") ? "active" : "")">
             <svg class="icon"><use href="#i-sun" /></svg>
             <span class="ec-sidebar-label">Dashboard</span>
         </a>
 
         <a asp-controller="EnergyCompany" asp-action="Requests"
-           class="ec-sidebar-link @(requestsActive ? "active" : "")"
-           title="Service Requests">
+           class="ec-sidebar-link @(requestsActive ? "active" : "")">
             <svg class="icon"><use href="#i-file-text" /></svg>
             <span class="ec-sidebar-label">Service Requests</span>
         </a>
 
         <a asp-controller="EnergyCompany" asp-action="Proposals"
            class="ec-sidebar-link @(IsActive("Proposals") ? "active" : "")"
-           title="My Proposals">
+           >
             <svg class="icon"><use href="#i-file-text" /></svg>
-            <span class="ec-sidebar-label">My Proposals</span>
+            <span class="ec-sidebar-label">My Offers</span>
         </a>
 
         <a asp-controller="EnergyCompany" asp-action="UsedMarket"
-           class="ec-sidebar-link @(IsActive("UsedMarket") ? "active" : "")"
-           title="Used Market">
+           class="ec-sidebar-link @(IsActive("UsedMarket") ? "active" : "")">
             <svg class="icon"><use href="#i-box" /></svg>
             <span class="ec-sidebar-label">Used Market</span>
         </a>
 
         <a asp-controller="UsedListings" asp-action="MyEquipment"
-           class="ec-sidebar-link @(equipmentActive ? "active" : "")"
-           title="My Equipment">
+           class="ec-sidebar-link @(equipmentActive ? "active" : "")">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="3" />
                 <path d="m19 13.5 2-1.5-2-1.5-.7-1.7.4-2.5-2.5-.4-1.7-.7L12 3l-1.5 2.2-1.7.7-2.5.4-.4 2.5-.7 1.7L3 12l2.2 1.5.7 1.7.4 2.5 2.5.4 1.7.7L12 21l1.5-2.2 1.7-.7 2.5-.4.4-2.5z" />
@@ -95,15 +94,13 @@
         </a>
 
         <a asp-controller="EnergyCompany" asp-action="EquipmentCatalog"
-           class="ec-sidebar-link @(IsActive("EquipmentCatalog") ? "active" : "")"
-           title="Equipment Catalog">
+           class="ec-sidebar-link @(IsActive("EquipmentCatalog") ? "active" : "")">
             <svg class="icon"><use href="#i-wrench" /></svg>
             <span class="ec-sidebar-label">Equipment Catalog</span>
         </a>
 
         <a asp-controller="EnergyCompany" asp-action="Jobs"
-           class="ec-sidebar-link @(IsActive("Jobs") ? "active" : "")"
-           title="Job Opportunities">
+           class="ec-sidebar-link @(IsActive("Jobs") ? "active" : "")">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="7" width="18" height="14" rx="2" />
                 <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2" />
@@ -111,9 +108,32 @@
             <span class="ec-sidebar-label">Job Opportunities</span>
         </a>
 
+
+        <a asp-controller="Notifications" asp-action="Index"
+           class="ec-sidebar-link notification-nav-link @(controller == "Notifications" ? "active" : "")">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+            <span class="ec-sidebar-label">Notifications</span>
+            @await Component.InvokeAsync("NotificationBadge")
+        </a>
+
+        <a asp-controller="EnergyCompany" asp-action="HistoryArchives"
+           class="ec-sidebar-link @(historyActive ? "active" : "")">
+
+            <svg class="icon" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round"
+                 stroke-linejoin="round">
+                <path d="M3 4h18v4H3z" />
+                <path d="M5 8v12h14V8" />
+                <path d="M9 12h6" />
+                <path d="M9 16h6" />
+            </svg>
+
+            <span class="ec-sidebar-label">History</span>
+        </a>
+
         <a asp-controller="EnergyCompany" asp-action="Profile"
-           class="ec-sidebar-link @(IsActive("Profile") ? "active" : "")"
-           title="Company Profile">
+           class="ec-sidebar-link @(IsActive("Profile") ? "active" : "")">
             <svg class="icon"><use href="#i-user" /></svg>
             <span class="ec-sidebar-label">Company Profile</span>
         </a>
@@ -123,7 +143,7 @@
     <div class="ec-sidebar-bottom">
 
         <a href="mailto:hello@shamstech.jo"
-           class="ec-sidebar-link" title="Contact us">
+           class="ec-sidebar-link">
             <svg class="icon"><use href="#i-mail" /></svg>
             <span class="ec-sidebar-label">Contact us</span>
         </a>
@@ -131,8 +151,7 @@
         <form asp-controller="Account" asp-action="Logout" method="post">
             @Html.AntiForgeryToken()
 
-            <button type="submit" class="ec-sidebar-link ec-logout"
-                    title="Logout">
+            <button type="submit" class="ec-sidebar-link ec-logout">
                 <svg class="icon"><use href="#i-log-out" /></svg>
                 <span class="ec-sidebar-label">Logout</span>
             </button>
@@ -145,3 +164,4 @@
     </div>
 
 </aside>
+

@@ -5,5 +5,5 @@ public class EnergyCompanyProfile
     public Company Company { get; set; } = null!;
     public ICollection<ServiceOffer> ServiceOffers { get; set; } = new List<ServiceOffer>();
     public ICollection<JobPost> JobPosts { get; set; } = new List<JobPost>();
-    public ICollection<CompanySubscription> CompanySubscriptions { get; set; } = new List<CompanySubscription>();
+    
 }

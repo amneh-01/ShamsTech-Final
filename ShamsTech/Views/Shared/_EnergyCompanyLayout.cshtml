@@ -17,6 +17,8 @@
     <link rel="stylesheet" href="~/css/energy-company-mvc.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/energy-company-pages.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/energy-company-sidebar.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/company-success-toast.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/notifications.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
    
 </head>
@@ -61,6 +63,9 @@
     <script src="~/js/company/tracking_flows.js" asp-append-version="true"></script>
 
     <script src="~/js/company/energy-company-sidebar.js" asp-append-version="true"></script>
+    <script src="~/js/company/success-toast.js" asp-append-version="true"></script>
+    @await Html.PartialAsync("_SiteAssistant")
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
+
