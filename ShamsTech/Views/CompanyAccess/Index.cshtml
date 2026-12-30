@@ -508,11 +508,9 @@
                 <div>
                     <strong>Company Approval Pending</strong>
 
-                    Your company is still under review by the
-                    administrator. You can select and pay for a
-                    subscription plan now. Dashboard access will
-                    be granted after company approval and
-                    subscription activation.
+                    Your company registration is waiting for administrator approval.
+                    You cannot select a subscription plan or make a payment
+                    until your company is approved.
                 </div>
             </div>
         }
@@ -576,7 +574,7 @@
             </div>
         }
 
-        @if (company.StatusId != 3 && !supplierMustWaitForApproval)
+        @if (company.StatusId == 2)
         {
             @if (plans.Count > 0)
             {

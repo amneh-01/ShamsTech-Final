@@ -16,7 +16,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ShamsTech")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+49f6e6dd70d9e3512fbbc482a69e44d7aae9deef")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+685948f75994bd19e9dd8cdf62c304b4bc51e4df")]
 [assembly: System.Reflection.AssemblyProductAttribute("ShamsTech")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ShamsTech")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

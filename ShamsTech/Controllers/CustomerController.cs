@@ -1048,7 +1048,6 @@ Manual text:
 
 
     ////////////// RequestTracking/////////////////
-
     [HttpGet]
     public async Task<IActionResult> RequestTracking(int id)
     {
@@ -1069,6 +1068,8 @@ Manual text:
                 .ThenInclude(c => c.Company)
             .Include(o => o.TrackingSteps)
                 .ThenInclude(t => t.Status)
+            .Include(o => o.TrackingSteps)
+                .ThenInclude(t => t.TrackingStep)
             .FirstOrDefaultAsync(o =>
                 o.RequestId == id &&
                 o.Request.Customer.UserId == user.Id &&
@@ -1080,14 +1081,8 @@ Manual text:
         if (offer == null)
             return NotFound();
 
-        ViewBag.TrackingStepNames =
-            TrackingStepsHelper.GetTrackingSteps(
-                offer.Request.RequestTypeId);
-
         return PartialView("_TrackingSidebar", offer);
     }
-
-
     [HttpGet]
     public async Task<IActionResult> MyRequests()
     {

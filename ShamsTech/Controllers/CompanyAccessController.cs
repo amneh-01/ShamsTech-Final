@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ShamsTech.Data;
@@ -35,8 +36,7 @@ public class CompanyAccessController : Controller
     [HttpGet]
     public async Task<IActionResult> Index()
     {
-        var userId = User.FindFirstValue(
-            ClaimTypes.NameIdentifier);
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
         var company = await _context.Companies
             .AsNoTracking()
@@ -61,10 +61,10 @@ public class CompanyAccessController : Controller
             subscription.StatusId == 2 &&
             subscription.StartDate.Date <= today &&
             subscription.EndDate.Date >= today &&
-            subscription.Payments.Any(
-                p => p.PaymentStatusId == 2);
+            subscription.Payments.Any(p => p.PaymentStatusId == 2);
 
-        // الشركة معتمدة واشتراكها فعّال
+        // Only approved companies with an active paid subscription
+        // can access their dashboards.
         if (company.StatusId == 2 && hasActiveSubscription)
         {
             if (User.IsInRole("EnergyCompany"))
@@ -85,8 +85,7 @@ public class CompanyAccessController : Controller
         ViewBag.HasActiveSubscription = hasActiveSubscription;
         ViewBag.PaymentCompleted = hasActiveSubscription;
 
-        ViewBag.AwaitingApproval =
-            hasActiveSubscription && company.StatusId == 1;
+        ViewBag.AwaitingApproval = company.StatusId == 1;
 
         return View();
     }
@@ -95,8 +94,7 @@ public class CompanyAccessController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SelectPlan(int planId)
     {
-        var userId = User.FindFirstValue(
-            ClaimTypes.NameIdentifier);
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
         var company = await _context.Companies
             .FirstOrDefaultAsync(c => c.UserId == userId);
@@ -104,10 +102,8 @@ public class CompanyAccessController : Controller
         if (company == null)
             return NotFound();
 
-        if (User.IsInRole("Supplier") && company.StatusId != 2)
-            return Forbid();
-
-        if (company.StatusId == 3)
+        // Approval is required before either company type can pay.
+        if (company.StatusId != 2)
             return Forbid();
 
         var plan = await _context.SubscriptionPlans
@@ -123,11 +119,11 @@ public class CompanyAccessController : Controller
             });
         }
 
-        // منع دفع اشتراك فعال مرة ثانية
         bool alreadyPaid = await _context.CompanySubscriptions
             .AnyAsync(s =>
                 s.CompanyId == company.Id &&
                 s.StatusId == 2 &&
+                s.StartDate <= DateTime.Today &&
                 s.EndDate >= DateTime.Today &&
                 s.Payments.Any(p => p.PaymentStatusId == 2));
 
@@ -157,14 +153,15 @@ public class CompanyAccessController : Controller
             MidpointRounding.AwayFromZero);
 
         if (usdAmount <= 0)
+        {
             return BadRequest(new
             {
                 message = "Invalid payment amount."
             });
+        }
 
         try
         {
-            // إنشاء طلب PayPal
             string orderId = await _payPalService
                 .CreatePopupOrderAsync(usdAmount, "USD");
 
@@ -181,8 +178,7 @@ public class CompanyAccessController : Controller
                 CompanyId = company.Id,
                 PlanId = plan.Id,
                 StartDate = DateTime.Today,
-                EndDate = DateTime.Today
-                    .AddMonths(plan.DurationMonths),
+                EndDate = DateTime.Today.AddMonths(plan.DurationMonths),
                 StatusId = 1
             };
 
@@ -197,13 +193,17 @@ public class CompanyAccessController : Controller
 
             _context.CompanySubscriptions.Add(subscription);
 
-            // تخزين الاشتراك والدفع وOrder ID بالداتابيز
             await _context.SaveChangesAsync();
 
             return Json(new { orderId });
         }
-        catch (HttpRequestException)
+        catch (HttpRequestException ex)
         {
+            _logger.LogWarning(
+                ex,
+                "Could not create PayPal order for company {CompanyId}.",
+                company.Id);
+
             return StatusCode(502, new
             {
                 message = "Could not start PayPal payment. Please try again."
@@ -223,19 +223,18 @@ public class CompanyAccessController : Controller
             });
         }
 
-        var userId = User.FindFirstValue(
-            ClaimTypes.NameIdentifier);
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
         var company = await _context.Companies
             .FirstOrDefaultAsync(c => c.UserId == userId);
 
-        if (company == null || company.StatusId == 3)
+        if (company == null)
+            return NotFound();
+
+        // Approval must still be valid when PayPal capture is requested.
+        if (company.StatusId != 2)
             return Forbid();
 
-        if (User.IsInRole("Supplier") && company.StatusId != 2)
-            return Forbid();
-
-        // البحث عن العملية بالداتابيز وربطها بالشركة
         var subscription = await _context.CompanySubscriptions
             .Include(s => s.Plan)
             .Include(s => s.Payments)
@@ -254,14 +253,12 @@ public class CompanyAccessController : Controller
         var payment = subscription.Payments
             .First(p => p.PayPalOrderId == orderId);
 
-        // إذا العملية ناجحة سابقًا، لا نكرر الدفع أو التفعيل
         if (payment.PaymentStatusId == 2)
         {
             return Json(new
             {
                 success = true,
-                redirectUrl = Url.Action(
-                    nameof(Index), "CompanyAccess")
+                redirectUrl = Url.Action(nameof(Index), "CompanyAccess")
             });
         }
 
@@ -292,9 +289,13 @@ public class CompanyAccessController : Controller
             MidpointRounding.AwayFromZero);
 
         if (expectedAmount <= 0)
-            return BadRequest(new { message = "Invalid amount." });
+        {
+            return BadRequest(new
+            {
+                message = "Invalid amount."
+            });
+        }
 
-        // التحقق من PayPal
         bool verified = await _payPalService
             .CaptureOrderAndVerifyAsync(
                 orderId,
@@ -309,7 +310,6 @@ public class CompanyAccessController : Controller
             });
         }
 
-        // نجاح الدفع
         payment.PaymentStatusId = 2;
         payment.PaymentDate = DateTime.Now;
 
@@ -318,26 +318,34 @@ public class CompanyAccessController : Controller
         subscription.EndDate = DateTime.Today
             .AddMonths(subscription.Plan.DurationMonths);
 
-        // لا نغيّر Company.StatusId
         await _context.SaveChangesAsync();
 
-        if (User.IsInRole("EnergyCompany"))
+        try
         {
-            try
-            {
-                await _notifications.CreateForUserAsync(company.UserId, new NotificationDraft(
-                    "Subscription activated", "Your subscription payment was verified and your plan is now active.",
-                    "Success", "Subscription", subscription.Id, "CompanySubscription",
-                    "/CompanyAccess/Index", $"subscription-payment:{payment.Id}:successful"));
-            }
-            catch (Exception ex) { _logger.LogWarning(ex, "Could not create subscription payment notification for company {CompanyId}.", company.Id); }
+            await _notifications.CreateForUserAsync(
+                company.UserId,
+                new NotificationDraft(
+                    "Subscription activated",
+                    "Your subscription payment was verified and your plan is now active.",
+                    "Success",
+                    "Subscription",
+                    subscription.Id,
+                    "CompanySubscription",
+                    "/CompanyAccess/Index",
+                    $"subscription-payment:{payment.Id}:successful"));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(
+                ex,
+                "Could not create subscription payment notification for company {CompanyId}.",
+                company.Id);
         }
 
         return Json(new
         {
             success = true,
-            redirectUrl = Url.Action(
-                nameof(Index), "CompanyAccess")
+            redirectUrl = Url.Action(nameof(Index), "CompanyAccess")
         });
     }
 }

@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -51,7 +52,7 @@ public class AccountController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(
-     LoginViewModel model, string? returnUrl = null)
+        LoginViewModel model, string? returnUrl = null)
     {
         ViewData["ReturnUrl"] = returnUrl;
 
@@ -125,7 +126,6 @@ public class AccountController : Controller
         return View(model);
     }
 
-
     [HttpGet]
     public IActionResult AccessDenied()
     {
@@ -144,7 +144,11 @@ public class AccountController : Controller
     public async Task<IActionResult> Register(RegisterViewModel model)
     {
         if (!PublicRoles.Contains(model.Role))
-            ModelState.AddModelError(nameof(model.Role), "This account type cannot register here");
+        {
+            ModelState.AddModelError(
+                nameof(model.Role),
+                "This account type cannot register here");
+        }
 
         if (model.Role == "EnergyCompany" || model.Role == "Supplier")
         {
@@ -153,9 +157,15 @@ public class AccountController : Controller
             if (!string.IsNullOrWhiteSpace(model.RegistrationNumber))
             {
                 bool registrationExists = await _context.Companies
-                    .AnyAsync(c => c.RegistrationNumber == model.RegistrationNumber.Trim());
+                    .AnyAsync(c =>
+                        c.RegistrationNumber == model.RegistrationNumber.Trim());
+
                 if (registrationExists)
-                    ModelState.AddModelError(nameof(model.RegistrationNumber), "This registration number is already used");
+                {
+                    ModelState.AddModelError(
+                        nameof(model.RegistrationNumber),
+                        "This registration number is already used");
+                }
             }
         }
 
@@ -163,14 +173,20 @@ public class AccountController : Controller
             return View(model);
 
         var email = model.Email.Trim();
+
         if (await _userManager.FindByEmailAsync(email) != null)
         {
-            ModelState.AddModelError(nameof(model.Email), "This email is already registered");
+            ModelState.AddModelError(
+                nameof(model.Email),
+                "This email is already registered");
+
             return View(model);
         }
 
         string? savedLicensePath = null;
-        await using var transaction = await _context.Database.BeginTransactionAsync();
+
+        await using var transaction =
+            await _context.Database.BeginTransactionAsync();
 
         try
         {
@@ -181,7 +197,9 @@ public class AccountController : Controller
                 PhoneNumber = NormalizeJordanianPhoneNumber(model.PhoneNumber)
             };
 
-            var createUserResult = await _userManager.CreateAsync(user, model.Password);
+            var createUserResult =
+                await _userManager.CreateAsync(user, model.Password);
+
             if (!createUserResult.Succeeded)
             {
                 AddIdentityErrors(createUserResult);
@@ -196,14 +214,17 @@ public class AccountController : Controller
                     UserId = user.Id,
                     FullName = model.FullName!.Trim(),
                     Governorate = model.Governorate!.Trim(),
-                    Address = string.IsNullOrWhiteSpace(model.Address) ? null : model.Address.Trim()
+                    Address = string.IsNullOrWhiteSpace(model.Address)
+                        ? null
+                        : model.Address.Trim()
                 };
 
                 _context.CustomerProfiles.Add(customerProfile);
             }
             else
             {
-                savedLicensePath = await SaveLicenseFileAsync(model.LicenseFile!);
+                savedLicensePath =
+                    await SaveLicenseFileAsync(model.LicenseFile!);
 
                 var company = new Company
                 {
@@ -211,30 +232,34 @@ public class AccountController : Controller
                     CompanyName = model.CompanyName!.Trim(),
                     RegistrationNumber = model.RegistrationNumber!.Trim(),
                     LicenseFile = savedLicensePath,
-                  //  Description = string.IsNullOrWhiteSpace(model.Description) ? null : model.Description.Trim(),
-                    StatusId = 1 // Pending, according to CompanyStatus lookup data
+                    StatusId = 1 // Pending
                 };
 
                 _context.Companies.Add(company);
+
                 await _context.SaveChangesAsync();
 
                 if (model.Role == "EnergyCompany")
                 {
-                    _context.EnergyCompanyProfiles.Add(new EnergyCompanyProfile
-                    {
-                        CompanyId = company.Id
-                    });
+                    _context.EnergyCompanyProfiles.Add(
+                        new EnergyCompanyProfile
+                        {
+                            CompanyId = company.Id
+                        });
                 }
-                else
+                else if (model.Role == "Supplier")
                 {
-                    _context.SupplierProfiles.Add(new SupplierProfile
-                    {
-                        CompanyId = company.Id
-                    });
+                    _context.SupplierProfiles.Add(
+                        new SupplierProfile
+                        {
+                            CompanyId = company.Id
+                        });
                 }
             }
 
-            var addRoleResult = await _userManager.AddToRoleAsync(user, model.Role);
+            var addRoleResult =
+                await _userManager.AddToRoleAsync(user, model.Role);
+
             if (!addRoleResult.Succeeded)
             {
                 AddIdentityErrors(addRoleResult);
@@ -246,27 +271,55 @@ public class AccountController : Controller
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
 
-            if (model.Role == "Customer" || model.Role == "EnergyCompany")
+            // إشعار الأدمن عند تسجيل حساب جديد
+            if (model.Role == "Customer" ||
+                model.Role == "EnergyCompany" ||
+                model.Role == "Supplier")
             {
                 try
                 {
-                    var isCustomer = model.Role == "Customer";
+                    var notificationTitle = model.Role switch
+                    {
+                        "Customer" => "New Customer Registered",
+                        "EnergyCompany" => "New Energy Company Registration",
+                        "Supplier" => "New Supplier Registration",
+                        _ => "New Account Registration"
+                    };
+
+                    var notificationMessage = model.Role switch
+                    {
+                        "Customer" =>
+                            "A new customer account has been registered.",
+
+                        "EnergyCompany" =>
+                            "A new energy company account is waiting for admin review.",
+
+                        "Supplier" =>
+                            "A new supplier account is waiting for admin review.",
+
+                        _ => "A new account has been registered."
+                    };
+
                     await _notifications.CreateForRoleAsync(
                         "Admin",
                         new NotificationDraft(
-                            isCustomer ? "New Customer Registered" : "New Energy Company Registration",
-                            isCustomer
-                                ? "A new customer account has been registered."
-                                : "A new energy company account is waiting for admin review.",
+                            notificationTitle,
+                            notificationMessage,
                             "Info",
                             "Accounts",
-                            RelatedEntityType: isCustomer ? "CustomerProfile" : "Company",
+                            RelatedEntityType:
+                                model.Role == "Customer"
+                                    ? "CustomerProfile"
+                                    : "Company",
                             ActionUrl: Url.Action("Users", "Admin"),
                             EventKey: $"registration:{model.Role}:{user.Id}"));
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogWarning(ex, "Account {UserId} was created, but the admin notification could not be saved.", user.Id);
+                    _logger.LogWarning(
+                        ex,
+                        "Account {UserId} was created, but the admin notification could not be saved.",
+                        user.Id);
                 }
             }
 
@@ -276,11 +329,20 @@ public class AccountController : Controller
 
             return RedirectToAction(nameof(Login));
         }
-        catch
+        catch (Exception ex)
         {
             await transaction.RollbackAsync();
             DeleteSavedLicenseFile(savedLicensePath);
-            ModelState.AddModelError(string.Empty, "We could not create your account. Please try again.");
+
+            _logger.LogError(
+                ex,
+                "Could not create account for {Email}.",
+                model.Email);
+
+            ModelState.AddModelError(
+                string.Empty,
+                "We could not create your account. Please try again.");
+
             return View(model);
         }
     }
@@ -293,7 +355,7 @@ public class AccountController : Controller
         return RedirectToAction("Index", "Home");
     }
 
-    // لتوجه كل مستخدم ع الشاشه تاعته حسب الرول 
+    // توجيه كل مستخدم حسب نوع الحساب
     private IActionResult RedirectToRoleHome(string role)
     {
         return role switch
@@ -329,30 +391,49 @@ public class AccountController : Controller
     private void ValidateLicenseFile(IFormFile? file)
     {
         if (file == null)
-            return; // Required validation is handled by RegisterViewModel.
+            return;
 
         var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+
         if (!AllowedLicenseExtensions.Contains(extension))
-            ModelState.AddModelError(nameof(RegisterViewModel.LicenseFile), "Only PDF, JPG and PNG files are allowed");
+        {
+            ModelState.AddModelError(
+                nameof(RegisterViewModel.LicenseFile),
+                "Only PDF, JPG and PNG files are allowed");
+        }
 
         if (file.Length <= 0 || file.Length > MaximumLicenseSize)
-            ModelState.AddModelError(nameof(RegisterViewModel.LicenseFile), "The license file must be 5 MB or smaller");
+        {
+            ModelState.AddModelError(
+                nameof(RegisterViewModel.LicenseFile),
+                "The license file must be 5 MB or smaller");
+        }
     }
 
     private async Task<string> SaveLicenseFileAsync(IFormFile file)
     {
-        // Keep company licenses outside wwwroot so they are not public files.
-        var uploadFolder = Path.Combine(_environment.ContentRootPath, "App_Data", "Uploads", "Licenses");
+        var uploadFolder = Path.Combine(
+            _environment.ContentRootPath,
+            "App_Data",
+            "Uploads",
+            "Licenses");
+
         Directory.CreateDirectory(uploadFolder);
 
         var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
         var safeFileName = $"{Guid.NewGuid()}{extension}";
         var fullPath = Path.Combine(uploadFolder, safeFileName);
 
-        await using var stream = new FileStream(fullPath, FileMode.CreateNew);
+        await using var stream =
+            new FileStream(fullPath, FileMode.CreateNew);
+
         await file.CopyToAsync(stream);
 
-        return Path.Combine("App_Data", "Uploads", "Licenses", safeFileName);
+        return Path.Combine(
+            "App_Data",
+            "Uploads",
+            "Licenses",
+            safeFileName);
     }
 
     private void DeleteSavedLicenseFile(string? relativePath)
@@ -360,7 +441,10 @@ public class AccountController : Controller
         if (string.IsNullOrWhiteSpace(relativePath))
             return;
 
-        var fullPath = Path.Combine(_environment.ContentRootPath, relativePath);
+        var fullPath = Path.Combine(
+            _environment.ContentRootPath,
+            relativePath);
+
         if (System.IO.File.Exists(fullPath))
             System.IO.File.Delete(fullPath);
     }
@@ -371,9 +455,6 @@ public class AccountController : Controller
             ModelState.AddModelError(string.Empty, error.Description);
     }
 
-
-
-
     [HttpGet]
     public IActionResult ForgotPassword()
     {
@@ -382,7 +463,8 @@ public class AccountController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model)
+    public async Task<IActionResult> ForgotPassword(
+        ForgotPasswordViewModel model)
     {
         if (!ModelState.IsValid)
         {
@@ -393,7 +475,6 @@ public class AccountController : Controller
             });
         }
 
-        // Check if email exists
         var user = await _userManager.FindByEmailAsync(model.Email);
 
         if (user == null)
@@ -405,10 +486,9 @@ public class AccountController : Controller
             });
         }
 
-        // Generate reset token
-        var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+        var token =
+            await _userManager.GeneratePasswordResetTokenAsync(user);
 
-        // Create reset link
         var resetLink = Url.Action(
             nameof(ResetPassword),
             "Account",
@@ -431,7 +511,6 @@ public class AccountController : Controller
         <p>If you did not request this, you can ignore this email.</p>
         """;
 
-        // Send email
         await _emailSender.SendEmailAsync(
             user.Email!,
             "Reset Your ShamsTech Password",
@@ -445,18 +524,17 @@ public class AccountController : Controller
         });
     }
 
-
     [HttpGet]
     public IActionResult ForgotPasswordConfirmation()
     {
         return View();
     }
 
-
     [HttpGet]
     public IActionResult ResetPassword(string? email, string? token)
     {
-        if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(token))
+        if (string.IsNullOrEmpty(email) ||
+            string.IsNullOrEmpty(token))
             return BadRequest();
 
         var model = new ResetPasswordViewModel
@@ -470,7 +548,8 @@ public class AccountController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
+    public async Task<IActionResult> ResetPassword(
+        ResetPasswordViewModel model)
     {
         if (!ModelState.IsValid)
             return View(model);
@@ -491,7 +570,9 @@ public class AccountController : Controller
 
         foreach (var error in result.Errors)
         {
-            ModelState.AddModelError(string.Empty, error.Description);
+            ModelState.AddModelError(
+                string.Empty,
+                error.Description);
         }
 
         return View(model);
@@ -502,6 +583,4 @@ public class AccountController : Controller
     {
         return View();
     }
-
-
 }
